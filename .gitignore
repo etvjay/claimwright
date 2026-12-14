@@ -1,0 +1,6 @@
+.tools/
+.cache/
+evidence/
+*.log
+.env
+.env.*
