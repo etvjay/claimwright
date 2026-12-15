@@ -1,0 +1,591 @@
+{
+  "product": "realm-ai-lab: source-backed evidence jobs on a disposable Gno chain",
+  "source": "Derived from CRITERIA.md, EVIDENCE_CRITERIA.md, LIVE_CHAIN_CRITERIA.md, AUTH_CRITERIA.md, COMPOSE_CRITERIA.md, ADAPTER_CRITERIA.md and CITATION_CRITERIA.md, each committed before the code it governs. Statements restate what those documents require; the observations and thresholds are how this runner reads them.",
+  "health": {
+    "run": "python3 ../setup.py --check",
+    "timeoutMs": 120000
+  },
+  "groups": {
+    "state": {
+      "weight": 25,
+      "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses?"
+    },
+    "behaviour": {
+      "weight": 20,
+      "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect?"
+    },
+    "worker": {
+      "weight": 20,
+      "note": "Does the evidence and citation logic reject what it says it rejects?"
+    },
+    "rebuild": {
+      "weight": 20,
+      "note": "Can someone else reproduce this artefact from a clean clone on this machine?"
+    },
+    "claims": {
+      "weight": 15,
+      "note": "Do the criteria documents, README and reports match the code that shipped?"
+    }
+  },
+  "criteria": [
+    {
+      "id": "ST1",
+      "group": "state",
+      "weight": 3,
+      "statement": "A request records its requester, the named fulfiller and an absolute deadline, and Render exposes them",
+      "observe": "the authorization battery's request case in the collected gates output",
+      "threshold": "the case prints PASS and its read carries deadline_height=35",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE request-records-authorization PASS\" \"\\\"deadline_height\\\": \\\"35\\\"\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST2",
+      "group": "state",
+      "weight": 3,
+      "statement": "Only the named fulfiller may fulfill a job",
+      "observe": "the battery's unauthorized-fulfiller case",
+      "threshold": "the requester's own key is refused with 'unauthorized fulfiller'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE unauthorized-fulfiller-rejected PASS\" \"unauthorized fulfiller\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST3",
+      "group": "state",
+      "weight": 2,
+      "statement": "A duplicate fulfillment is refused and leaves accepted state unchanged",
+      "observe": "the battery's duplicate case",
+      "threshold": "the case prints PASS with 'duplicate left accepted state unchanged'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE duplicate-rejected PASS\" \"duplicate left accepted state unchanged\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST4",
+      "group": "state",
+      "weight": 3,
+      "statement": "A result after the deadline, an expired job and a canceled job all refuse fulfillment",
+      "observe": "the three terminal-state cases in the battery",
+      "threshold": "all three print PASS with their stated rejection",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"CASE late-result-rejected PASS\" \"CASE expire-then-reject PASS\" \"CASE cancel-then-reject PASS\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST5",
+      "group": "state",
+      "weight": 2,
+      "statement": "A fulfillment naming an unknown request id is refused",
+      "observe": "the battery's unknown-request case",
+      "threshold": "the case prints PASS with 'unknown request id rejected'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE unknown-request-rejected PASS\" \"unknown request id rejected\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST6",
+      "group": "state",
+      "weight": 3,
+      "statement": "A disagreement is recorded as disputed without incrementing the accepted count, and a later acceptance increments it",
+      "observe": "the mismatch case and the realm-fulfilled case in the battery",
+      "threshold": "job 4 is disputed with accepted still 1, and a later accepted job reads accepted 2",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"\\\"state\\\": \\\"disputed\\\"\" \"\\\"accepted\\\": \\\"1\\\"\" \"CASE worker-fulfills-realm-job PASS\" \"\\\"accepted\\\": \\\"2\\\"\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST7",
+      "group": "state",
+      "weight": 3,
+      "statement": "A job stores every requested source with one digest each, and Render exposes them per index",
+      "observe": "the two-source battery case plus the realm source",
+      "threshold": "source_count=2 on a fulfilled job, and the realm emits source_sha256_<n>",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"CASE multi-source-job PASS\" \"\\\"source_count\\\": \\\"2\\\"\" && ./code.sh evidence_gateway/evidence.gno \"source_sha256_\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST8",
+      "group": "state",
+      "weight": 2,
+      "statement": "A source outside the compiled allowlist is refused before a job exists",
+      "observe": "the unlisted-source case in the battery",
+      "threshold": "the request is refused with 'source not allowed' and state is unchanged",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE source-not-allowed-rejected PASS\" \"an unlisted source was refused without changing state\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST9",
+      "group": "state",
+      "weight": 2,
+      "statement": "Reusing an idempotency key is refused, so a restarted scheduler cannot repeat a window",
+      "observe": "the replayed-window case in the battery",
+      "threshold": "the second tick for the same window is refused",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE scheduler-window-replay-rejected PASS\" \"second tick for window\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST10",
+      "group": "state",
+      "weight": 2,
+      "statement": "A code realm can create a job as itself and the job records requester_kind=realm",
+      "observe": "the realm-creates-job case in the battery",
+      "threshold": "the case prints PASS with requester_kind realm",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE realm-creates-job PASS\" \"\\\"requester_kind\\\": \\\"realm\\\"\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST11",
+      "group": "state",
+      "weight": 2,
+      "statement": "The verified citation count is recorded on chain and exposed by Render",
+      "observe": "the two-source case plus the realm render field list",
+      "threshold": "citation_count=2 on the fulfilled job and citation_count in the realm's Render",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE multi-source-job PASS\" \"\\\"citation_count\\\": \\\"2\\\"\" && ./code.sh evidence_gateway/evidence.gno \"citation_count=\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST12",
+      "group": "state",
+      "weight": 2,
+      "statement": "The digest recorded on chain equals an independent hash of the retained snapshot and prompt",
+      "observe": "the snapshot-hash case in the battery",
+      "threshold": "the case prints PASS having compared sha256sum output with both chain digests",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE snapshot-hash-matches-chain PASS\" \"independent sha256sum matches both chain digests\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST13",
+      "group": "state",
+      "weight": 1,
+      "statement": "The run is against a named disposable chain, verified unchanged at the end",
+      "observe": "the chain-identity case in the battery",
+      "threshold": "the case prints PASS with realm-ai-local",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE chain-identity-stable PASS\" \"realm-ai-local\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE1",
+      "group": "behaviour",
+      "weight": 3,
+      "statement": "The real worker subprocess fulfills a job on the second allowlisted feed",
+      "observe": "the source-adapter case in the battery",
+      "threshold": "job state is fulfilled with source_1 on the 2.5-day feed and a citation count",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE source-adapter-m25 PASS\" \"2.5_day.geojson\" \"\\\"state\\\": \\\"fulfilled\\\"\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE2",
+      "group": "behaviour",
+      "weight": 3,
+      "statement": "A realm creates a job, the worker fulfills it, and a second realm reads the result",
+      "observe": "the realm-reads-result and worker-fulfills-realm-job cases",
+      "threshold": "both print PASS, the second naming the read state",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"CASE worker-fulfills-realm-job PASS\" \"CASE realm-reads-result PASS\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE3",
+      "group": "behaviour",
+      "weight": 3,
+      "statement": "A model answer quoting text absent from the pinned snapshot is refused before any submission",
+      "observe": "the citation-quote-rejected-on-chain case",
+      "threshold": "the case prints PASS with 'nothing was submitted'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE citation-quote-rejected-on-chain PASS\" \"nothing was submitted\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE4",
+      "group": "behaviour",
+      "weight": 2,
+      "statement": "The scheduler policy asks for a job in a fresh window and skips a window that already has one",
+      "observe": "two scheduler invocations at a fixed instant, one with the window already present",
+      "threshold": "the first prints action=request, the second action=skip, for the same window id",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh scheduler \"window=29955575 action=request\" && ./read.sh scheduler-skip \"window=29955575 action=skip\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE5",
+      "group": "behaviour",
+      "weight": 2,
+      "statement": "A user-call guard rejects a request relayed in by another realm's run script",
+      "observe": "the relayed-call case in the battery",
+      "threshold": "the VM panic reads 'caller must be the transaction signer'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE relayed-call-rejected PASS\" \"caller must be the transaction signer\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE6",
+      "group": "behaviour",
+      "weight": 2,
+      "statement": "A non-crossing call into a crossing function cannot reach the realm",
+      "observe": "the non-crossing-relay case in the battery",
+      "threshold": "the VM refuses it and no extra request exists",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE non-crossing-relay-rejected-by-vm PASS\" \"no fifth request was created\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE7",
+      "group": "behaviour",
+      "weight": 2,
+      "statement": "The in-VM fixed-point classifier produces the golden vectors from the Gno test entry point",
+      "observe": "the offline-fixture gate output in the collected gates read",
+      "threshold": "all four vectors and the out-of-range rejection appear",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"zero score=-262144\" \"positive score=786432\" \"threshold score=0 class=true\" \"--- PASS: TestRejectOutOfRange\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE8",
+      "group": "behaviour",
+      "weight": 3,
+      "statement": "One documented command runs every offline check and all of them pass",
+      "observe": "the GATES summary in the collected gates read",
+      "threshold": "GATES 6/6 with each gate named PASS",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"GATE python-unit PASS\" \"GATE realm-test PASS\" \"GATE realm-lint PASS\" \"GATE offline-fixture PASS\" \"GATE live-chain-fixture PASS\" \"GATE evidence-battery PASS\" \"GATES 6/6\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK1",
+      "group": "worker",
+      "weight": 3,
+      "statement": "The threshold logic handles both sides, equality and an empty feed",
+      "observe": "the unit suite run and the test named test_both_sides_equality_and_empty",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_both_sides_equality_and_empty\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK2",
+      "group": "worker",
+      "weight": 3,
+      "statement": "Malformed JSON, a null magnitude, a count mismatch and a foreign URL are all rejected",
+      "observe": "the unit suite run and the test named test_malformed_missing_and_count_mismatch",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_malformed_missing_and_count_mismatch\" && ./code.sh test_evidence_worker.py \"b\\\"not json\\\"\" \"\\\"count\\\": 2\" \"https://example.com\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK3",
+      "group": "worker",
+      "weight": 3,
+      "statement": "A stale snapshot, a future generation time and an event outside the day are rejected",
+      "observe": "the unit suite run and the test named test_stale_future_and_outside_window",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_stale_future_and_outside_window\" && ./code.sh test_evidence_worker.py \"MAX_AGE_MS\" \"+ 60001\" \"86_400_001\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK4",
+      "group": "worker",
+      "weight": 2,
+      "statement": "The worker refuses a foreign host, four sources and a duplicate, and accepts two",
+      "observe": "the unit suite run and the test named test_source_allowlist",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_source_allowlist\" && ./code.sh test_evidence_worker.py \"example.com/feed.json\" \"worker.SOURCE] * 4\" \"parse_sources(worker.SOURCE + \\\",\\\" + worker.SOURCE_M25)\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK5",
+      "group": "worker",
+      "weight": 2,
+      "statement": "A digest list or prompt digest that does not match the job makes the worker stop before inference or submission",
+      "observe": "the unit suite run and the test named test_prompt_and_snapshot_bindings",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_prompt_and_snapshot_bindings\" && ./code.sh evidence_worker.py \"prompt digest does not match\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK6",
+      "group": "worker",
+      "weight": 3,
+      "statement": "Timeout, provider error, refusal, invalid JSON, no citation, unknown id, absent quote, duplicate id and a short quote all end without a submission",
+      "observe": "the unit suite run and the test named test_failures_never_submit",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_failures_never_submit\" && ./code.sh test_evidence_worker.py \"\\\"outcome\\\": \\\"timeout\\\"\" \"provider_error\" \"\\\"outcome\\\": \\\"refusal\\\"\" \"invalid JSON\" \"citations=[]\" \"\\\"S9\\\"\" \"mag 9.9\" \"\\\"abc\\\"\" \"assertEqual(calls, [])\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK7",
+      "group": "worker",
+      "weight": 2,
+      "statement": "A disagreement is submitted as the observed disagreement, not rewritten to agree",
+      "observe": "the unit suite run and the test named test_mismatch_is_recorded_not_rewritten",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_mismatch_is_recorded_not_rewritten\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK8",
+      "group": "worker",
+      "weight": 2,
+      "statement": "Two sources combine into one decision with one citation per source",
+      "observe": "the unit suite run and the test named test_multi_source_decision_and_citations",
+      "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_multi_source_decision_and_citations\" && ./code.sh test_evidence_worker.py \"[\\\"S1\\\", \\\"S2\\\"]\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK9",
+      "group": "worker",
+      "weight": 2,
+      "statement": "Citation ids are drawn from the evidence set and quotes are bounded at 5 to 200 characters",
+      "observe": "the worker source",
+      "threshold": "the id is built from the item index and the length bound is literal",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh evidence_worker.py '\"S\" + str(index)' \"5 <= len(quote) <= 200\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK10",
+      "group": "worker",
+      "weight": 1,
+      "statement": "Both sides cap the answer size: the worker before submitting and the realm before storing",
+      "observe": "the worker constant and the realm guard",
+      "threshold": "the worker caps at 2000 bytes and the realm rejects more than 4096 hex characters",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh evidence_worker.py \"MAX_ANSWER_BYTES = 2000\" && ./code.sh evidence_gateway/evidence.gno \"len(answer) > 4096\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB1",
+      "group": "rebuild",
+      "weight": 3,
+      "statement": "The pinned toolchain is verified by checksum before use, at a named release and source commit",
+      "observe": "setup.py --check output and the verification code",
+      "threshold": "every binary reports ok, the version is v1.8.1 and the source is at the pinned commit",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh setup-check \"# exit: 0\" \"gno-src at 296f29ac3a70\" \"gno version: v1.8.1\" && ./code.sh setup.py \"checksum mismatch\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB2",
+      "group": "rebuild",
+      "weight": 2,
+      "statement": "A single command runs every gate and prints one line per gate",
+      "observe": "the verify.py gate list and its collected output",
+      "threshold": "six named gates and GATES 6/6",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh verify.py \"GATES = [\" && ./read.sh gates \"GATES 6/6\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB3",
+      "group": "rebuild",
+      "weight": 4,
+      "statement": "A clean clone of this commit provisions the toolchain and reaches GATES 6/6",
+      "observe": "the rebuild read collected from a fresh clone in a temporary directory",
+      "threshold": "the clone's verify.py prints GATES 6/6",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh rebuild-gates \"# exit: 0\" \"GATES 6/6\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB4",
+      "group": "rebuild",
+      "weight": 2,
+      "statement": "A cold provision downloads the pinned bytes and verifies them before executing anything",
+      "observe": "the rebuild-setup read from the clean clone",
+      "threshold": "setup.py exits 0 in the clone and the code hashes each partial download before installing it",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh rebuild-setup \"# exit: 0\" && ./code.sh setup.py \"sha256(partial)\" \"checksum mismatch\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB5",
+      "group": "rebuild",
+      "weight": 3,
+      "statement": "No credential-shaped literal is in the tracked tree",
+      "observe": "git grep over the tracked files for key and private-key shapes",
+      "threshold": "zero tracked files match",
+      "check": {
+        "kind": "sh",
+        "run": "./secrets.sh",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB6",
+      "group": "rebuild",
+      "weight": 2,
+      "statement": "The score names the bytes it graded and the name still resolves",
+      "observe": "the artefact record and a recomputed digest of the git tree",
+      "threshold": "the recorded commit is HEAD and the recomputed tree digest is identical",
+      "check": {
+        "kind": "sh",
+        "run": "./artefact.sh",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL1",
+      "group": "claims",
+      "weight": 3,
+      "statement": "Every criteria document was committed before the code it governs",
+      "observe": "commit ancestry between each document and the first commit carrying its feature marker",
+      "threshold": "each document's commit is an ancestor of the marker commit",
+      "check": {
+        "kind": "sh",
+        "run": "./order.sh",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL2",
+      "group": "claims",
+      "weight": 4,
+      "statement": "Every criteria document quotes a declaration the code actually has",
+      "observe": "the quoted signatures in the criteria documents compared with evidence_gateway/evidence.gno",
+      "threshold": "each quoted declaration appears verbatim in the realm source",
+      "check": {
+        "kind": "sh",
+        "run": "./sig.sh",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL3",
+      "group": "claims",
+      "weight": 2,
+      "statement": "The README documents the shipped Request signature",
+      "observe": "README.md and the realm source",
+      "threshold": "the README names the same argument list as the shipped function",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh ../README.md \"Request(cur, key, sources, fulfiller, deadlineBlocks)\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL4",
+      "group": "claims",
+      "weight": 2,
+      "statement": "The README states the limits rather than only the capability",
+      "observe": "README.md",
+      "threshold": "it says a quote does not prove the source is true and that the checking worker is unauthenticated",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh ../README.md \"does not prove\" \"unauthenticated\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL5",
+      "group": "claims",
+      "weight": 1,
+      "statement": "Each round left a report and a handoff, and the handoff closes with state, next action and open decisions",
+      "observe": "the drive-level reports and handoffs (outside the repository artefact)",
+      "threshold": "every named file exists and the newest handoff carries the three headings",
+      "check": {
+        "kind": "sh",
+        "run": "./docs.sh",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL6",
+      "group": "claims",
+      "weight": 2,
+      "statement": "The README does not still document the superseded single-source Request",
+      "observe": "README.md",
+      "threshold": "zero occurrences of the old argument list",
+      "check": {
+        "kind": "sh",
+        "run": "./absent.sh ../README.md \"Request(cur, key, source,\"",
+        "timeoutMs": 120000
+      }
+    }
+  ]
+}

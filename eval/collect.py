@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Collect the reads the eval grades on, once, and record what commit they belong to.
+
+Every criterion in criteria.json is a shell check. Each one asserts a literal line
+from a file in eval/reads/ *and* that the file's header names the commit under
+test, so a read taken at another commit cannot pass.
+
+Usage:
+    python3 eval/collect.py             # fast stages: manifest, unit, realm, scheduler, gates
+    python3 eval/collect.py --rebuild   # also prove a clean clone reaches GATES 6/6
+"""
+
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EVAL = os.path.join(ROOT, "eval")
+READS = os.path.join(EVAL, "reads")
+TOOLS = os.path.join(ROOT, ".tools")
+GNO = os.path.join(TOOLS, "gno_linux_amd64")
+SOURCE = os.path.join(TOOLS, "gno-src")
+ENV = {**os.environ, "GNOROOT": SOURCE}
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", ROOT, *args],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def tree_digest():
+    """The digest of the graded artefact: git's own listing of every tracked blob."""
+    listing = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout
+    return hashlib.sha256(listing.encode()).hexdigest()
+
+
+def record(name, command, completed, started, extra=None):
+    lines = [
+        f"# command: {command}",
+        f"# commit: {git('rev-parse', 'HEAD')}",
+        f"# exit: {completed.returncode}",
+        f"# seconds: {time.monotonic() - started:.1f}",
+    ]
+    if extra:
+        lines.extend(f"# {key}: {value}" for key, value in extra.items())
+    text = (completed.stdout or "") + (completed.stderr or "")
+    with open(os.path.join(READS, f"{name}.txt"), "w") as handle:
+        handle.write("\n".join(lines) + "\n" + text)
+    print(f"{name}: exit {completed.returncode}, {len(text)} bytes", flush=True)
+    return completed.returncode
+
+
+def run(name, command, cwd=ROOT, env=ENV, timeout=1800, extra=None):
+    started = time.monotonic()
+    completed = subprocess.run(command, cwd=cwd, env=env, capture_output=True,
+                               text=True, timeout=timeout)
+    return record(name, " ".join(command), completed, started, extra)
+
+
+def main(argv):
+    os.makedirs(READS, exist_ok=True)
+    ready = subprocess.run([sys.executable, os.path.join(ROOT, "setup.py"), "--check"],
+                           cwd=ROOT, capture_output=True, text=True)
+    if ready.returncode:
+        print("toolchain is not provisioned; the run is void, not low", file=sys.stderr)
+        print(ready.stdout + ready.stderr, file=sys.stderr)
+        return 3
+
+    commit = git("rev-parse", "HEAD")
+    digest = tree_digest()
+    hashes = subprocess.run(["sha256sum", "evidence_gateway/evidence.gno",
+                             "evidence_gateway/evidence_test.gno", "evidence_worker.py",
+                             "test_evidence_worker.py", "run_evidence.py", "verify.py"],
+                            cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    with open(os.path.join(READS, "manifest.txt"), "w") as handle:
+        handle.write(f"# commit: {commit}\n# artefact_sha256: {digest}\n"
+                     f"# timestamp: {stamp}\n{hashes}")
+    with open(os.path.join(EVAL, "artefact.txt"), "w") as handle:
+        handle.write(
+            "# What was graded. artefact_sha256 is sha256 of `git ls-tree -r HEAD`,\n"
+            "# so it names every tracked path and blob in the tree under test.\n"
+            f"commit: {commit}\n"
+            f"artefact: git tree listing at {commit}\n"
+            f"artefact_sha256: {digest}\n"
+            f"timestamp: {stamp}\n"
+            "environment.os: " + " ".join(os.uname()) + "\n"
+            "environment.node: " + sys.version.split()[0] + "\n"
+            "environment.gno: " + subprocess.run([GNO, "version"], capture_output=True,
+                                                 text=True).stdout.strip().replace("\n", " ") + "\n"
+            "environment.chain: realm-ai-local (disposable local node)\n")
+    print(f"manifest: {commit} tree {digest}", flush=True)
+
+    codes = []
+    codes.append(run("setup-check", [sys.executable, "setup.py", "--check"]))
+    codes.append(run("unit", [sys.executable, "-m", "unittest", "-v",
+                              "test_evidence_worker", "test_live_worker",
+                              "test_openrouter_probe", "test_scheduler"]))
+    codes.append(run("realm", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
+                     cwd=os.path.join(ROOT, "evidence_gateway")))
+    codes.append(run("lint", [GNO, "lint", "-root-dir", SOURCE, "."],
+                     cwd=os.path.join(ROOT, "evidence_gateway")))
+    codes.append(run("scheduler", [sys.executable, "scheduler.py", "--interval", "60",
+                                   "--now", "1797334500"]))
+    codes.append(run("scheduler-skip", [sys.executable, "scheduler.py", "--interval", "60",
+                                        "--now", "1797334500", "--existing", "29955575"]))
+    codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
+
+    if "--rebuild" in argv:
+        scratch = tempfile.mkdtemp(prefix="realm-ai-eval-")
+        clone = os.path.join(scratch, "clone")
+        try:
+            subprocess.run(["git", "clone", "--quiet", ROOT, clone], check=True,
+                           capture_output=True, text=True)
+            started = time.monotonic()
+            setup = subprocess.run([sys.executable, "setup.py"], cwd=clone,
+                                   capture_output=True, text=True, timeout=1800)
+            record("rebuild-setup", "python3 setup.py (clean clone)", setup, started)
+            started = time.monotonic()
+            gates = subprocess.run([sys.executable, "verify.py"], cwd=clone,
+                                   capture_output=True, text=True, timeout=3600)
+            record("rebuild-gates", "python3 verify.py (clean clone)", gates, started)
+            codes.append(setup.returncode or gates.returncode)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+    print("collect: " + ("ok" if not any(codes) else f"{sum(c != 0 for c in codes)} stage(s) nonzero"))
+    return 0 if not any(codes) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
