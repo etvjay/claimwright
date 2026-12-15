@@ -1,6 +1,6 @@
 # realm-ai-lab: source-backed evidence jobs on a disposable Gno chain — evaluation report
 
-Generated 2026-12-15T11:59:27.720Z. 
+Generated 2026-12-15T11:59:51.942Z. 
 
 ## Artefact under test
 
@@ -555,7 +555,7 @@ tracked files matching a credential shape (scanner excluded): 0
 *Ran:* `./artefact.sh`
 
 ```
-recorded at commit ea69d25ff8cd854b0ebeec13c67140ba866bcabf; HEAD is ea69d25ff8cd854b0ebeec13c67140ba866bcabf
+recorded at commit ea69d25ff8cd854b0ebeec13c67140ba866bcabf; HEAD is bca074a724f52ac930c18b2385e191a911361d9b
 recomputed sha256(product tree, eval/ excluded) = 181134be41a0264acf99626f1f886f5bf8db46b843e87ca7cf6bf6ee20df55ba
 recorded artefact_sha256                       = 181134be41a0264acf99626f1f886f5bf8db46b843e87ca7cf6bf6ee20df55ba
 ```
