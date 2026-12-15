@@ -36,7 +36,9 @@ def tree_digest():
     """The digest of the graded artefact: git's own listing of every tracked blob."""
     listing = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "HEAD"],
                              capture_output=True, text=True, check=True).stdout
-    return hashlib.sha256(listing.encode()).hexdigest()
+    kept = [line for line in listing.splitlines()
+            if not line.split("\t", 1)[-1].startswith("eval/")]
+    return hashlib.sha256("".join(line + "\n" for line in kept).encode()).hexdigest()
 
 
 def record(name, command, completed, started, extra=None):
@@ -83,14 +85,14 @@ def main(argv):
                      f"# timestamp: {stamp}\n{hashes}")
     with open(os.path.join(EVAL, "artefact.txt"), "w") as handle:
         handle.write(
-            "# What was graded. artefact_sha256 is sha256 of `git ls-tree -r HEAD`,\n"
-            "# so it names every tracked path and blob in the tree under test.\n"
+            "# What was graded. artefact_sha256 is sha256 of `git ls-tree -r HEAD` over the\n"
+            "# product paths (eval/ excluded): every graded blob, and nothing the instrument adds.\n"
             f"commit: {commit}\n"
             f"artefact: git tree listing at {commit}\n"
             f"artefact_sha256: {digest}\n"
             f"timestamp: {stamp}\n"
             "environment.os: " + " ".join(os.uname()) + "\n"
-            "environment.node: " + sys.version.split()[0] + "\n"
+            "environment.python: " + sys.version.split()[0] + "\n"
             "environment.gno: " + subprocess.run([GNO, "version"], capture_output=True,
                                                  text=True).stdout.strip().replace("\n", " ") + "\n"
             "environment.chain: realm-ai-local (disposable local node)\n")

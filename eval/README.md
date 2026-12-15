@@ -25,9 +25,12 @@ machine cannot grade this, and an unhealthy run must not be averaged into a scor
 
 ## What the artefact hash names
 
-`artefact.txt` records `artefact_sha256` = `sha256(git ls-tree -r HEAD)` — git's own listing of
-every tracked path and blob at the commit under test. `eval/artefact.sh` recomputes it, so the
-score names bytes that can be re-derived by anyone with the repository.
+`artefact.txt` records `artefact_sha256` = `sha256(git ls-tree -r HEAD -- . ":(exclude)eval")` —
+git's own listing of every tracked path and blob at the commit under test, with the harness
+excluded. The instrument is not the product: if the harness were inside the digest, committing
+the record would move the digest and invalidate the record it just wrote. `eval/artefact.sh`
+recomputes the product digest, so the score names bytes that can be re-derived by anyone with
+the repository, and a change to a graded file breaks it.
 
 ## Weighting
 
