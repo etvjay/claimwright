@@ -9,6 +9,10 @@ A capsule is a manifest, not a grant. `realm capsule validate` answers one
 question: is this manifest well-formed and does it ask for anything it may never
 have? It does not install, authorize or run anything.
 
+`realm` below means [`bin/realm`](../../bin/realm) in this repository: put
+`bin/` on `PATH` (`export PATH="$PWD/bin:$PATH"` from the repository root),
+or call it by path.
+
 ## Pinned reference
 
 - Manifest schema 1, enforced by [`realm/capsule.py`](../../realm/capsule.py) in

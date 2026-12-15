@@ -10,6 +10,10 @@ policy — a window id derived from the interval and the clock, and one decision
 `request` or `skip`. The process that calls it (cron, a keeper loop, a person)
 owns the clock and the retries; the policy owns the idempotency rule.
 
+`realm` below means [`bin/realm`](../../bin/realm) in this repository: put
+`bin/` on `PATH` (`export PATH="$PWD/bin:$PATH"` from the repository root),
+or call it by path.
+
 ## Pinned reference
 
 - [`scheduler.py`](../../scheduler.py) at the repository root, exercised by

@@ -10,6 +10,10 @@ proposes; the realm's deterministic rule settles, and a named person approves.
 Three things a capsule may never hold by default: transaction authority, custody
 of assets, and an unpinned runtime. Secrets never travel in a manifest.
 
+`realm` below means [`bin/realm`](../../bin/realm) in this repository: put
+`bin/` on `PATH` (`export PATH="$PWD/bin:$PATH"` from the repository root),
+or call it by path.
+
 ## Pinned reference
 
 - The forbidden list and the plaintext-secret rule are enforced in

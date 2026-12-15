@@ -11,6 +11,10 @@ keybase, its own chain id, and state that is thrown away when the process stops.
 There is no daemon, no supervisor and no persistence. `realm dev` starts it,
 `realm dev --check` starts it, reports what it exposed, and stops it again.
 
+`realm` below means [`bin/realm`](../../bin/realm) in this repository: put
+`bin/` on `PATH` (`export PATH="$PWD/bin:$PATH"` from the repository root),
+or call it by path.
+
 ## Pinned reference
 
 - `gnodev` and `gnoweb` from the pinned release `v1.8.1`, installed and verified
