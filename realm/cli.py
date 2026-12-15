@@ -50,11 +50,30 @@ def render_template(text, values):
     return text
 
 
+def gno_identifier(text):
+    """A directory name is not a Gno identifier: `project-b` cannot be a package.
+
+    The package name and the last element of its path must match exactly, so both
+    are derived from this one function rather than from the directory name.
+    """
+    ident = re.sub(r"[^a-z0-9_]+", "_", text.strip().lower()).strip("_")
+    if not ident:
+        ident = "realm"
+    if ident[0].isdigit():
+        ident = "r_" + ident
+    return ident
+
+
 def cmd_init(args):
     directory = pathlib.Path(args.directory).resolve()
-    name = args.name or directory.name.lower().replace(" ", "-")
-    account = args.account or name.replace("-", "")
+    name = gno_identifier(args.name or directory.name)
+    account = gno_identifier(args.account or name)
     package = args.package or f"gno.land/r/{account}/{name}"
+    element = package.rstrip("/").rsplit("/", 1)[-1]
+    if element != gno_identifier(element):
+        print(f"{package}: the last path element must be a Gno identifier, "
+              f"for example {gno_identifier(element)}", file=sys.stderr)
+        return 2
 
     if not toolchain.ready():
         if args.provision:
@@ -66,9 +85,8 @@ def cmd_init(args):
         print(f"{directory} is not empty", file=sys.stderr)
         return 1
 
-    package_name = re.sub(r"[^a-z0-9_]", "_", package.rsplit("/", 1)[-1].lower())
     values = {"__PACKAGE__": package, "__NAME__": name, "__ACCOUNT__": account,
-              "__PKGNAME__": package_name}
+              "__PKGNAME__": element}
     for source in project_files(TEMPLATES / "agreement"):
         relative = source.relative_to(TEMPLATES / "agreement")
         target = directory / relative
