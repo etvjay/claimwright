@@ -13,6 +13,7 @@ import time
 import urllib.request
 
 import evidence_worker as worker
+import scheduler
 from run_offline import KEY, NODE, PASSWORD, REMOTE, ROOT, SOURCE, invoke
 
 PASSWORD_INPUT = PASSWORD + "\n"
@@ -34,7 +35,7 @@ def main():
             "features": [{"properties": {"mag": mag, "time": generated - 1000}}
                          for mag in (5.4, 5.5)],
         }).encode()
-        prepared = worker.prepare(raw, generated)
+        prepared = worker.prepare(worker.SOURCE, raw, generated)
         source_sha, prompt_sha = prepared["source_sha256"], prepared["prompt_sha256"]
         worker_mode = "fixture"
     else:
@@ -44,7 +45,7 @@ def main():
         raw = worker.snapshot_path(source_sha).read_bytes()
         if worker.digest(raw) != source_sha:
             raise RuntimeError("snapshot does not match approved hash")
-        worker.validate_source(raw, int(time.time() * 1000))
+        worker.validate_source(raw, worker.SOURCE, int(time.time() * 1000))
         worker_mode = "live"
 
     with socket.socket() as sock:
@@ -109,7 +110,9 @@ def main():
                 try:
                     initial = worker.query(home)
                     break
-                except (subprocess.CalledProcessError, worker.EvidenceError) as exc:
+                except subprocess.CalledProcessError as exc:
+                    if "package not found" not in (exc.stdout or "") + (exc.stderr or ""):
+                        raise RuntimeError("realm query failed") from exc
                     if node.poll() is not None or time.monotonic() >= deadline:
                         raise RuntimeError("local realm did not become ready") from exc
                     time.sleep(0.1)
@@ -159,7 +162,7 @@ def main():
             send(fulfiller_addr, "5000000000ugnot")
             print("funded disposable fulfiller from the public development account", flush=True)
 
-            tx("Request", fulfiller_addr, "30")
+            tx("Request", "", worker.SOURCE, fulfiller_addr, "30")
             job1 = worker.query(home, "1")
             check("request-records-authorization",
                   job1["state"] == "pending" and job1["requester"] == requester_addr
@@ -201,7 +204,7 @@ def main():
                 )
                 print("worker result:", completed.stdout.strip(), flush=True)
                 if completed.returncode:
-                    raise RuntimeError("fixture evidence worker did not fulfill the request")
+                    raise RuntimeError("fixture evidence worker did not fulfill the request: " + " ".join((completed.stdout + completed.stderr).split())[:400])
                 result = json.loads(completed.stdout)
 
             job1_after = worker.query(home, "1")
@@ -223,7 +226,7 @@ def main():
                   "request is not pending" in duplicate[0] and unchanged("1", job1_after),
                   "duplicate left accepted state unchanged")
 
-            tx("Request", fulfiller_addr, "1")
+            tx("Request", "", worker.SOURCE, fulfiller_addr, "1")
             late = worker.query(home, "2")
             advance_past(int(late["deadline_height"]))
             late_attempt = tx("Fulfill", "2", source_sha, str(generated), prompt_sha, "fixture",
@@ -244,7 +247,7 @@ def main():
                   expired["state"] == "expired" and "request is not pending" in expired_attempt[0]
                   and unchanged("2", expired), "expired request cannot be fulfilled")
 
-            tx("Request", fulfiller_addr, "30")
+            tx("Request", "", worker.SOURCE, fulfiller_addr, "30")
             tx("Cancel", "3")
             canceled = worker.query(home, "3")
             canceled_attempt = tx("Fulfill", "3", source_sha, str(generated), prompt_sha, "fixture",
@@ -255,7 +258,7 @@ def main():
                   canceled["state"] == "canceled" and "request is not pending" in canceled_attempt[0]
                   and unchanged("3", canceled), "canceled request cannot be fulfilled")
 
-            tx("Request", fulfiller_addr, "30")
+            tx("Request", "", worker.SOURCE, fulfiller_addr, "30")
             job4 = worker.query(home, "4")
             trespass = tx("Cancel", "4", account="worker", expected=1)
             check("non-requester-cancel-rejected",
@@ -284,7 +287,7 @@ def main():
                     "package main\n\n"
                     'import "gno.land/r/realm-ai-lab/evidence"\n\n'
                     "func main(cur realm) {\n"
-                    f'\tevidence.Request(cross(cur), "{fulfiller_addr}", 30)\n'
+                    f'\tevidence.Request(cross(cur), "", "{worker.SOURCE}", "{fulfiller_addr}", 30)\n'
                     "}\n")
             relayed = invoke([KEY, "maketx", "run", "-home", home, "-insecure-password-stdin",
                               "-gas-fee", "2000000ugnot", "-gas-wanted", "20000000",
@@ -302,7 +305,7 @@ def main():
                     "package main\n\n"
                     'import "gno.land/r/realm-ai-lab/evidence"\n\n'
                     "func main(cur realm) {\n"
-                    f'\tevidence.Request(cur, "{fulfiller_addr}", 30)\n'
+                    f'\tevidence.Request(cur, "", "{worker.SOURCE}", "{fulfiller_addr}", 30)\n'
                     "}\n")
             probe = subprocess.run(
                 [KEY, "maketx", "run", "-home", home, "-insecure-password-stdin",
@@ -325,7 +328,7 @@ def main():
                     "package main\n\n"
                     'import "gno.land/r/realm-ai-lab/evidence"\n\n'
                     "func main(cur realm) {\n"
-                    f'\tid := evidence.RequestFromRealm(cross(cur), "{fulfiller_addr}", 30)\n'
+                    f'\tid := evidence.RequestFromRealm(cross(cur), "", "{worker.SOURCE}", "{fulfiller_addr}", 30)\n'
                     '\tif evidence.Status(cross(cur), id).State != "pending" {\n'
                     '\t\tpanic("unexpected status")\n'
                     "\t}\n"
@@ -371,6 +374,54 @@ def main():
                                text_input=PASSWORD_INPUT)
             check("realm-reads-result", "HEIGHT:" in read_back,
                   "a second run realm read state=fulfilled and the source digest")
+
+            m25_generated = int(time.time() * 1000)
+            m25_raw = json.dumps({
+                "type": "FeatureCollection",
+                "metadata": {"generated": m25_generated, "count": 2,
+                             "url": worker.SOURCE_M25, "status": 200},
+                "features": [{"properties": {"mag": mag, "time": m25_generated - 1000}}
+                             for mag in (4.0, 5.6)],
+            }).encode()
+            m25 = worker.prepare(worker.SOURCE_M25, m25_raw, m25_generated)
+            tx("Request", "", worker.SOURCE_M25, fulfiller_addr, "30")
+            adapted = worker.query(home)
+            adapter_run = subprocess.run(
+                [sys.executable, str(ROOT / "evidence_worker.py"), "--fixture",
+                 m25["source_sha256"], m25["prompt_sha256"]],
+                capture_output=True, text=True, timeout=90, env=env)
+            adapted_done = worker.query(home)
+            check("source-adapter-m25",
+                  adapted["source"] == worker.SOURCE_M25
+                  and "M2.5+" in adapted["clause"]
+                  and adapter_run.returncode == 0
+                  and adapted_done["state"] == "fulfilled"
+                  and adapted_done["source_sha256"] == m25["source_sha256"]
+                  and adapted_done["independent"] == "review",
+                  json.dumps({k: adapted_done[k] for k in
+                              ("id", "state", "source", "independent")}))
+
+            blocked_source = tx("Request", "", "https://example.com/feed.json",
+                                fulfiller_addr, "30", expected=1)
+            check("source-not-allowed-rejected",
+                  "source not allowed" in blocked_source[0]
+                  and worker.query(home) == adapted_done,
+                  "an unlisted source was refused without changing state")
+
+            window = scheduler.window_id(60, generated // 1000)
+            tx("Request", window, worker.SOURCE, fulfiller_addr, "30")
+            window_job = worker.query(home)
+            worker.fulfill(home, window_job["id"], source_sha, str(generated), prompt_sha,
+                           "fixture", "review", "review",
+                           json.dumps({"decision": "review",
+                                       "reason": "USGS fixture evidence."}))
+            window_done = worker.query(home)
+            replay = tx("Request", window, worker.SOURCE, fulfiller_addr, "30", expected=1)
+            check("scheduler-window-replay-rejected",
+                  window_job["key"] == window and window_done["state"] == "fulfilled"
+                  and "window already requested" in replay[0]
+                  and worker.query(home) == window_done,
+                  "a second tick for window " + window + " was refused")
 
             source_check = invoke(["sha256sum", str(worker.snapshot_path(source_sha))]).split()[0]
             prompt_check = invoke(["sha256sum", str(worker.EVIDENCE / ("prompt-" + prompt_sha + ".txt"))]).split()[0]

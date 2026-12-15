@@ -19,7 +19,12 @@ from openrouter_probe import MODEL, NoRedirect
 ROOT = pathlib.Path(__file__).resolve().parent
 EVIDENCE = ROOT / "evidence"
 SOURCE = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+SOURCE_M25 = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
 CLAUSE = "Review if the USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater."
+CLAUSE_M25 = "Review if the USGS worldwide past-day M2.5+ feed contains an earthquake of magnitude 5.5 or greater."
+# The worker refuses a source the realm could not have created; keep in step
+# with resolveSource in evidence_gateway/evidence.gno.
+ALLOWED = {SOURCE: CLAUSE, SOURCE_M25: CLAUSE_M25}
 PACKAGE = "gno.land/r/realm-ai-lab/evidence"
 MAX_AGE_MS = 15 * 60 * 1000
 
@@ -32,13 +37,15 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def validate_source(raw, now_ms):
+def validate_source(raw, source, now_ms):
+    if source not in ALLOWED:
+        raise EvidenceError("source not allowed")
     try:
         data = json.loads(raw, parse_float=Decimal)
         metadata, features = data["metadata"], data["features"]
         generated = metadata["generated"]
         count = metadata["count"]
-        if (data["type"] != "FeatureCollection" or metadata["url"] != SOURCE or
+        if (data["type"] != "FeatureCollection" or metadata["url"] != source or
             metadata["status"] != 200 or type(generated) is not int or
             type(count) is not int or not isinstance(features, list) or
             count != len(features) or len(str(generated)) != 13):
@@ -67,7 +74,7 @@ def validate_source(raw, now_ms):
             "decision": "review" if qualified else "no_review"}
 
 
-def make_prompt(clause, facts):
+def make_prompt(clause, source, facts):
     stamp = datetime.datetime.fromtimestamp(
         facts["generated_ms"] / 1000, datetime.timezone.utc
     ).isoformat()
@@ -76,7 +83,7 @@ def make_prompt(clause, facts):
         "Return a JSON object with exactly two keys: decision and reason. "
         "decision must be review or no_review; reason must briefly mention USGS. "
         "Do not recommend payment or claim independent source verification.\n"
-        f"Clause: {clause}\nSource: {SOURCE}\n"
+        f"Clause: {clause}\nSource: {source}\n"
         f"Source generation time UTC: {stamp}\n"
         f"Events in feed: {facts['event_count']}; magnitude 5.5 or greater: "
         f"{facts['qualifying_count']}; maximum magnitude: {facts['maximum_magnitude']}."
@@ -117,20 +124,24 @@ def retain(path, content):
             raise EvidenceError("existing evidence differs")
 
 
-def prepare(raw, now_ms):
-    facts = validate_source(raw, now_ms)
-    prompt = make_prompt(CLAUSE, facts)
+def prepare(source, raw, now_ms):
+    if source not in ALLOWED:
+        raise EvidenceError("source not allowed")
+    facts = validate_source(raw, source, now_ms)
+    prompt = make_prompt(ALLOWED[source], source, facts)
     source_digest = digest(raw)
     prompt_digest = digest(prompt.encode())
     retain(snapshot_path(source_digest), raw)
     retain(EVIDENCE / ("prompt-" + prompt_digest + ".txt"), prompt.encode())
-    return {"source": SOURCE, "source_sha256": source_digest, "facts": facts,
+    return {"source": source, "source_sha256": source_digest, "facts": facts,
             "prompt_sha256": prompt_digest, "prompt": prompt}
 
 
-def fetch_source():
+def fetch_source(url=SOURCE):
+    if url not in ALLOWED:
+        raise EvidenceError("source not allowed")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-    req = urllib.request.Request(SOURCE, headers={"Accept": "application/geo+json"})
+    req = urllib.request.Request(url, headers={"Accept": "application/geo+json"})
     with opener.open(req, timeout=20) as response:
         raw = response.read(1_000_001)
     if len(raw) > 1_000_000:
@@ -150,11 +161,15 @@ def query(home, request_id=""):
         if not sep or name in state:
             raise EvidenceError("invalid realm data")
         state[name] = value
-    expected = {"id", "state", "requester", "requester_kind", "fulfiller", "deadline_height",
-                "source", "clause", "source_sha256", "generated_ms", "prompt_sha256", "mode",
-                "model", "independent", "model_decision", "answer_hex", "accepted", "requests"}
-    if set(state) != expected or state["source"] != SOURCE or state["clause"] != CLAUSE:
+    expected = {"id", "state", "key", "requester", "requester_kind", "fulfiller",
+                "deadline_height", "source", "clause", "source_sha256", "generated_ms",
+                "prompt_sha256", "mode", "model", "independent", "model_decision",
+                "answer_hex", "accepted", "requests"}
+    if set(state) != expected:
         raise EvidenceError("unexpected realm configuration")
+    if state["id"] != "0" and (state["source"] not in ALLOWED
+                               or ALLOWED[state["source"]] != state["clause"]):
+        raise EvidenceError("unexpected source configuration")
     return state
 
 
@@ -182,8 +197,10 @@ def relay(state, source_digest, prompt_digest, raw, now_ms, mode, infer, submit)
         raise EvidenceError("no pending request")
     if digest(raw) != source_digest:
         raise EvidenceError("snapshot hash mismatch")
-    facts = validate_source(raw, now_ms)
-    prompt = make_prompt(state["clause"], facts)
+    if state["source"] not in ALLOWED or ALLOWED[state["source"]] != state["clause"]:
+        raise EvidenceError("unexpected source configuration")
+    facts = validate_source(raw, state["source"], now_ms)
+    prompt = make_prompt(state["clause"], state["source"], facts)
     if digest(prompt.encode()) != prompt_digest:
         raise EvidenceError("prompt hash mismatch")
     response = validate_answer(infer(prompt))
@@ -199,7 +216,7 @@ def relay(state, source_digest, prompt_digest, raw, now_ms, mode, infer, submit)
 
 def main():
     if sys.argv[1:] == ["--prepare"]:
-        print(json.dumps(prepare(fetch_source(), int(time.time() * 1000)), ensure_ascii=True))
+        print(json.dumps(prepare(SOURCE, fetch_source(SOURCE), int(time.time() * 1000)), ensure_ascii=True))
         return 0
     if len(sys.argv) != 4 or sys.argv[1] not in ("--fixture", "--live"):
         raise SystemExit("Use --prepare or --fixture/--live with source and prompt hashes.")
@@ -210,7 +227,7 @@ def main():
     raw = snapshot_path(source_digest).read_bytes()
     state = query(home)
     if mode == "--fixture":
-        facts = validate_source(raw, int(time.time() * 1000))
+        facts = validate_source(raw, state["source"], int(time.time() * 1000))
         response = json.dumps({"decision": facts["decision"], "reason": "USGS fixture evidence."})
         infer = lambda prompt: {"outcome": "response", "content": response,
                                 "model": MODEL, "source": "fixture"}

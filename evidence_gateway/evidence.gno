@@ -6,17 +6,34 @@ import (
 	"chain/runtime"
 )
 
-const source = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
-const clause = "Review if the USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater."
+const sourceM45 = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+const sourceM25 = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
+const clauseM45 = "Review if the USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater."
+const clauseM25 = "Review if the USGS worldwide past-day M2.5+ feed contains an earthquake of magnitude 5.5 or greater."
 const model = "openai/gpt-4.1-nano"
 
+// resolveSource maps an allowlisted source to its fixed clause. Clauses are
+// not accepted from callers, so a job can never carry arbitrary prompt text.
+func resolveSource(source string) (string, bool) {
+	switch source {
+	case sourceM45:
+		return clauseM45, true
+	case sourceM25:
+		return clauseM25, true
+	}
+	return "", false
+}
+
 type Job struct {
-	ID            int
-	State         string
-	Requester     address
-	RequesterKind string
-	Fulfiller     address
+	ID             int
+	State          string
+	Key            string
+	Requester      address
+	RequesterKind  string
+	Fulfiller      address
 	DeadlineHeight int64
+	Source         string
+	Clause         string
 	SourceDigest   string
 	GeneratedMs    string
 	PromptDigest   string
@@ -58,7 +75,43 @@ func requireUserCall(cur realm) address {
 	return caller.Address()
 }
 
-func newJob(requester address, requesterKind string, fulfiller string, deadlineBlocks int) int {
+func validKey(key string) bool {
+	if len(key) > 64 {
+		return false
+	}
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ||
+			(c >= 'A' && c <= 'Z') || c == '-' || c == '_' || c == '.' || c == ':') {
+			return false
+		}
+	}
+	return true
+}
+
+func keyTaken(key string) bool {
+	if key == "" {
+		return false
+	}
+	for i := 0; i < len(jobs); i++ {
+		if jobs[i].Key == key {
+			return true
+		}
+	}
+	return false
+}
+
+func newJob(requester address, requesterKind string, key string, source string, fulfiller string, deadlineBlocks int) int {
+	clause, ok := resolveSource(source)
+	if !ok {
+		panic("source not allowed")
+	}
+	if !validKey(key) {
+		panic("invalid key")
+	}
+	if keyTaken(key) {
+		panic("window already requested")
+	}
 	addr := address(fulfiller)
 	if !addr.IsValid() {
 		panic("invalid fulfiller address")
@@ -70,26 +123,29 @@ func newJob(requester address, requesterKind string, fulfiller string, deadlineB
 	jobs = append(jobs, Job{
 		ID:             lastID,
 		State:          "pending",
+		Key:            key,
 		Requester:      requester,
 		RequesterKind:  requesterKind,
 		Fulfiller:      addr,
 		DeadlineHeight: runtime.ChainHeight() + int64(deadlineBlocks),
+		Source:         source,
+		Clause:         clause,
 	})
 	return lastID
 }
 
-func Request(cur realm, fulfiller string, deadlineBlocks int) int {
-	return newJob(requireUserCall(cur), "user", fulfiller, deadlineBlocks)
+func Request(cur realm, key string, source string, fulfiller string, deadlineBlocks int) int {
+	return newJob(requireUserCall(cur), "user", key, source, fulfiller, deadlineBlocks)
 }
 
 // RequestFromRealm lets a realm create a job on its own behalf, so a consumer
 // realm can request evidence without a user key holding the requester role.
-func RequestFromRealm(cur realm, fulfiller string, deadlineBlocks int) int {
+func RequestFromRealm(cur realm, key string, source string, fulfiller string, deadlineBlocks int) int {
 	caller := cur.Previous()
 	if !caller.IsCode() {
 		panic("caller must be a realm")
 	}
-	return newJob(caller.Address(), "realm", fulfiller, deadlineBlocks)
+	return newJob(caller.Address(), "realm", key, source, fulfiller, deadlineBlocks)
 }
 
 // Status is a read-only crossing entry point for realms that consume a job.
@@ -191,12 +247,13 @@ func Fulfill(cur realm, requestID int, sourceDigest string, generatedMillis stri
 
 func renderJob(job Job) string {
 	return "id=" + strconv.Itoa(job.ID) + "\nstate=" + job.State +
+		"\nkey=" + job.Key +
 		"\nrequester=" + job.Requester.String() +
 		"\nrequester_kind=" + job.RequesterKind +
 		"\nfulfiller=" + job.Fulfiller.String() +
 		"\ndeadline_height=" + strconv.FormatInt(job.DeadlineHeight, 10) +
-		"\nsource=" + source +
-		"\nclause=" + clause +
+		"\nsource=" + job.Source +
+		"\nclause=" + job.Clause +
 		"\nsource_sha256=" + job.SourceDigest +
 		"\ngenerated_ms=" + job.GeneratedMs +
 		"\nprompt_sha256=" + job.PromptDigest +

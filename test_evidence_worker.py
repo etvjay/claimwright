@@ -5,7 +5,7 @@ import evidence_worker as worker
 
 
 NOW = 1797276000000
-STATE = {"id": "1", "state": "pending", "clause": worker.CLAUSE}
+STATE = {"id": "1", "state": "pending", "clause": worker.CLAUSE, "source": worker.SOURCE}
 
 
 def fixture(magnitudes, generated=NOW):
@@ -28,7 +28,7 @@ class EvidenceTests(unittest.TestCase):
         for mags, expected, count in [([5.4], "no_review", 0), ([5.5], "review", 1),
                                       ([5.6], "review", 1), ([], "no_review", 0)]:
             with self.subTest(mags=mags):
-                facts = worker.validate_source(fixture(mags), NOW)
+                facts = worker.validate_source(fixture(mags), worker.SOURCE, NOW)
                 self.assertEqual((facts["decision"], facts["qualifying_count"]), (expected, count))
 
     def test_malformed_missing_and_count_mismatch(self):
@@ -36,7 +36,7 @@ class EvidenceTests(unittest.TestCase):
                     fixture([5.5]).replace(b'"count": 1', b'"count": 2'),
                     fixture([5.5]).replace(worker.SOURCE.encode(), b"https://example.com")):
             with self.subTest(raw=raw[:30]), self.assertRaises(worker.EvidenceError):
-                worker.validate_source(raw, NOW)
+                worker.validate_source(raw, worker.SOURCE, NOW)
 
     def test_stale_future_and_outside_window(self):
         bad = [fixture([5.5], NOW - worker.MAX_AGE_MS - 1),
@@ -46,12 +46,12 @@ class EvidenceTests(unittest.TestCase):
         bad.append(json.dumps(item).encode())
         for raw in bad:
             with self.subTest(raw=raw[:30]), self.assertRaises(worker.EvidenceError):
-                worker.validate_source(raw, NOW)
+                worker.validate_source(raw, worker.SOURCE, NOW)
 
     def test_prompt_and_snapshot_bindings(self):
         raw = fixture([5.5])
-        facts = worker.validate_source(raw, NOW)
-        prompt = worker.make_prompt(worker.CLAUSE, facts)
+        facts = worker.validate_source(raw, worker.SOURCE, NOW)
+        prompt = worker.make_prompt(worker.CLAUSE, worker.SOURCE, facts)
         calls = []
         for source_sha, prompt_sha in [("0" * 64, worker.digest(prompt.encode())),
                                        (worker.digest(raw), "0" * 64)]:
@@ -62,7 +62,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_failures_never_submit(self):
         raw = fixture([5.5])
-        prompt = worker.make_prompt(worker.CLAUSE, worker.validate_source(raw, NOW))
+        prompt = worker.make_prompt(worker.CLAUSE, worker.SOURCE, worker.validate_source(raw, worker.SOURCE, NOW))
         for answer in ({"outcome": "timeout"}, {"outcome": "provider_error"},
                        {"outcome": "refusal"}, {"outcome": "response", "model": worker.MODEL,
                                                 "content": "invalid JSON"}):
@@ -76,7 +76,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_mismatch_is_recorded_not_rewritten(self):
         raw = fixture([5.5])
-        prompt = worker.make_prompt(worker.CLAUSE, worker.validate_source(raw, NOW))
+        prompt = worker.make_prompt(worker.CLAUSE, worker.SOURCE, worker.validate_source(raw, worker.SOURCE, NOW))
         calls = []
         result = worker.relay(STATE, worker.digest(raw), worker.digest(prompt.encode()), raw,
                               NOW, "fixture", lambda p: response("no_review"),
@@ -87,8 +87,8 @@ class EvidenceTests(unittest.TestCase):
 
     def test_matching_result_preserves_source_and_prompt(self):
         raw = fixture([5.6])
-        facts = worker.validate_source(raw, NOW)
-        prompt = worker.make_prompt(worker.CLAUSE, facts)
+        facts = worker.validate_source(raw, worker.SOURCE, NOW)
+        prompt = worker.make_prompt(worker.CLAUSE, worker.SOURCE, facts)
         prompts, submissions = [], []
         def infer(value):
             prompts.append(value)
