@@ -105,6 +105,10 @@ class EvidenceTests(unittest.TestCase):
             answer("review", citations=[{"id": "S1", "quote": "mag 9.9"}]),
             answer("review", citations=[{"id": "S1", "quote": QUOTE}, {"id": "S1", "quote": QUOTE}]),
             answer("review", citations=[{"id": "S1", "quote": "abc"}]),
+            # whitespace is not evidence: normalize() removes it, and "" is a
+            # substring of every source, so a blank quote would verify anywhere
+            answer("review", citations=[{"id": "S1", "quote": "     "}]),
+            answer("review", citations=[{"id": "S1", "quote": " \t\n  "}]),
         ]
         for response in rejected:
             with self.subTest(response=str(response)[:60]):

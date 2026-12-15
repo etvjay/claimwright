@@ -38,6 +38,40 @@ func expectContains(t *testing.T, rendered string, want string) {
 	}
 }
 
+func TestSourceCannotForgeAFieldLine(cur realm, t *testing.T) {
+	requester := testAddress("requester")
+	fulfiller := testAddress("fulfiller")
+	testing.SetHeight(100)
+	testing.SetRealm(testing.NewUserRealm(requester))
+	base := sourcePrefix + "v1.0/summary/4.5_day.geojson"
+	// Render writes one key=value line per field, so a newline inside a source
+	// would forge a second line: state=fulfilled, accepted=1, anything.
+	forged := []string{
+		base + "\nstate=fulfilled",
+		base + "\r\nstate=fulfilled",
+		base + " state=fulfilled",
+		base + "\tstate=fulfilled",
+		" " + base,
+	}
+	for i := 0; i < len(forged); i++ {
+		if validSource(forged[i]) {
+			t.Fatal("validSource accepted a forged source")
+		}
+	}
+	if !validSource(base) {
+		t.Fatal("validSource refused a legitimate source")
+	}
+	expectPanic(t, "source not allowed", func() {
+		Request(cross(cur), "", forged[0], fulfiller.String(), 30)
+	})
+	if lastID != 0 {
+		t.Fatal("a refused request created a job")
+	}
+	if strings.Contains(Render(""), "state=fulfilled") {
+		t.Fatal("a refused request forged a render line")
+	}
+}
+
 func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	requester := testAddress("requester")
 	fulfiller := testAddress("fulfiller")

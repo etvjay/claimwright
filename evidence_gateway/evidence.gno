@@ -11,9 +11,20 @@ const sourcePrefix = "https://earthquake.usgs.gov/earthquakes/feed/"
 const clause = "Review if any cited USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater."
 const model = "openai/gpt-4.1-nano"
 
-// validSource is a host and path prefix check, not publisher verification.
+// validSource is a host and path prefix check, not publisher verification. It
+// also refuses anything that could not be a URL, because Render writes one
+// key=value line per field: a newline or a space inside a source would forge a
+// second line such as state=fulfilled.
 func validSource(source string) bool {
-	return len(source) <= 200 && strings.HasPrefix(source, sourcePrefix)
+	if len(source) > 200 || !strings.HasPrefix(source, sourcePrefix) {
+		return false
+	}
+	for i := 0; i < len(source); i++ {
+		if source[i] < 0x21 || source[i] > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 // splitSources parses the comma-separated source list in a request.

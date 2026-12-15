@@ -410,6 +410,13 @@ def main():
                   and worker.query(home) == adapted_done,
                   "an unlisted source was refused without changing state")
 
+            forged_source = tx("Request", "", worker.SOURCE + "\nstate=fulfilled",
+                               fulfiller_addr, "30", expected=1)
+            check("source-newline-rejected",
+                  "source not allowed" in forged_source[0]
+                  and worker.query(home) == adapted_done,
+                  "a source carrying a newline was refused instead of forging a render line")
+
             window = scheduler.window_id(60, generated // 1000)
             tx("Request", window, worker.SOURCE, fulfiller_addr, "30")
             window_job = worker.query(home)

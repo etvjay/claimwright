@@ -83,5 +83,6 @@ func TestLifecycle(cur realm, t *testing.T) {
 }
 
 // Status is the crossing read another realm uses; it reports the same fact Render
-// shows, and a test that relied on another test's state would be lying about the
-// package, so it is checked inside the lifecycle above.
+// shows. It is checked here rather than in a test of its own because test
+// functions in one package share state and run in order, so a second test reading
+// job 1 would silently depend on this one having run first.

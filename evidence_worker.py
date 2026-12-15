@@ -160,13 +160,19 @@ def validate_answer(response, items):
             identifier, quote = citation["id"], citation["quote"]
             if not isinstance(quote, str) or not 5 <= len(quote) <= 200:
                 raise EvidenceError("invalid quote length")
+            # Whitespace is not evidence: normalize() removes all of it, so a blank
+            # quote becomes "" and "" is a substring of every source. The quote has
+            # to carry at least the same five characters once that whitespace is gone.
+            normalized = normalize(quote)
+            if len(normalized) < 5:
+                raise EvidenceError("quote has no content")
             if identifier in seen:
                 raise EvidenceError("duplicate citation id")
             seen.add(identifier)
             cited = next((item for item in items if item["id"] == identifier), None)
             if cited is None:
                 raise EvidenceError("unknown citation id")
-            if normalize(quote) not in normalize(cited["text"]):
+            if normalized not in normalize(cited["text"]):
                 raise EvidenceError("citation quote not found in source")
     except (ValueError, KeyError, TypeError, EvidenceError):
         return {"outcome": "invalid_model_answer"}
