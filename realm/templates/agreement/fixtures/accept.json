@@ -1,0 +1,4 @@
+{
+  "observed": 42,
+  "answer": "Sensor read 42 units, within the clause limit of 100."
+}

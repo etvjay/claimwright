@@ -1,0 +1,161 @@
+"""Unit tests for the toolkit: capsule rules, project layout, redaction, case parsing.
+
+Nothing here starts a node or touches a keybase with keys in it; the chain
+assertions run under `realm test`, and the toolkit's own behaviour is split so
+that the parts that can be checked offline are checked offline.
+"""
+
+import json
+import pathlib
+import tempfile
+import unittest
+
+from realm import capsule, chain, cli, project, toolchain
+
+STARTER = pathlib.Path(__file__).resolve().parent / "realm" / "templates" / "agreement"
+
+
+def starter_manifest():
+    return json.loads((STARTER / "capsule.json").read_text())
+
+
+class CapsuleTests(unittest.TestCase):
+    def test_the_shipped_manifest_is_valid(self):
+        self.assertEqual(capsule.validate(starter_manifest()), [])
+
+    def test_transaction_authority_is_refused(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["chain"]["transaction_authority"] = True
+        problems = capsule.validate(manifest)
+        self.assertTrue(any("transaction authority" in problem for problem in problems), problems)
+
+    def test_custody_is_refused(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["custody"] = True
+        self.assertTrue(any("custody" in problem for problem in capsule.validate(manifest)))
+
+    def test_unpinned_runtime_is_refused(self):
+        manifest = starter_manifest()
+        manifest["runtime"]["allow_unpinned"] = True
+        self.assertTrue(any("unpinned" in problem for problem in capsule.validate(manifest)))
+
+    def test_a_plaintext_secret_is_refused(self):
+        manifest = starter_manifest()
+        manifest["env"] = {"OPENROUTER_API_KEY": "placeholder-not-a-real-key"}
+        problems = capsule.validate(manifest)
+        self.assertTrue(any("plaintext" in problem for problem in problems), problems)
+
+    def test_unknown_capability_is_refused(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["mining"] = True
+        self.assertTrue(any("not an allowed capability" in problem
+                            for problem in capsule.validate(manifest)))
+
+    def test_both_fixtures_are_required(self):
+        manifest = starter_manifest()
+        del manifest["fixtures"]["reject"]
+        self.assertTrue(any("fixtures.reject" in problem for problem in capsule.validate(manifest)))
+
+    def test_the_runtime_pin_must_look_like_a_pin(self):
+        manifest = starter_manifest()
+        manifest["runtime"]["source_commit"] = "master"
+        self.assertTrue(any("runtime.source_commit" in problem
+                            for problem in capsule.validate(manifest)))
+
+    def test_a_non_object_manifest_is_refused(self):
+        self.assertEqual(capsule.validate([]), ["the manifest is not a JSON object"])
+
+
+class ProjectTests(unittest.TestCase):
+    def test_find_walks_up(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            (root / project.PROJECT).parent.mkdir(parents=True)
+            (root / project.PROJECT).write_text("{}")
+            nested = root / "realm" / "deep"
+            nested.mkdir(parents=True)
+            self.assertEqual(project.find(nested), root.resolve())
+
+    def test_find_refuses_a_directory_without_a_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaises(project.ProjectError):
+                project.find(temporary)
+
+    def test_keybase_stays_inside_the_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary).resolve()
+            self.assertEqual(project.keybase(root), root / project.KEYBASE)
+
+    def test_keybase_refuses_a_path_that_escapes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary).resolve()
+            (root / project.STATE).symlink_to("/etc")
+            with self.assertRaises(project.ProjectError):
+                project.keybase(root)
+
+    def test_digests_skip_toolkit_state_and_git(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            (root / "realm.gno").write_text("package demo\n")
+            (root / ".realm" / "bundles").mkdir(parents=True)
+            (root / ".realm" / "bundles" / "x.json").write_text("{}")
+            (root / ".git").mkdir()
+            (root / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+            self.assertEqual(list(project.digests(root)), ["realm.gno"])
+
+    def test_digests_change_with_the_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            path = root / "realm.gno"
+            path.write_text("package demo\n")
+            before = project.digests(root)["realm.gno"]
+            path.write_text("package demo\n// drift\n")
+            self.assertNotEqual(before, project.digests(root)["realm.gno"])
+
+
+class RedactionTests(unittest.TestCase):
+    def test_a_mnemonic_field_is_redacted(self):
+        line = 'Accounts W default created mnemonic="source bonus chronic canvas draft south"'
+        self.assertNotIn("source", chain.redact(line))
+        self.assertIn("<redacted>", chain.redact(line))
+
+    def test_a_bare_mnemonic_line_is_redacted(self):
+        words = " ".join("alpha bravo charlie delta echo foxtrot golf hotel india juliet "
+                         "kilo lima".split())
+        self.assertEqual(chain.redact("  " + words), "  <redacted>")
+
+    def test_ordinary_log_lines_survive(self):
+        line = 'Loader W skipping directory reason="no gno package found: package has no files"'
+        self.assertEqual(chain.redact(line), line)
+
+    def test_an_empty_string_is_not_a_mnemonic(self):
+        self.assertEqual(chain.redact(""), "")
+
+
+class CaseParsingTests(unittest.TestCase):
+    def test_case_lines_are_parsed(self):
+        text = ("CASE acceptance PASS: {\"state\": \"accepted\"}\n"
+                "CASE rejection FAIL: {\"state\": \"pending\"}\n"
+                "CASES 1/2\n")
+        self.assertEqual(cli.read_cases(text), [
+            {"name": "acceptance", "ok": True, "read": '{"state": "accepted"}'},
+            {"name": "rejection", "ok": False, "read": '{"state": "pending"}'},
+        ])
+
+    def test_no_cases_is_an_empty_list(self):
+        self.assertEqual(cli.read_cases("FAIL\n"), [])
+
+
+class PinTests(unittest.TestCase):
+    def test_the_record_pin_is_the_setup_pin(self):
+        summary = toolchain.summary()
+        self.assertEqual(summary["release"], toolchain.RELEASE)
+        self.assertEqual(summary["source_commit"], toolchain.SOURCE_COMMIT)
+        self.assertEqual(set(summary["binaries"]), set(toolchain.NAMES))
+        for name in toolchain.NAMES:
+            self.assertEqual(len(summary["binaries"][name]), 64)
+            self.assertEqual(summary["binaries"][name], toolchain.BINARIES[name])
+
+
+if __name__ == "__main__":
+    unittest.main()

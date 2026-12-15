@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run the toolkit from this checkout: bin/realm <command> ...
+# A project's own directory is found by walking up, so this works from anywhere.
+here=$(cd "$(dirname "$0")/.." && pwd)
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m realm "$@"

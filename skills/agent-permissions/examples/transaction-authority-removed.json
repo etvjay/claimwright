@@ -1,0 +1,75 @@
+{
+  "capsule": 1,
+  "purpose": "Report one measured value against the agreement clause and let the realm decide the outcome.",
+  "entry": "worker.py",
+  "runtime": {
+    "release": "v1.8.1",
+    "source_commit": "296f29ac3a70e2110bdc84c0975aa43625b31132",
+    "gno": "v1.8.1",
+    "signed": false
+  },
+  "capabilities": {
+    "chain": {
+      "query": [
+        "vm/qrender"
+      ],
+      "transaction": [
+        "Fulfill"
+      ]
+    },
+    "network": false,
+    "model": false,
+    "filesystem": {
+      "read": [
+        "./fixtures"
+      ]
+    },
+    "secrets": []
+  },
+  "schemas": {
+    "input": {
+      "type": "object",
+      "required": [
+        "observed",
+        "answer"
+      ],
+      "properties": {
+        "observed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 512
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "submitted",
+            "refused"
+          ]
+        },
+        "id": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "fixtures": {
+    "accept": "fixtures/accept.json",
+    "reject": "fixtures/reject.json"
+  },
+  "evaluation": {
+    "command": "realm test",
+    "accepts": "an in-limit report from the named fulfiller becomes state=accepted",
+    "rejects": "a report from any other key is refused and state stays pending"
+  }
+}

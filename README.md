@@ -1,8 +1,44 @@
 # Local AI feasibility lab
 
-This is disposable test code, not a production gateway. None of the realms has
-authorization; any caller can submit a result. The original fixture worker
-uses neither a model nor external data. Do not deploy these realms publicly.
+This is disposable test code, not a production gateway. Authorization is partial:
+the original `gateway/` realm accepts a submission from any caller, while
+`evidence_gateway/evidence.gno` refuses a fulfillment that is not signed by the
+named fulfiller (`panic("unauthorized fulfiller")`) and `live_gateway` does not
+check the signer. Do not deploy any of these realms publicly. The original
+fixture worker uses neither a model nor external data.
+
+## Developer toolkit: `realm`
+
+`bin/realm` (Python 3.10+, no third-party packages) wraps the pinned toolchain and
+a project directory. Seven commands:
+
+| Command | What it does |
+| --- | --- |
+| `realm init <dir>` | scaffold a project: realm, tests, worker, capsule, fixtures, and a private keybase |
+| `realm doctor` | report the runtime, the pinned toolchain (by digest), the keybase and its mode, the RPC port, the chain identity |
+| `realm dev [--check]` | start the disposable local node and gnoweb on this project, or check that it starts |
+| `realm test` | format check, lint, realm unit tests, then the chain assertions; writes the build record |
+| `realm replay [bundle]` | re-run a recorded failure, refusing when the sources changed |
+| `realm job await --id <n>` | watch a job to a terminal state without sending a transaction |
+| `realm capsule validate <manifest>` | check an Agent Capsule manifest against the schema and the allowlist |
+
+Two minutes from clone to a passing test, on a machine with Python 3 and network
+access:
+
+```sh
+git clone <this repository> realm-ai-lab
+cd realm-ai-lab
+./bin/realm doctor --provision     # downloads the pinned v1.8.1 toolchain, verifies digests
+./bin/realm init /tmp/demo         # scaffolds a project and three fresh test identities
+cd /tmp/demo && /root/gno/realm-ai-lab/bin/realm test
+```
+
+Expected last lines: one `GATE <name> PASS (exit 0, <s>s)` per step, then
+`GATES 4/4`. The build record lands at `.realm/build-record.json` in the project,
+and a failing step writes a replay bundle under `.realm/bundles/`. Step by step
+with the expected output of each command: [QUICKSTART.md](QUICKSTART.md). What a
+digest, a signature and a capsule each do and do not prove:
+[TRUST.md](TRUST.md). Runnable skill examples: [`skills/`](skills/).
 
 ## Run
 
@@ -18,7 +54,10 @@ python3 verify.py       # unit tests, realm tests, lint, both fixtures, evidence
 `setup.py --check` verifies an existing toolchain without downloading anything.
 `verify.py` prints one `GATE <name> PASS|FAIL` line per gate and `GATES n/n`.
 A cold provision (binaries plus source) took 16 seconds and 345 MB when
-measured on 2026-12-15; a clean clone then passed all six gates.
+measured on 2026-12-15; a clean clone then passed all six gates in the same
+report (`../reports/2026-12-15-reproducible-and-composition.md`), and the clean
+clone was rebuilt a second time for the toolkit gate
+(`../reports/2026-12-15-toolkit.md`).
 
 The runners require Python 3, port 36657 free, and the binaries under
 `.tools/`. They import the upstream **public** development account into a
@@ -40,9 +79,12 @@ temporary keybase and destroys that temporary keybase after the test. It binds
 only to localhost. Never put a real wallet or provider key in this keybase.
 
 The prepared release binaries passed the release checksum file. The installed
-GitHub CLI could not verify release attestations. A clean-clone setup and
-rebuild have not been tested. See the report at
-`../reports/2026-12-14-local-ai-feasibility.md`.
+GitHub CLI could not verify release attestations, so a checksum from the same
+release is not independent provenance of the publisher. A clean clone, a cold
+provision and a full rebuild were tested on this host; a second machine has not
+been. See the report at
+`../reports/2026-12-14-local-ai-feasibility.md` and, for the rebuild reads,
+`../reports/2026-12-15-reproducible-and-composition.md`.
 
 The in-VM classifier is synthetic fixed-point arithmetic, not a trained model.
 The offline runner makes no public-network or paid call. The live integration

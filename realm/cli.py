@@ -1,0 +1,471 @@
+"""`realm` — the developer entry point over the pinned local workflow.
+
+Seven commands, one job each: scaffold a project, say what is missing, run the
+local node, assert on a real chain, replay a recorded failure, wait on a job, and
+check a capsule manifest before anyone runs it. Nothing here deploys, spends, or
+holds a key of yours.
+"""
+
+import argparse
+import json
+import re
+import os
+import pathlib
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+from . import VERSION, capsule, chain, project, toolchain
+
+TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def emit(data, as_json):
+    if as_json:
+        print(json.dumps(data, indent=2, sort_keys=True))
+        return
+    for line in data.get("lines", []):
+        print(line)
+
+
+def port_free(host, port):
+    with socket.socket() as sock:
+        return sock.connect_ex((host, port)) != 0
+
+
+# ----------------------------------------------------------------------------------- init
+
+def project_files(directory):
+    return sorted(path for path in directory.rglob("*")
+                  if path.is_file() and ".realm" not in path.parts)
+
+
+def render_template(text, values):
+    for key, value in values.items():
+        text = text.replace(key, value)
+    return text
+
+
+def cmd_init(args):
+    directory = pathlib.Path(args.directory).resolve()
+    name = args.name or directory.name.lower().replace(" ", "-")
+    account = args.account or name.replace("-", "")
+    package = args.package or f"gno.land/r/{account}/{name}"
+
+    if not toolchain.ready():
+        if args.provision:
+            toolchain.provision()
+        else:
+            print("toolchain is not provisioned; run: realm doctor --provision", file=sys.stderr)
+            return 3
+    if directory.exists() and any(directory.iterdir()):
+        print(f"{directory} is not empty", file=sys.stderr)
+        return 1
+
+    package_name = re.sub(r"[^a-z0-9_]", "_", package.rsplit("/", 1)[-1].lower())
+    values = {"__PACKAGE__": package, "__NAME__": name, "__ACCOUNT__": account,
+              "__PKGNAME__": package_name}
+    for source in project_files(TEMPLATES / "agreement"):
+        relative = source.relative_to(TEMPLATES / "agreement")
+        target = directory / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        text = source.read_text()
+        target.write_text(render_template(text, values))
+        if target.suffix == ".sh" or source.name in ("worker.py", "chain.py"):
+            target.chmod(0o755)
+
+    keybase = directory / project.KEYBASE
+    keybase.mkdir(parents=True, mode=0o700)
+    keybase.chmod(0o700)
+    password = chain.new_password()
+    password_path = directory / project.PASSWORD
+    password_path.write_text(password + "\n")
+    password_path.chmod(0o600)
+
+    identities = {}
+    for name_of_key in ("requester", "worker", "outsider"):
+        words = chain.mnemonic()
+        chain.add_key(keybase, name_of_key, words, password)
+    for name_of_key, address in chain.addresses(keybase).items():
+        identities[name_of_key] = address
+    missing = [key for key in ("requester", "worker", "outsider") if key not in identities]
+    if missing:
+        print("could not create identities: " + ", ".join(missing), file=sys.stderr)
+        return 1
+
+    project.save(directory, {
+        "toolkit": VERSION,
+        "name": name,
+        "package": package,
+        "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "identities": identities,
+        "window_key": "starter-1",
+    })
+    gitignore = directory / ".gitignore"
+    gitignore.write_text(".realm/\n__pycache__/\n")
+
+    lines = [
+        f"created {name} in {directory}",
+        f"package   {package}",
+        "identities " + ", ".join(f"{key}={value}" for key, value in sorted(identities.items())),
+        f"keybase   {keybase} ({project.mode_of(keybase)})",
+        "the mnemonics were generated, used, and discarded; nothing printed them",
+        "",
+        "next:",
+        f"  cd {directory}",
+        "  realm test",
+        "  realm dev",
+    ]
+    emit({"ok": True, "directory": str(directory), "package": package,
+          "identities": identities, "lines": lines}, args.json)
+    return 0
+
+
+# --------------------------------------------------------------------------------- doctor
+
+def cmd_doctor(args):
+    checks = []
+
+    def add(name, ok, detail, remedy=""):
+        checks.append({"check": name, "ok": bool(ok), "detail": detail, "remedy": remedy})
+
+    version = ".".join(str(part) for part in sys.version_info[:3])
+    add("python", sys.version_info >= (3, 10), version, "install Python 3.10 or newer")
+
+    if not toolchain.ready():
+        if args.provision:
+            toolchain.provision()
+        else:
+            add("toolchain", False, f"not provisioned at {toolchain.root()}",
+                "run: realm doctor --provision")
+    if toolchain.ready():
+        for name, status, actual in toolchain.state():
+            add(name, status == "ok", actual or status,
+                "" if status == "ok" else "run: realm doctor --provision")
+        add("gno version", True, toolchain.version("gno"))
+
+    root = None
+    try:
+        root = project.find(args.dir)
+    except project.ProjectError as error:
+        add("project", False, str(error), "run: realm init <dir>")
+    if root:
+        manifest = project.load(root)
+        add("project", True, f"{root} ({manifest['package']})")
+        keybase = project.keybase(root)
+        if keybase.is_dir():
+            mode = project.mode_of(keybase)
+            add("keybase mode", mode == "0o700", f"{keybase} {mode}",
+                "" if mode == "0o700" else f"chmod 700 {keybase}")
+        else:
+            add("keybase", False, f"missing {keybase}", "run: realm init <dir>")
+    add("port free", port_free("127.0.0.1", int(chain.RPC.split(":")[1])),
+        f"{chain.RPC}", "stop the process using it, or pass a different port")
+    add("chain identity", True, chain.CHAIN_ID + " (disposable local node)")
+
+    failed = [check for check in checks if not check["ok"]]
+    cannot_observe = any(check["check"] == "toolchain" and not check["ok"] for check in checks)
+    lines = [f"realm {VERSION} doctor", ""]
+    for check in checks:
+        state = "ok  " if check["ok"] else "FAIL"
+        lines.append(f"{state} {check['check']:<15} {check['detail']}")
+        if check["remedy"] and not check["ok"]:
+            lines.append(f"     {check['remedy']}")
+    lines.append("")
+    lines.append("this command broadcasts nothing and prints no key material")
+    emit({"ok": not failed, "checks": checks, "lines": lines}, args.json)
+    return 3 if cannot_observe else (0 if not failed else 1)
+
+
+# ---------------------------------------------------------------------------------- capsule
+
+def cmd_capsule(args):
+    if args.capsule_command != "validate":
+        print("unknown capsule command", file=sys.stderr)
+        return 2
+    try:
+        manifest = capsule.load(args.manifest)
+    except (OSError, json.JSONDecodeError) as error:
+        print(json.dumps({"ok": False, "problems": [str(error)]}))
+        return 1
+    problems = capsule.validate(manifest)
+    if problems:
+        print(json.dumps({"ok": False, "manifest": args.manifest, "problems": problems}, indent=2))
+        return 1
+    capabilities = manifest.get("capabilities", {})
+    asked_for = sorted(name for name, value in capabilities.items() if value)
+    declined = sorted(name for name, value in capabilities.items() if not value)
+    print(json.dumps({"ok": True, "manifest": args.manifest,
+                      "capabilities": {"asked_for": asked_for, "declined": declined},
+                      "fixtures": manifest.get("fixtures", {}),
+                      "note": "a valid manifest is not an authorization: nothing was installed or run"},
+                     indent=2))
+    return 0
+
+
+# ------------------------------------------------------------------------------------- test
+
+def toolkit_pythonpath():
+    return str(REPO_ROOT) + (os.pathsep + os.environ["PYTHONPATH"]
+                             if os.environ.get("PYTHONPATH") else "")
+
+
+def run_step(root, name, command):
+    started = time.monotonic()
+    completed = subprocess.run(command, cwd=str(root), capture_output=True, text=True,
+                               env={**toolchain.env(), "REALM_HOME": str(toolchain.home()),
+                                    "PYTHONPATH": toolkit_pythonpath()})
+    return {
+        "name": name,
+        "command": command,
+        "exit": completed.returncode,
+        "ok": completed.returncode == 0,
+        "seconds": round(time.monotonic() - started, 2),
+        "output": chain.redact((completed.stdout + completed.stderr).strip()),
+    }
+
+
+def read_cases(text):
+    """Parse `CASE <name> PASS|FAIL: <read>` lines out of the chain step's output."""
+    cases = []
+    for line in (text or "").splitlines():
+        match = re.match(r"CASE (\S+) (PASS|FAIL): (.*)", line.strip())
+        if match:
+            cases.append({"name": match.group(1), "ok": match.group(2) == "PASS",
+                          "read": match.group(3)})
+    return cases
+
+
+def cmd_test(args):
+    root = project.find(args.dir)
+    manifest = project.load(root)
+    gno = str(toolchain.root() / "gno_linux_amd64")
+    source = str(toolchain.source())
+    steps = [
+        ("format", [gno, "fmt", "-diff", "."]),
+        ("lint", [gno, "lint", "-root-dir", source, "."]),
+        ("unit", [gno, "test", "-root-dir", source, "."]),
+        ("chain", [sys.executable, str(root / "tests" / "chain.py")]),
+    ]
+    results = []
+    for index, (name, command) in enumerate(steps):
+        result = run_step(root, name, command)
+        results.append(result)
+        if not args.json:
+            print(f"GATE {name:<7} {'PASS' if result['ok'] else 'FAIL'} "
+                  f"(exit {result['exit']}, {result['seconds']}s)")
+        if not result["ok"]:
+            bundle = project.write_bundle(root, result)
+            for skipped, (later, _) in enumerate(steps[index + 1:], start=index + 1):
+                results.append({"name": later, "command": [], "exit": None, "ok": False,
+                                "skipped": True, "seconds": 0.0, "output": ""})
+            if not args.json:
+                print("first failure, so the remaining steps were not run:")
+                for line in result["output"].splitlines()[-15:]:
+                    print("  " + line)
+                print(f"replay bundle: {bundle}")
+            break
+
+    steps_ok = all(result["ok"] for result in results)
+    record = {
+        "toolkit": VERSION,
+        "project": manifest["name"],
+        "package": manifest["package"],
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "toolchain": toolchain.summary(),
+        "source": project.digests(root),
+        "git_commit": project.git_commit(root),
+        "keybase": str(project.keybase(root)),
+        "steps": [{"name": step["name"], "exit": step["exit"], "ok": step["ok"],
+                   "skipped": step.get("skipped", False), "seconds": step["seconds"],
+                   "cases": read_cases(step.get("output"))}
+                  for step in results],
+        "gates": f"{sum(step['ok'] for step in results)}/{len(results)}",
+    }
+    path = project.write_record(root, record)
+
+    if args.json:
+        print(json.dumps({"ok": steps_ok, "record": str(path), "gates": record["gates"],
+                          "steps": record["steps"]}, indent=2))
+    else:
+        print(f"GATES {record['gates']}")
+        print(f"keybase {record['keybase']}")
+        print(f"build record: {path}")
+        if not record["git_commit"]:
+            print("note: this project is not a git repository, so the record names no commit")
+    return 0 if steps_ok else 1
+
+
+# ----------------------------------------------------------------------------------- replay
+
+def cmd_replay(args):
+    root = project.find(args.dir)
+    bundle_path = project.latest_bundle(root) if args.bundle in (None, "last") \
+        else pathlib.Path(args.bundle).resolve()
+    bundle = json.loads(pathlib.Path(bundle_path).read_text())
+    current = project.digests(root)
+    changed = [path for path, digest in bundle.get("source", {}).items()
+               if current.get(path) != digest]
+    if changed:
+        print(json.dumps({"replayed": str(bundle_path), "outcome": "refused",
+                          "reason": "sources changed since the bundle was written",
+                          "changed": changed}, indent=2))
+        return 3
+    result = run_step(root, bundle["name"], bundle["command"])
+    same = result["exit"] == bundle["exit"]
+    print(json.dumps({"replayed": str(bundle_path), "step": bundle["name"],
+                      "recorded_exit": bundle["exit"], "exit": result["exit"],
+                      "reproduced": same}, indent=2))
+    return 0 if same else 1
+
+
+# -------------------------------------------------------------------------------------- dev
+
+def cmd_dev(args):
+    root = project.find(args.dir)
+    manifest = project.load(root)
+    # --check answers with one JSON object, so the node's startup log stays out of
+    # the way; an interactive run streams it, redacted, because that is the point.
+    node = chain.Node(root, project.keybase(root), rpc=args.rpc, web=True,
+                      web_listener=args.web, echo=not args.check)
+    node.start()
+    try:
+        node.wait_ready(timeout=args.timeout)
+        info = {"ok": True, "chain_id": chain.CHAIN_ID, "rpc": "http://" + args.rpc,
+                "gnoweb": "http://" + args.web + "/r/" + manifest["package"].split("gno.land/r/")[1],
+                "keybase": str(project.keybase(root)), "package": manifest["package"]}
+        print(json.dumps(info, indent=2), flush=True)
+        if args.check:
+            return 0
+        print("the local node is running; Ctrl-C stops it and the state is discarded", flush=True)
+        while node.process.poll() is None:
+            time.sleep(0.2)
+        return 1
+    except KeyboardInterrupt:
+        print("stopping", flush=True)
+        return 0
+    finally:
+        node.stop()
+
+
+# -------------------------------------------------------------------------------- job await
+
+def cmd_job(args):
+    if args.job_command != "await":
+        print("unknown job command", file=sys.stderr)
+        return 2
+    root = project.find(args.dir)
+    manifest = project.load(root)
+    keybase = project.keybase(root)
+    deadline = time.monotonic() + args.timeout
+    seen = []
+    while True:
+        try:
+            state = chain.render(keybase, manifest["package"], args.id)
+        except chain.ChainError as error:
+            print(json.dumps({"ok": False, "id": args.id, "outcome": "read_error",
+                              "error": str(error).splitlines()[-1] if str(error) else ""},
+                             indent=2))
+            return 1
+        current = state.get("state", "")
+        if not current:
+            # Render answers "not found" for an id the realm has never issued, and an
+            # empty state means exactly that: there is nothing to wait for.
+            print(json.dumps({"ok": False, "id": args.id, "outcome": "read_error",
+                              "error": f"the realm has no job {args.id}"}, indent=2))
+            return 1
+        if not seen or seen[-1] != current:
+            seen.append(current)
+            if not args.json:
+                print(f"job {args.id}: {current}", flush=True)
+        if current in ("accepted", "rejected"):
+            print(json.dumps({"ok": True, "id": args.id, "state": current,
+                              "observed": state.get("observed"), "seen": seen,
+                              "keybase": str(keybase)}, indent=2))
+            return 0
+        if time.monotonic() >= deadline:
+            print(json.dumps({"ok": False, "id": args.id, "outcome": "client_timeout",
+                              "state": current, "seen": seen, "keybase": str(keybase),
+                              "note": "a client timeout is not realm expiry: the job is still "
+                                      "pending on chain and can be fulfilled later"},
+                             indent=2))
+            return 2
+        time.sleep(0.4)
+
+
+# -------------------------------------------------------------------------------------- main
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="realm", description=__doc__.splitlines()[0])
+    parser.add_argument("--version", action="version", version="realm " + VERSION)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    init = commands.add_parser("init", help="scaffold a project, its capsule and its test keys")
+    init.add_argument("directory")
+    init.add_argument("--name")
+    init.add_argument("--account")
+    init.add_argument("--package")
+    init.add_argument("--provision", action="store_true", help="download the pinned toolchain")
+    init.add_argument("--json", action="store_true")
+    init.set_defaults(func=cmd_init)
+
+    doctor = commands.add_parser("doctor", help="report the environment; broadcast nothing")
+    doctor.add_argument("--dir")
+    doctor.add_argument("--provision", action="store_true")
+    doctor.add_argument("--json", action="store_true")
+    doctor.set_defaults(func=cmd_doctor)
+
+    dev = commands.add_parser("dev", help="start the local node and gnoweb")
+    dev.add_argument("--dir")
+    dev.add_argument("--rpc", default=chain.RPC)
+    dev.add_argument("--web", default=chain.WEB)
+    dev.add_argument("--timeout", type=int, default=45)
+    dev.add_argument("--check", action="store_true", help="start, report readiness, stop")
+    dev.set_defaults(func=cmd_dev)
+
+    test = commands.add_parser("test", help="format, lint, unit tests, chain assertions")
+    test.add_argument("--dir")
+    test.add_argument("--json", action="store_true")
+    test.set_defaults(func=cmd_test)
+
+    replay = commands.add_parser("replay", help="re-run a recorded failure bundle")
+    replay.add_argument("bundle", nargs="?", default="last")
+    replay.add_argument("--dir")
+    replay.set_defaults(func=cmd_replay)
+
+    job = commands.add_parser("job", help="watch a committed job")
+    job_commands = job.add_subparsers(dest="job_command", required=True)
+    await_job = job_commands.add_parser("await", help="poll until a terminal state")
+    await_job.add_argument("--id", required=True)
+    await_job.add_argument("--timeout", type=float, default=60)
+    await_job.add_argument("--dir")
+    await_job.add_argument("--json", action="store_true")
+    await_job.set_defaults(func=cmd_job)
+
+    capsule_parser = commands.add_parser("capsule", help="check an Agent Capsule manifest")
+    capsule_commands = capsule_parser.add_subparsers(dest="capsule_command", required=True)
+    validate = capsule_commands.add_parser("validate", help="validate a manifest")
+    validate.add_argument("manifest")
+    validate.set_defaults(func=cmd_capsule)
+    return parser
+
+
+def main(argv=None):
+    # A SIGTERM (or a closed terminal) must run the cleanup in `dev`, otherwise the
+    # node outlives the command and keeps the port.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (project.ProjectError, chain.ChainError, toolchain.ToolchainError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
