@@ -1,7 +1,7 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler
-# commit: a65e098a7f43b342d173e51b51ce7cb3f7af4b25
+# commit: 4e4fa4e9c0d4a88b51fae762ee211260583c07c9
 # exit: 0
-# seconds: 0.2
+# seconds: 0.1
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
 test_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.test_malformed_missing_and_count_mismatch) ... ok
@@ -30,6 +30,6 @@ test_invalid_inputs (test_scheduler.WindowTests.test_invalid_inputs) ... ok
 test_window_boundaries (test_scheduler.WindowTests.test_window_boundaries) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.052s
+Ran 26 tests in 0.033s
 
 OK

@@ -35,3 +35,12 @@ Five groups sum to 100: `state` 25, `behaviour` 20, `worker` 20, `rebuild` 20, `
 Inside a group a criterion's weight is relative to the rest of that group; the runner prints
 the arithmetic as a formula. `blocked` and `fail` both cost their weight, and there is no
 scoring of partial credit inside a criterion.
+
+## The committed reads are one run, not a permanent pass
+
+`reads/`, `report.json`, `report.md` and `artefact.txt` in the repository are the record of the
+run named in the report. They are pinned to that commit on purpose: running `node run.mjs` at a
+later commit reports every collected read as stale until `python3 collect.py` is run again. A
+score is a measurement of a moment, and the harness is built so that it cannot quietly be
+carried forward.
+
