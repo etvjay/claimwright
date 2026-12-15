@@ -5,7 +5,10 @@ assertions run under `realm test`, and the toolkit's own behaviour is split so
 that the parts that can be checked offline are checked offline.
 """
 
+import contextlib
+import io
 import json
+import os
 import pathlib
 import tempfile
 import unittest
@@ -144,6 +147,55 @@ class CaseParsingTests(unittest.TestCase):
 
     def test_no_cases_is_an_empty_list(self):
         self.assertEqual(cli.read_cases("FAIL\n"), [])
+
+
+class ReplayTests(unittest.TestCase):
+    """C5's four outcomes, against constructed bundles and no chain."""
+
+    def project(self, temporary):
+        root = pathlib.Path(temporary)
+        (root / project.PROJECT).parent.mkdir(parents=True)
+        (root / project.PROJECT).write_text(json.dumps({"name": "demo", "package": "gno.land/r/demo/demo"}))
+        (root / "realm.gno").write_text("package demo\n")
+        return root
+
+    def bundle(self, root, recorded_exit, command, source=None):
+        path = root / "bundle.json"
+        path.write_text(json.dumps({"name": "unit", "command": command,
+                                    "exit": recorded_exit, "ok": recorded_exit == 0,
+                                    "output": "", "seconds": 0.0,
+                                    "source": project.digests(root) if source is None else source}))
+        return path
+
+    def replay(self, root, bundle):
+        previous = os.getcwd()
+        os.chdir(root)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                return cli.main(["replay", str(bundle)])
+        finally:
+            os.chdir(previous)
+
+    def test_a_recorded_failure_that_reproduces_exits_zero(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self.project(temporary)
+            self.assertEqual(self.replay(root, self.bundle(root, 1, ["false"])), 0)
+
+    def test_a_recorded_success_that_reproduces_exits_zero(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self.project(temporary)
+            self.assertEqual(self.replay(root, self.bundle(root, 0, ["true"])), 0)
+
+    def test_an_outcome_that_differs_exits_one(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self.project(temporary)
+            self.assertEqual(self.replay(root, self.bundle(root, 1, ["true"])), 1)
+
+    def test_drifted_sources_exit_three(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self.project(temporary)
+            stale = {"realm.gno": "0" * 64}
+            self.assertEqual(self.replay(root, self.bundle(root, 1, ["false"], source=stale)), 3)
 
 
 class PinTests(unittest.TestCase):
