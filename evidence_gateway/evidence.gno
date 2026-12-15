@@ -2,26 +2,40 @@ package evidence
 
 import (
 	"strconv"
+	"strings"
 
 	"chain/runtime"
 )
 
-const sourceM45 = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
-const sourceM25 = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"
-const clauseM45 = "Review if the USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater."
-const clauseM25 = "Review if the USGS worldwide past-day M2.5+ feed contains an earthquake of magnitude 5.5 or greater."
+const sourcePrefix = "https://earthquake.usgs.gov/earthquakes/feed/"
+const clause = "Review if any cited USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater."
 const model = "openai/gpt-4.1-nano"
 
-// resolveSource maps an allowlisted source to its fixed clause. Clauses are
-// not accepted from callers, so a job can never carry arbitrary prompt text.
-func resolveSource(source string) (string, bool) {
-	switch source {
-	case sourceM45:
-		return clauseM45, true
-	case sourceM25:
-		return clauseM25, true
+// validSource is a host and path prefix check, not publisher verification.
+func validSource(source string) bool {
+	return len(source) <= 200 && strings.HasPrefix(source, sourcePrefix)
+}
+
+// splitSources parses the comma-separated source list in a request.
+func splitSources(list string) []string {
+	parts := strings.Split(list, ",")
+	if len(parts) < 1 || len(parts) > 3 {
+		panic("source count must be between 1 and 3")
 	}
-	return "", false
+	sources := []string{}
+	for i := 0; i < len(parts); i++ {
+		source := strings.TrimSpace(parts[i])
+		if !validSource(source) {
+			panic("source not allowed")
+		}
+		for j := 0; j < len(sources); j++ {
+			if sources[j] == source {
+				panic("duplicate source")
+			}
+		}
+		sources = append(sources, source)
+	}
+	return sources
 }
 
 type Job struct {
@@ -32,14 +46,14 @@ type Job struct {
 	RequesterKind  string
 	Fulfiller      address
 	DeadlineHeight int64
-	Source         string
-	Clause         string
-	SourceDigest   string
+	Sources        []string
+	Digests        []string
 	GeneratedMs    string
 	PromptDigest   string
 	Mode           string
 	Independent    string
 	ModelDecision  string
+	Citations      int
 	AnswerHex      string
 }
 
@@ -48,7 +62,7 @@ type JobStatus struct {
 	State         string
 	Independent   string
 	ModelDecision string
-	SourceDigest  string
+	Citations     int
 }
 
 var (
@@ -101,11 +115,8 @@ func keyTaken(key string) bool {
 	return false
 }
 
-func newJob(requester address, requesterKind string, key string, source string, fulfiller string, deadlineBlocks int) int {
-	clause, ok := resolveSource(source)
-	if !ok {
-		panic("source not allowed")
-	}
+func newJob(requester address, requesterKind string, key string, sources string, fulfiller string, deadlineBlocks int) int {
+	list := splitSources(sources)
 	if !validKey(key) {
 		panic("invalid key")
 	}
@@ -128,24 +139,23 @@ func newJob(requester address, requesterKind string, key string, source string, 
 		RequesterKind:  requesterKind,
 		Fulfiller:      addr,
 		DeadlineHeight: runtime.ChainHeight() + int64(deadlineBlocks),
-		Source:         source,
-		Clause:         clause,
+		Sources:        list,
 	})
 	return lastID
 }
 
-func Request(cur realm, key string, source string, fulfiller string, deadlineBlocks int) int {
-	return newJob(requireUserCall(cur), "user", key, source, fulfiller, deadlineBlocks)
+func Request(cur realm, key string, sources string, fulfiller string, deadlineBlocks int) int {
+	return newJob(requireUserCall(cur), "user", key, sources, fulfiller, deadlineBlocks)
 }
 
 // RequestFromRealm lets a realm create a job on its own behalf, so a consumer
 // realm can request evidence without a user key holding the requester role.
-func RequestFromRealm(cur realm, key string, source string, fulfiller string, deadlineBlocks int) int {
+func RequestFromRealm(cur realm, key string, sources string, fulfiller string, deadlineBlocks int) int {
 	caller := cur.Previous()
 	if !caller.IsCode() {
 		panic("caller must be a realm")
 	}
-	return newJob(caller.Address(), "realm", key, source, fulfiller, deadlineBlocks)
+	return newJob(caller.Address(), "realm", key, sources, fulfiller, deadlineBlocks)
 }
 
 // Status is a read-only crossing entry point for realms that consume a job.
@@ -156,7 +166,7 @@ func Status(cur realm, requestID int) JobStatus {
 		State:         jobs[index].State,
 		Independent:   jobs[index].Independent,
 		ModelDecision: jobs[index].ModelDecision,
-		SourceDigest:  jobs[index].SourceDigest,
+		Citations:     jobs[index].Citations,
 	}
 }
 
@@ -198,7 +208,7 @@ func validDecision(value string) bool {
 	return value == "review" || value == "no_review"
 }
 
-func Fulfill(cur realm, requestID int, sourceDigest string, generatedMillis string, promptDigest string, sourceMode string, expected string, observed string, answer string) {
+func Fulfill(cur realm, requestID int, digests string, generatedMillis string, promptDigest string, sourceMode string, expected string, observed string, citationCount int, answer string) {
 	caller := requireUserCall(cur)
 	index := indexOf(requestID)
 	if jobs[index].Fulfiller != caller {
@@ -210,7 +220,19 @@ func Fulfill(cur realm, requestID int, sourceDigest string, generatedMillis stri
 	if runtime.ChainHeight() > jobs[index].DeadlineHeight {
 		panic("deadline passed")
 	}
-	if len(sourceDigest) != 64 || !validHex(sourceDigest) || len(promptDigest) != 64 || !validHex(promptDigest) {
+	parts := strings.Split(digests, ",")
+	if len(parts) != len(jobs[index].Sources) {
+		panic("digest count does not match sources")
+	}
+	pinned := []string{}
+	for i := 0; i < len(parts); i++ {
+		digest := strings.TrimSpace(parts[i])
+		if len(digest) != 64 || !validHex(digest) {
+			panic("invalid digest")
+		}
+		pinned = append(pinned, digest)
+	}
+	if len(promptDigest) != 64 || !validHex(promptDigest) {
 		panic("invalid digest")
 	}
 	if len(generatedMillis) != 13 {
@@ -227,15 +249,19 @@ func Fulfill(cur realm, requestID int, sourceDigest string, generatedMillis stri
 	if sourceMode != "fixture" && sourceMode != "live" {
 		panic("invalid source mode")
 	}
-	if len(answer) == 0 || len(answer) > 1024 || len(answer)%2 != 0 || !validHex(answer) {
+	if citationCount < 1 || citationCount > len(jobs[index].Sources) {
+		panic("invalid citation count")
+	}
+	if len(answer) == 0 || len(answer) > 4096 || len(answer)%2 != 0 || !validHex(answer) {
 		panic("invalid answer encoding")
 	}
-	jobs[index].SourceDigest = sourceDigest
+	jobs[index].Digests = pinned
 	jobs[index].GeneratedMs = generatedMillis
 	jobs[index].PromptDigest = promptDigest
 	jobs[index].Mode = sourceMode
 	jobs[index].Independent = expected
 	jobs[index].ModelDecision = observed
+	jobs[index].Citations = citationCount
 	jobs[index].AnswerHex = answer
 	if expected == observed {
 		jobs[index].State = "fulfilled"
@@ -246,23 +272,33 @@ func Fulfill(cur realm, requestID int, sourceDigest string, generatedMillis stri
 }
 
 func renderJob(job Job) string {
-	return "id=" + strconv.Itoa(job.ID) + "\nstate=" + job.State +
+	out := "id=" + strconv.Itoa(job.ID) + "\nstate=" + job.State +
 		"\nkey=" + job.Key +
 		"\nrequester=" + job.Requester.String() +
 		"\nrequester_kind=" + job.RequesterKind +
 		"\nfulfiller=" + job.Fulfiller.String() +
 		"\ndeadline_height=" + strconv.FormatInt(job.DeadlineHeight, 10) +
-		"\nsource=" + job.Source +
-		"\nclause=" + job.Clause +
-		"\nsource_sha256=" + job.SourceDigest +
+		"\nclause=" + clause +
+		"\nsource_count=" + strconv.Itoa(len(job.Sources)) +
 		"\ngenerated_ms=" + job.GeneratedMs +
 		"\nprompt_sha256=" + job.PromptDigest +
 		"\nmode=" + job.Mode +
 		"\nmodel=" + model +
 		"\nindependent=" + job.Independent +
 		"\nmodel_decision=" + job.ModelDecision +
+		"\ncitation_count=" + strconv.Itoa(job.Citations) +
 		"\nanswer_hex=" + job.AnswerHex +
 		"\naccepted=" + strconv.Itoa(accepted)
+	for i := 0; i < len(job.Sources); i++ {
+		number := strconv.Itoa(i + 1)
+		digest := ""
+		if i < len(job.Digests) {
+			digest = job.Digests[i]
+		}
+		out += "\nsource_" + number + "=" + job.Sources[i] +
+			"\nsource_sha256_" + number + "=" + digest
+	}
+	return out
 }
 
 func Render(path string) string {

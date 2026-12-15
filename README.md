@@ -86,13 +86,16 @@ python3 -m unittest -v test_evidence_worker
 python3 run_evidence.py --fixture
 ```
 
-`python3 evidence_worker.py --prepare` fetches a public USGS feed and saves
+`python3 evidence_worker.py --prepare` fetches the USGS 4.5-day feed and saves
 the snapshot and exact prompt under ignored `evidence/`. The live command
-requires those hashes and makes **one paid request**; run it only after owner
-approval of the exact prompt, snapshot and spending. If the snapshot becomes
-stale, prepare another and get approval again. See
-`../reports/2026-12-14-source-evidence-test.md` for the observed run and
-its limits. The disposable local chain is not a durable public anchor.
+takes the snapshot digest list and the prompt digest
+(`--live <sha256[,sha256...]> <prompt_sha256>`) and makes **one paid request**;
+run it only after owner approval of the exact prompt, snapshots and spending.
+If a snapshot becomes stale, prepare another and get approval again. See
+`../reports/2026-12-14-source-evidence-test.md` for the observed single-source
+run and its limits, and `../reports/2026-12-15-citations-and-multisource.md`
+for the citation and multi-source work. The disposable local chain is not a
+durable public anchor.
 
 ## Authorization and lifecycle battery
 
@@ -104,15 +107,34 @@ are in `AUTH_CRITERIA.md`; reads are in
 `../reports/2026-12-15-authorization-battery.md`.
 
 The realm API changed with that work. Each job is named:
-`Request(cur, key, source, fulfiller, deadlineBlocks)` records the signer as
-requester and returns a job id; `key` is an idempotency key (empty for none)
-and `source` must be in the compiled allowlist, whose clause is resolved by the
-realm rather than supplied by the caller. `Fulfill(cur, id, ...)` accepts only
-the named fulfiller address before the deadline; `Cancel(cur, id)` is
-requester-only; `Expire(cur, id)` works only after the deadline;
-`Render("")` returns the latest job and `Render("<id>")` a specific one. A
-realm creates a job as itself with `RequestFromRealm` and reads one with
-`Status(cur, id)`. The user entry points require a direct user call.
+
+- `Request(cur, key, sources, fulfiller, deadlineBlocks)` records the signer as
+  requester and returns a job id. `key` is an idempotency key (empty for none).
+  `sources` is a comma-separated list of 1 to 3 distinct feed URLs that must
+  each match the compiled allowlist (host and path prefix); the clause is
+  resolved by the realm rather than supplied by the caller.
+- `Fulfill(cur, id, digests, generatedMillis, promptDigest, mode, expected,
+  observed, citationCount, answerHex)` accepts only the named fulfiller before
+  the deadline. `digests` is the comma-separated list of snapshot digests, one
+  per requested source in request order, each 64 lowercase hex characters.
+  `citationCount` must be between 1 and the source count.
+- `Cancel(cur, id)` is requester-only; `Expire(cur, id)` works only after the
+  deadline; `Render("")` returns the latest job and `Render("<id>")` a
+  specific one, including `source_<n>` and `source_sha256_<n>` per source,
+  `prompt_sha256` and `citation_count`.
+- A realm creates a job as itself with `RequestFromRealm` (same arguments) and
+  reads one with `Status(cur, id)`. The user entry points require a direct user
+  call.
+
+Citations are quote-anchored: the worker asks the model for `id` and `quote`
+pairs, and rejects an answer whose quote is not an exact (whitespace-insensitive)
+substring of the pinned snapshot for that source, whose id is unknown or
+repeated, or that carries no citation. Rejected answers are never submitted.
+Criteria are in `CITATION_CRITERIA.md`; the executable checks are in
+`test_evidence_worker.py` and the `citation-quote-rejected-on-chain` battery
+case. A present quote proves the pinned bytes contained that text. It does not
+prove the quote supports the decision, or that the source is true, authoritative,
+current or complete, and the worker that checks it is unauthenticated.
 
 `scheduler.py` holds the window policy (`window_id`, `plan`) and prints a
 decision for a given interval and set of existing keys:

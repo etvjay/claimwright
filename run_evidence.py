@@ -35,8 +35,8 @@ def main():
             "features": [{"properties": {"mag": mag, "time": generated - 1000}}
                          for mag in (5.4, 5.5)],
         }).encode()
-        prepared = worker.prepare(worker.SOURCE, raw, generated)
-        source_sha, prompt_sha = prepared["source_sha256"], prepared["prompt_sha256"]
+        prepared = worker.prepare([worker.SOURCE], [raw], generated)
+        source_sha, prompt_sha = prepared["source_sha256"][0], prepared["prompt_sha256"]
         worker_mode = "fixture"
     else:
         source_sha, prompt_sha = args.live
@@ -182,7 +182,7 @@ def main():
                 result = json.loads(completed.stdout)
             else:
                 forged = tx("Fulfill", "1", source_sha, job1["generated_ms"] or str(generated),
-                            prompt_sha, "fixture", "review", "review",
+                            prompt_sha, "fixture", "review", "review", "1",
                             json.dumps({"decision": "review", "reason": "USGS fixture evidence."}).encode().hex(),
                             account="devtest", expected=1)
                 check("unauthorized-fulfiller-rejected",
@@ -190,7 +190,7 @@ def main():
                       "requester key rejected: unauthorized fulfiller")
 
                 unknown = tx("Fulfill", "99", source_sha, str(generated), prompt_sha, "fixture",
-                             "review", "review",
+                             "review", "review", "1",
                              json.dumps({"decision": "review", "reason": "USGS fixture evidence."}).encode().hex(),
                              account="worker", expected=1)
                 check("unknown-request-rejected",
@@ -210,17 +210,17 @@ def main():
             job1_after = worker.query(home, "1")
             check("authorized-fulfillment-accepted",
                   job1_after["state"] == "fulfilled" and job1_after["accepted"] == "1"
-                  and job1_after["source_sha256"] == source_sha
+                  and job1_after["source_sha256_1"] == source_sha
                   and job1_after["prompt_sha256"] == prompt_sha
                   and job1_after["mode"] == worker_mode
                   and bytes.fromhex(job1_after["answer_hex"]).decode() == result["content"]
-                  and job1_after["independent"] == result["facts"]["decision"]
+                  and job1_after["independent"] == result["facts"][0]["decision"]
                   and job1_after["model_decision"] == result["decision"],
                   json.dumps({k: job1_after[k] for k in
                               ("id", "state", "mode", "independent", "model_decision", "accepted")}))
 
             duplicate = tx("Fulfill", "1", source_sha, job1_after["generated_ms"], prompt_sha,
-                           worker_mode, job1_after["independent"], job1_after["model_decision"],
+                           worker_mode, job1_after["independent"], job1_after["model_decision"], "1",
                            job1_after["answer_hex"], account="worker", expected=1)
             check("duplicate-rejected",
                   "request is not pending" in duplicate[0] and unchanged("1", job1_after),
@@ -230,7 +230,7 @@ def main():
             late = worker.query(home, "2")
             advance_past(int(late["deadline_height"]))
             late_attempt = tx("Fulfill", "2", source_sha, str(generated), prompt_sha, "fixture",
-                              "review", "review",
+                              "review", "review", "1",
                               json.dumps({"decision": "review", "reason": "USGS fixture evidence."}).encode().hex(),
                               account="worker", expected=1)
             check("late-result-rejected",
@@ -240,7 +240,7 @@ def main():
             tx("Expire", "2")
             expired = worker.query(home, "2")
             expired_attempt = tx("Fulfill", "2", source_sha, str(generated), prompt_sha, "fixture",
-                                 "review", "review",
+                                 "review", "review", "1",
                                  json.dumps({"decision": "review", "reason": "USGS fixture evidence."}).encode().hex(),
                                  account="worker", expected=1)
             check("expire-then-reject",
@@ -251,7 +251,7 @@ def main():
             tx("Cancel", "3")
             canceled = worker.query(home, "3")
             canceled_attempt = tx("Fulfill", "3", source_sha, str(generated), prompt_sha, "fixture",
-                                  "review", "review",
+                                  "review", "review", "1",
                                   json.dumps({"decision": "review", "reason": "USGS fixture evidence."}).encode().hex(),
                                   account="worker", expected=1)
             check("cancel-then-reject",
@@ -265,8 +265,8 @@ def main():
                   "only the requester may cancel" in trespass[0] and unchanged("4", job4),
                   "fulfiller key cannot cancel the requester's job")
 
-            worker.fulfill(home, "4", source_sha, str(generated), prompt_sha, "fixture",
-                           "review", "no_review",
+            worker.fulfill(home, "4", [source_sha], str(generated), prompt_sha, "fixture",
+                           "review", "no_review", 1,
                            json.dumps({"decision": "no_review",
                                        "reason": "USGS fixture disagreement."}))
             disputed = worker.query(home, "4")
@@ -347,8 +347,8 @@ def main():
                               ("id", "state", "requester", "requester_kind")})
                   + " (a run realm carries the signer's address by derivation)")
 
-            worker.fulfill(home, realm_id, source_sha, str(generated), prompt_sha, "fixture",
-                           "review", "review",
+            worker.fulfill(home, realm_id, [source_sha], str(generated), prompt_sha, "fixture",
+                           "review", "review", 1,
                            json.dumps({"decision": "review",
                                        "reason": "USGS fixture evidence."}))
             realm_done = worker.query(home, realm_id)
@@ -363,7 +363,7 @@ def main():
                     'import "gno.land/r/realm-ai-lab/evidence"\n\n'
                     "func main(cur realm) {\n"
                     f"\ts := evidence.Status(cross(cur), {realm_id})\n"
-                    '\tif s.State != "fulfilled" || s.SourceDigest != "' + source_sha + '" {\n'
+                    '\tif s.State != "fulfilled" || s.Citations != 1 {\n'
                     '\t\tpanic("unexpected status")\n'
                     "\t}\n"
                     "}\n")
@@ -373,7 +373,7 @@ def main():
                                 "-remote", REMOTE, "devtest", reader_script],
                                text_input=PASSWORD_INPUT)
             check("realm-reads-result", "HEIGHT:" in read_back,
-                  "a second run realm read state=fulfilled and the source digest")
+                  "a second run realm read state=fulfilled and the citation count")
 
             m25_generated = int(time.time() * 1000)
             m25_raw = json.dumps({
@@ -383,23 +383,25 @@ def main():
                 "features": [{"properties": {"mag": mag, "time": m25_generated - 1000}}
                              for mag in (4.0, 5.6)],
             }).encode()
-            m25 = worker.prepare(worker.SOURCE_M25, m25_raw, m25_generated)
+            m25 = worker.prepare([worker.SOURCE_M25], [m25_raw], m25_generated)
             tx("Request", "", worker.SOURCE_M25, fulfiller_addr, "30")
             adapted = worker.query(home)
             adapter_run = subprocess.run(
                 [sys.executable, str(ROOT / "evidence_worker.py"), "--fixture",
-                 m25["source_sha256"], m25["prompt_sha256"]],
+                 m25["source_sha256"][0], m25["prompt_sha256"]],
                 capture_output=True, text=True, timeout=90, env=env)
             adapted_done = worker.query(home)
             check("source-adapter-m25",
-                  adapted["source"] == worker.SOURCE_M25
-                  and "M2.5+" in adapted["clause"]
+                  adapted["source_1"] == worker.SOURCE_M25
+                  and adapted["source_count"] == "1"
+                  and "magnitude 5.5" in adapted["clause"]
                   and adapter_run.returncode == 0
                   and adapted_done["state"] == "fulfilled"
-                  and adapted_done["source_sha256"] == m25["source_sha256"]
+                  and adapted_done["source_sha256_1"] == m25["source_sha256"][0]
                   and adapted_done["independent"] == "review",
                   json.dumps({k: adapted_done[k] for k in
-                              ("id", "state", "source", "independent")}))
+                              ("id", "state", "source_1", "citation_count",
+                               "independent")}))
 
             blocked_source = tx("Request", "", "https://example.com/feed.json",
                                 fulfiller_addr, "30", expected=1)
@@ -411,8 +413,8 @@ def main():
             window = scheduler.window_id(60, generated // 1000)
             tx("Request", window, worker.SOURCE, fulfiller_addr, "30")
             window_job = worker.query(home)
-            worker.fulfill(home, window_job["id"], source_sha, str(generated), prompt_sha,
-                           "fixture", "review", "review",
+            worker.fulfill(home, window_job["id"], [source_sha], str(generated), prompt_sha,
+                           "fixture", "review", "review", 1,
                            json.dumps({"decision": "review",
                                        "reason": "USGS fixture evidence."}))
             window_done = worker.query(home)
@@ -423,10 +425,47 @@ def main():
                   and worker.query(home) == window_done,
                   "a second tick for window " + window + " was refused")
 
+            now_ms = int(time.time() * 1000)
+            both = worker.prepare([worker.SOURCE, worker.SOURCE_M25], [raw, m25_raw], now_ms)
+            tx("Request", "both-feeds", worker.SOURCE + "," + worker.SOURCE_M25,
+               fulfiller_addr, "30")
+            both_job = worker.query(home)
+            worker.fulfill(home, both_job["id"], both["source_sha256"], both["generated_ms"],
+                           both["prompt_sha256"], "fixture", "review", "review", 2,
+                           json.dumps({"decision": "review",
+                                       "reason": "USGS fixture evidence.",
+                                       "citations": [
+                                           {"id": "S1", "quote": '"mag": 5.5'},
+                                           {"id": "S2", "quote": '"mag": 5.6'}]}))
+            both_done = worker.query(home)
+            check("multi-source-job",
+                  both_done["state"] == "fulfilled" and both_done["source_count"] == "2"
+                  and both_done["source_sha256_1"] == both["source_sha256"][0]
+                  and both_done["source_sha256_2"] == both["source_sha256"][1]
+                  and both_done["citation_count"] == "2",
+                  json.dumps({k: both_done[k] for k in
+                              ("id", "state", "source_count", "citation_count")}))
+
+            tx("Request", "bad-quote", worker.SOURCE, fulfiller_addr, "30")
+            bad_state = worker.query(home)
+            calls = []
+            rejected = worker.relay(
+                bad_state, [source_sha], prompt_sha, [raw], int(time.time() * 1000), "fixture",
+                lambda prompt: {"outcome": "response", "model": worker.MODEL,
+                                "content": json.dumps({
+                                    "decision": "review",
+                                    "reason": "USGS feed supports this.",
+                                    "citations": [{"id": "S1", "quote": "magnitude 9.9"}]})},
+                lambda *args: calls.append(args))
+            check("citation-quote-rejected-on-chain",
+                  rejected["outcome"] == "invalid_model_answer" and not calls
+                  and worker.query(home) == bad_state,
+                  "quote absent from the pinned snapshot; nothing was submitted")
+
             source_check = invoke(["sha256sum", str(worker.snapshot_path(source_sha))]).split()[0]
             prompt_check = invoke(["sha256sum", str(worker.EVIDENCE / ("prompt-" + prompt_sha + ".txt"))]).split()[0]
             check("snapshot-hash-matches-chain",
-                  source_check == job1_after["source_sha256"] and prompt_check == job1_after["prompt_sha256"],
+                  source_check == job1_after["source_sha256_1"] and prompt_check == job1_after["prompt_sha256"],
                   "independent sha256sum matches both chain digests")
 
             with urllib.request.urlopen("http://" + REMOTE + "/status", timeout=3) as response:

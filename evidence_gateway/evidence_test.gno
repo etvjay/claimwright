@@ -43,6 +43,10 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	fulfiller := testAddress("fulfiller")
 	other := testAddress("other")
 	digest := strings.Repeat("a", 64)
+	digest2 := strings.Repeat("c", 64)
+	promptDigest := strings.Repeat("b", 64)
+	m45 := sourcePrefix + "v1.0/summary/4.5_day.geojson"
+	m25 := sourcePrefix + "v1.0/summary/2.5_day.geojson"
 
 	testing.SetHeight(100)
 	testing.SetRealm(testing.NewUserRealm(requester))
@@ -53,31 +57,39 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewCodeRealm("gno.land/r/realm-ai-lab/test/relay"))
 	expectPanic(t, "caller must be the transaction signer", func() {
-		Request(cross(cur), "", sourceM45, fulfiller.String(), 30)
+		Request(cross(cur), "", m45, fulfiller.String(), 30)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(requester))
 	expectPanic(t, "invalid fulfiller address", func() {
-		Request(cross(cur), "", sourceM45, "not-an-address", 30)
+		Request(cross(cur), "", m45, "not-an-address", 30)
 	})
 	expectPanic(t, "invalid deadline", func() {
-		Request(cross(cur), "", sourceM45, fulfiller.String(), 0)
+		Request(cross(cur), "", m45, fulfiller.String(), 0)
 	})
 	expectPanic(t, "source not allowed", func() {
 		Request(cross(cur), "", "https://example.com/feed.json", fulfiller.String(), 30)
 	})
-
-	windowed := Request(cross(cur), "window-1", sourceM45, fulfiller.String(), 30)
-	expectContains(t, Render(strconv.Itoa(windowed)), "key=window-1")
-	expectPanic(t, "window already requested", func() {
-		Request(cross(cur), "window-1", sourceM45, fulfiller.String(), 30)
+	expectPanic(t, "duplicate source", func() {
+		Request(cross(cur), "", m45+","+m45, fulfiller.String(), 30)
+	})
+	expectPanic(t, "source count must be between 1 and 3", func() {
+		Request(cross(cur), "", m45+","+m25+","+m45+","+m25, fulfiller.String(), 30)
 	})
 
-	adapted := Request(cross(cur), "m25-1", sourceM25, fulfiller.String(), 30)
-	expectContains(t, Render(strconv.Itoa(adapted)), "source="+sourceM25)
-	expectContains(t, Render(strconv.Itoa(adapted)), "M2.5+ feed")
+	windowed := Request(cross(cur), "window-1", m45, fulfiller.String(), 30)
+	expectContains(t, Render(strconv.Itoa(windowed)), "key=window-1")
+	expectContains(t, Render(strconv.Itoa(windowed)), "source_count=1")
+	expectContains(t, Render(strconv.Itoa(windowed)), "source_1="+m45)
+	expectPanic(t, "window already requested", func() {
+		Request(cross(cur), "window-1", m45, fulfiller.String(), 30)
+	})
 
-	first := Request(cross(cur), "", sourceM45, fulfiller.String(), 30)
+	adapted := Request(cross(cur), "two-feeds", m45+","+m25, fulfiller.String(), 30)
+	expectContains(t, Render(strconv.Itoa(adapted)), "source_count=2")
+	expectContains(t, Render(strconv.Itoa(adapted)), "source_2="+m25)
+
+	first := Request(cross(cur), "", m45, fulfiller.String(), 30)
 	if first != adapted+1 {
 		t.Fatal("expected job ids to increment by one")
 	}
@@ -86,38 +98,47 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	expectContains(t, rendered, "requester="+requester.String())
 	expectContains(t, rendered, "fulfiller="+fulfiller.String())
 	expectContains(t, rendered, "deadline_height=130")
+	expectContains(t, rendered, "citation_count=0")
 
 	testing.SetRealm(testing.NewUserRealm(other))
 	expectPanic(t, "unauthorized fulfiller", func() {
-		Fulfill(cross(cur), first, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), first, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
 	expectPanic(t, "unknown request", func() {
-		Fulfill(cross(cur), 99, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), 99, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 	expectPanic(t, "invalid digest", func() {
-		Fulfill(cross(cur), first, "short", testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), first, "abcd", testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
+	})
+	expectPanic(t, "digest count does not match sources", func() {
+		Fulfill(cross(cur), first, digest+","+digest2, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
+	})
+	expectPanic(t, "invalid citation count", func() {
+		Fulfill(cross(cur), first, digest, testTimestamp, promptDigest, "fixture", "review", "review", 0, matchAnswer)
 	})
 
-	Fulfill(cross(cur), first, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+	Fulfill(cross(cur), first, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	rendered = Render(strconv.Itoa(first))
 	expectContains(t, rendered, "state=fulfilled")
 	expectContains(t, rendered, "accepted=1")
+	expectContains(t, rendered, "citation_count=1")
+	expectContains(t, rendered, "source_sha256_1="+digest)
 	if accepted != 1 {
 		t.Fatal("expected one accepted job")
 	}
 
 	expectPanic(t, "request is not pending", func() {
-		Fulfill(cross(cur), first, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), first, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(requester))
-	late := Request(cross(cur), "", sourceM45, fulfiller.String(), 1)
+	late := Request(cross(cur), "", m45, fulfiller.String(), 1)
 	testing.SkipHeights(2)
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
 	expectPanic(t, "deadline passed", func() {
-		Fulfill(cross(cur), late, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), late, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(other))
@@ -125,11 +146,11 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	expectContains(t, Render(strconv.Itoa(late)), "state=expired")
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
 	expectPanic(t, "request is not pending", func() {
-		Fulfill(cross(cur), late, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), late, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(requester))
-	cancelable := Request(cross(cur), "", sourceM45, fulfiller.String(), 30)
+	cancelable := Request(cross(cur), "", m45, fulfiller.String(), 30)
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
 	expectPanic(t, "only the requester may cancel", func() {
 		Cancel(cross(cur), cancelable)
@@ -139,25 +160,25 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	expectContains(t, Render(strconv.Itoa(cancelable)), "state=canceled")
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
 	expectPanic(t, "request is not pending", func() {
-		Fulfill(cross(cur), cancelable, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), cancelable, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(requester))
-	disagreeing := Request(cross(cur), "", sourceM45, fulfiller.String(), 30)
+	disagreeing := Request(cross(cur), "", m45, fulfiller.String(), 30)
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
 	expectPanic(t, "invalid source timestamp", func() {
-		Fulfill(cross(cur), disagreeing, digest, "123", digest, "fixture", "review", "review", matchAnswer)
+		Fulfill(cross(cur), disagreeing, digest, "123", promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	})
 	expectPanic(t, "invalid decision", func() {
-		Fulfill(cross(cur), disagreeing, digest, testTimestamp, digest, "fixture", "maybe", "review", matchAnswer)
+		Fulfill(cross(cur), disagreeing, digest, testTimestamp, promptDigest, "fixture", "maybe", "review", 1, matchAnswer)
 	})
 	expectPanic(t, "invalid source mode", func() {
-		Fulfill(cross(cur), disagreeing, digest, testTimestamp, digest, "production", "review", "review", matchAnswer)
+		Fulfill(cross(cur), disagreeing, digest, testTimestamp, promptDigest, "production", "review", "review", 1, matchAnswer)
 	})
 	expectPanic(t, "invalid answer encoding", func() {
-		Fulfill(cross(cur), disagreeing, digest, testTimestamp, digest, "fixture", "review", "review", "abc")
+		Fulfill(cross(cur), disagreeing, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, "abc")
 	})
-	Fulfill(cross(cur), disagreeing, digest, testTimestamp, digest, "fixture", "review", "no_review", mismatchAnswer)
+	Fulfill(cross(cur), disagreeing, digest, testTimestamp, promptDigest, "fixture", "review", "no_review", 1, mismatchAnswer)
 	rendered = Render(strconv.Itoa(disagreeing))
 	expectContains(t, rendered, "state=disputed")
 	expectContains(t, rendered, "independent=review")
@@ -167,9 +188,9 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	}
 
 	testing.SetRealm(testing.NewUserRealm(requester))
-	agreeing := Request(cross(cur), "", sourceM45, fulfiller.String(), 30)
+	agreeing := Request(cross(cur), "", m45, fulfiller.String(), 30)
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
-	Fulfill(cross(cur), agreeing, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+	Fulfill(cross(cur), agreeing, digest, testTimestamp, promptDigest, "fixture", "review", "review", 1, matchAnswer)
 	expectContains(t, Render(strconv.Itoa(agreeing)), "state=fulfilled")
 	if accepted != 2 {
 		t.Fatal("expected two accepted jobs")
@@ -180,28 +201,29 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewCodeRealm(consumerPath))
 	expectPanic(t, "caller must be the transaction signer", func() {
-		Request(cross(cur), "", sourceM45, fulfiller.String(), 30)
+		Request(cross(cur), "", m45, fulfiller.String(), 30)
 	})
 
 	testing.SetRealm(testing.NewUserRealm(requester))
 	expectPanic(t, "caller must be a realm", func() {
-		RequestFromRealm(cross(cur), "", sourceM45, fulfiller.String(), 30)
+		RequestFromRealm(cross(cur), "", m45, fulfiller.String(), 30)
 	})
 
 	testing.SetRealm(testing.NewCodeRealm(consumerPath))
-	realmJob := RequestFromRealm(cross(cur), "", sourceM45, fulfiller.String(), 30)
+	realmJob := RequestFromRealm(cross(cur), "", m45+","+m25, fulfiller.String(), 30)
 	expectContains(t, Render(strconv.Itoa(realmJob)), "requester="+consumer.String())
 	expectContains(t, Render(strconv.Itoa(realmJob)), "requester_kind=realm")
+	expectContains(t, Render(strconv.Itoa(realmJob)), "source_count=2")
 	expectContains(t, Render(strconv.Itoa(agreeing)), "requester_kind=user")
 	if Status(cross(cur), realmJob).State != "pending" {
 		t.Fatal("expected pending status for the realm job")
 	}
 
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
-	Fulfill(cross(cur), realmJob, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+	Fulfill(cross(cur), realmJob, digest+","+digest2, testTimestamp, promptDigest, "fixture", "review", "review", 2, matchAnswer)
 	testing.SetRealm(testing.NewCodeRealm(consumerPath))
 	final := Status(cross(cur), realmJob)
-	if final.State != "fulfilled" || final.SourceDigest != digest || final.Independent != "review" {
+	if final.State != "fulfilled" || final.Citations != 2 || final.Independent != "review" {
 		t.Fatal("unexpected realm job status after fulfillment")
 	}
 
