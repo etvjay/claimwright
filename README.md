@@ -104,12 +104,22 @@ are in `AUTH_CRITERIA.md`; reads are in
 `../reports/2026-12-15-authorization-battery.md`.
 
 The realm API changed with that work. Each job is named:
-`Request(cur, fulfiller, deadlineBlocks)` records the signer as requester and
-returns a job id; `Fulfill(cur, id, ...)` accepts only that fulfiller address
-before the deadline; `Cancel(cur, id)` is requester-only; `Expire(cur, id)`
-works only after the deadline; `Render("")` returns the latest job and
-`Render("<id>")` a specific one. Every entry point requires a direct user
-call, so a realm must use `cross(cur)` to reach it.
+`Request(cur, key, source, fulfiller, deadlineBlocks)` records the signer as
+requester and returns a job id; `key` is an idempotency key (empty for none)
+and `source` must be in the compiled allowlist, whose clause is resolved by the
+realm rather than supplied by the caller. `Fulfill(cur, id, ...)` accepts only
+the named fulfiller address before the deadline; `Cancel(cur, id)` is
+requester-only; `Expire(cur, id)` works only after the deadline;
+`Render("")` returns the latest job and `Render("<id>")` a specific one. A
+realm creates a job as itself with `RequestFromRealm` and reads one with
+`Status(cur, id)`. The user entry points require a direct user call.
+
+`scheduler.py` holds the window policy (`window_id`, `plan`) and prints a
+decision for a given interval and set of existing keys:
+
+```sh
+python3 scheduler.py --interval 60 --existing 29955560
+```
 
 ## Optional paid OpenRouter probe
 
