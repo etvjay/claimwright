@@ -17,9 +17,13 @@ test keys inside the project directory.
 ```sh
 git clone <this repository> realm-ai-lab
 cd realm-ai-lab
-./bin/realm --version
-./bin/realm doctor
+export PATH="$PWD/bin:$PATH"       # so `realm` means this checkout
+realm --version
+realm doctor
 ```
+
+The blocks below were captured by running the checkout's own `bin/realm`; on
+`PATH` it is the same command under the name `realm`.
 
 `doctor` reports before it downloads anything. On a machine without the toolchain
 it exits **3**:
@@ -41,7 +45,7 @@ this command broadcasts nothing and prints no key material
 ## 2. Provision the pinned toolchain
 
 ```sh
-./bin/realm doctor --provision
+realm doctor --provision
 ```
 
 Each binary and the source checkout is downloaded and its digest compared with
@@ -62,7 +66,7 @@ digest on every run.
 ## 3. Scaffold a project
 
 ```sh
-./bin/realm init /tmp/quickstart
+realm init /tmp/quickstart
 ```
 
 Observed (exit 0):
@@ -87,7 +91,7 @@ mnemonics are never written to disk, printed, or passed as arguments.
 
 ```sh
 cd /tmp/quickstart
-/root/gno/realm-ai-lab/bin/realm test
+realm test
 ```
 
 Observed (exit 0):
@@ -132,7 +136,7 @@ duration and, for the chain step, the case reads. Commit the project to git and
 
 ```sh
 printf 'package quickstart\n\nthis is not gno\n' > broken.gno
-/root/gno/realm-ai-lab/bin/realm test
+realm test
 ```
 
 Observed (exit 1): the first step fails, the rest are not run, and a replay
@@ -147,7 +151,7 @@ GATES 0/4
 ```
 
 ```sh
-/root/gno/realm-ai-lab/bin/realm replay
+realm replay
 rm broken.gno
 ```
 
@@ -170,7 +174,7 @@ different code says nothing about the original.
 ## 7. Check a capsule, then watch a job
 
 ```sh
-/root/gno/realm-ai-lab/bin/realm capsule validate capsule.json
+realm capsule validate capsule.json
 ```
 
 Observed (exit 0):
@@ -205,14 +209,14 @@ A manifest that sets `transaction_authority`, `custody` or `allow_unpinned` exit
 To watch a job, start the node in one terminal:
 
 ```sh
-/root/gno/realm-ai-lab/bin/realm dev
+realm dev
 ```
 
 and in another, watch an id. A fresh node has no jobs, so the first read says so
 and exits **1** rather than waiting for something that will never exist:
 
 ```sh
-/root/gno/realm-ai-lab/bin/realm job await --id 1 --timeout 3
+realm job await --id 1 --timeout 3
 ```
 
 ```json

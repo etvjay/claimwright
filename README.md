@@ -28,9 +28,10 @@ access:
 ```sh
 git clone <this repository> realm-ai-lab
 cd realm-ai-lab
-./bin/realm doctor --provision     # downloads the pinned v1.8.1 toolchain, verifies digests
-./bin/realm init /tmp/demo         # scaffolds a project and three fresh test identities
-cd /tmp/demo && /root/gno/realm-ai-lab/bin/realm test
+export PATH="$PWD/bin:$PATH"       # so `realm` means this checkout
+realm doctor --provision           # downloads the pinned v1.8.1 toolchain, verifies digests
+realm init /tmp/demo               # scaffolds a project and three fresh test identities
+cd /tmp/demo && realm test
 ```
 
 Expected last lines: one `GATE <name> PASS (exit 0, <s>s)` per step, then
