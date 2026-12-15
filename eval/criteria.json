@@ -362,7 +362,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_prompt_and_snapshot_bindings\" && ./code.sh ../evidence_worker.py \"prompt digest does not match\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_prompt_and_snapshot_bindings\" && ./code.sh ../evidence_worker.py \"prompt hash mismatch\"",
         "timeoutMs": 120000
       }
     },

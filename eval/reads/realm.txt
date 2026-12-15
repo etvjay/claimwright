@@ -1,8 +1,8 @@
 # command: /root/gno/realm-ai-lab/.tools/gno_linux_amd64 test -root-dir /root/gno/realm-ai-lab/.tools/gno-src -v .
-# commit: 8fad9781eb85a52fb8d98e0468f745bae8e72f6e
+# commit: a65e098a7f43b342d173e51b51ce7cb3f7af4b25
 # exit: 0
-# seconds: 1.4
+# seconds: 1.6
 === RUN   TestAuthorizationAndLifecycle
---- PASS: TestAuthorizationAndLifecycle (0.02s)
+--- PASS: TestAuthorizationAndLifecycle (0.08s)
 --- GAS:  60442348
-ok      . 	1.38s
+ok      . 	1.56s
