@@ -1,0 +1,6 @@
+# command: /usr/bin/python3 scheduler.py --interval 60 --now 1797334500 --existing 29955575
+# commit: 8fad9781eb85a52fb8d98e0468f745bae8e72f6e
+# exit: 0
+# seconds: 0.0
+window=29955575 action=skip
+this window already has a job; a restarted scheduler must not repeat it

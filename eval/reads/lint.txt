@@ -1,0 +1,4 @@
+# command: /root/gno/realm-ai-lab/.tools/gno_linux_amd64 lint -root-dir /root/gno/realm-ai-lab/.tools/gno-src .
+# commit: 8fad9781eb85a52fb8d98e0468f745bae8e72f6e
+# exit: 0
+# seconds: 1.7

@@ -11,11 +11,11 @@ status=0
 compare() {
   doc=$1
   quoted=$2
-  shipped=$(grep -m1 -F "$quoted" evidence_gateway/evidence.gno || true)
+  shipped=$(grep -m1 -F "$quoted" ../evidence_gateway/evidence.gno || true)
   if [ -n "$shipped" ]; then
     echo "ok: $doc quotes a shipped declaration: $(echo "$shipped" | cut -c1-90)"
   else
-    echo "stale: $doc quotes [$quoted], which is not in evidence_gateway/evidence.gno"
+    echo "stale: $doc quotes [$quoted], which is not in ../evidence_gateway/evidence.gno"
     status=1
   fi
 }
@@ -27,5 +27,5 @@ compare ADAPTER_CRITERIA.md "func Request(cur realm, key string, source string, 
 compare CITATION_CRITERIA.md "func Request(cur realm, key string, sources string, fulfiller string, deadlineBlocks int)"
 
 echo "--- shipped declarations:"
-grep -nE "^func (Request|RequestFromRealm|Fulfill|Status)\(" evidence_gateway/evidence.gno
+grep -nE "^func (Request|RequestFromRealm|Fulfill|Status)\(" ../evidence_gateway/evidence.gno
 exit $status

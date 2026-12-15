@@ -1,0 +1,10 @@
+# What was graded. artefact_sha256 is sha256 of `git ls-tree -r HEAD`,
+# so it names every tracked path and blob in the tree under test.
+commit: 8fad9781eb85a52fb8d98e0468f745bae8e72f6e
+artefact: git tree listing at 8fad9781eb85a52fb8d98e0468f745bae8e72f6e
+artefact_sha256: af016bf0bad05461106f1f6869914429c34177fc547f221f667a9bfd3f13d71a
+timestamp: 2026-12-15T11:50:46Z
+environment.os: Linux vultr 7.3.0-10-generic #10-Ubuntu SMP PREEMPT_DYNAMIC Thu Oct 22 07:35:54 UTC 2026 x86_64
+environment.node: 3.14.8
+environment.gno: gno version: v1.8.1
+environment.chain: realm-ai-local (disposable local node)

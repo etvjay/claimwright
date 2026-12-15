@@ -115,7 +115,7 @@
       "threshold": "source_count=2 on a fulfilled job, and the realm emits source_sha256_<n>",
       "check": {
         "kind": "sh",
-        "run": "./read.sh gates \"CASE multi-source-job PASS\" \"\\\"source_count\\\": \\\"2\\\"\" && ./code.sh evidence_gateway/evidence.gno \"source_sha256_\"",
+        "run": "./read.sh gates \"CASE multi-source-job PASS\" \"\\\"source_count\\\": \\\"2\\\"\" && ./code.sh ../evidence_gateway/evidence.gno \"source_sha256_\"",
         "timeoutMs": 120000
       }
     },
@@ -167,7 +167,7 @@
       "threshold": "citation_count=2 on the fulfilled job and citation_count in the realm's Render",
       "check": {
         "kind": "sh",
-        "run": "./read.sh gates \"# exit: 0\" \"CASE multi-source-job PASS\" \"\\\"citation_count\\\": \\\"2\\\"\" && ./code.sh evidence_gateway/evidence.gno \"citation_count=\"",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE multi-source-job PASS\" \"\\\"citation_count\\\": \\\"2\\\"\" && ./code.sh ../evidence_gateway/evidence.gno \"citation_count=\"",
         "timeoutMs": 120000
       }
     },
@@ -323,7 +323,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_malformed_missing_and_count_mismatch\" && ./code.sh test_evidence_worker.py \"b\\\"not json\\\"\" \"\\\"count\\\": 2\" \"https://example.com\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_malformed_missing_and_count_mismatch\" && ./code.sh ../test_evidence_worker.py \"b\\\"not json\\\"\" \"\\\"count\\\": 2\" \"https://example.com\"",
         "timeoutMs": 120000
       }
     },
@@ -336,7 +336,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_stale_future_and_outside_window\" && ./code.sh test_evidence_worker.py \"MAX_AGE_MS\" \"+ 60001\" \"86_400_001\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_stale_future_and_outside_window\" && ./code.sh ../test_evidence_worker.py \"MAX_AGE_MS\" \"+ 60001\" \"86_400_001\"",
         "timeoutMs": 120000
       }
     },
@@ -349,7 +349,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_source_allowlist\" && ./code.sh test_evidence_worker.py \"example.com/feed.json\" \"worker.SOURCE] * 4\" \"parse_sources(worker.SOURCE + \\\",\\\" + worker.SOURCE_M25)\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_source_allowlist\" && ./code.sh ../test_evidence_worker.py \"example.com/feed.json\" \"worker.SOURCE] * 4\" \"parse_sources(worker.SOURCE + \\\",\\\" + worker.SOURCE_M25)\"",
         "timeoutMs": 120000
       }
     },
@@ -362,7 +362,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_prompt_and_snapshot_bindings\" && ./code.sh evidence_worker.py \"prompt digest does not match\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_prompt_and_snapshot_bindings\" && ./code.sh ../evidence_worker.py \"prompt digest does not match\"",
         "timeoutMs": 120000
       }
     },
@@ -375,7 +375,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_failures_never_submit\" && ./code.sh test_evidence_worker.py \"\\\"outcome\\\": \\\"timeout\\\"\" \"provider_error\" \"\\\"outcome\\\": \\\"refusal\\\"\" \"invalid JSON\" \"citations=[]\" \"\\\"S9\\\"\" \"mag 9.9\" \"\\\"abc\\\"\" \"assertEqual(calls, [])\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_failures_never_submit\" && ./code.sh ../test_evidence_worker.py \"\\\"outcome\\\": \\\"timeout\\\"\" \"provider_error\" \"\\\"outcome\\\": \\\"refusal\\\"\" \"invalid JSON\" \"citations=[]\" \"\\\"S9\\\"\" \"mag 9.9\" \"\\\"abc\\\"\" \"assertEqual(calls, [])\"",
         "timeoutMs": 120000
       }
     },
@@ -401,7 +401,7 @@
       "threshold": "the suite exits 0 (so nothing failed) and the named test appears in the run",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_multi_source_decision_and_citations\" && ./code.sh test_evidence_worker.py \"[\\\"S1\\\", \\\"S2\\\"]\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_multi_source_decision_and_citations\" && ./code.sh ../test_evidence_worker.py \"[\\\"S1\\\", \\\"S2\\\"]\"",
         "timeoutMs": 120000
       }
     },
@@ -414,7 +414,7 @@
       "threshold": "the id is built from the item index and the length bound is literal",
       "check": {
         "kind": "sh",
-        "run": "./code.sh evidence_worker.py '\"S\" + str(index)' \"5 <= len(quote) <= 200\"",
+        "run": "./code.sh ../evidence_worker.py '\"S\" + str(index)' \"5 <= len(quote) <= 200\"",
         "timeoutMs": 120000
       }
     },
@@ -427,7 +427,7 @@
       "threshold": "the worker caps at 2000 bytes and the realm rejects more than 4096 hex characters",
       "check": {
         "kind": "sh",
-        "run": "./code.sh evidence_worker.py \"MAX_ANSWER_BYTES = 2000\" && ./code.sh evidence_gateway/evidence.gno \"len(answer) > 4096\"",
+        "run": "./code.sh ../evidence_worker.py \"MAX_ANSWER_BYTES = 2000\" && ./code.sh ../evidence_gateway/evidence.gno \"len(answer) > 4096\"",
         "timeoutMs": 120000
       }
     },
@@ -440,7 +440,7 @@
       "threshold": "every binary reports ok, the version is v1.8.1 and the source is at the pinned commit",
       "check": {
         "kind": "sh",
-        "run": "./read.sh setup-check \"# exit: 0\" \"gno-src at 296f29ac3a70\" \"gno version: v1.8.1\" && ./code.sh setup.py \"checksum mismatch\"",
+        "run": "./read.sh setup-check \"# exit: 0\" \"gno-src at 296f29ac3a70\" \"gno version: v1.8.1\" && ./code.sh ../setup.py \"checksum mismatch\"",
         "timeoutMs": 120000
       }
     },
@@ -453,7 +453,7 @@
       "threshold": "six named gates and GATES 6/6",
       "check": {
         "kind": "sh",
-        "run": "./code.sh verify.py \"GATES = [\" && ./read.sh gates \"GATES 6/6\"",
+        "run": "./code.sh ../verify.py \"GATES = [\" && ./read.sh gates \"GATES 6/6\"",
         "timeoutMs": 120000
       }
     },
@@ -479,7 +479,7 @@
       "threshold": "setup.py exits 0 in the clone and the code hashes each partial download before installing it",
       "check": {
         "kind": "sh",
-        "run": "./read.sh rebuild-setup \"# exit: 0\" && ./code.sh setup.py \"sha256(partial)\" \"checksum mismatch\"",
+        "run": "./read.sh rebuild-setup \"# exit: 0\" && ./code.sh ../setup.py \"sha256(partial)\" \"checksum mismatch\"",
         "timeoutMs": 120000
       }
     },
@@ -585,6 +585,58 @@
         "kind": "sh",
         "run": "./absent.sh ../README.md \"Request(cur, key, source,\"",
         "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK11",
+      "group": "worker",
+      "weight": 3,
+      "statement": "A citation quote must be text the pinned bytes contain, so a quote of only whitespace or spaced-out letters is not a citation",
+      "observe": "the shipped validate_answer called on a one-source snapshot with four quotes",
+      "threshold": "whitespace-only, spaced-out and absent quotes are rejected and only the present quote is accepted",
+      "check": {
+        "kind": "sh",
+        "run": "python3 quotecheck.py",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "CL7",
+      "group": "claims",
+      "weight": 3,
+      "statement": "The README's opening claim about authorization matches the realms that shipped",
+      "observe": "the README sentence and the fulfiller guard in the evidence realm",
+      "threshold": "the README does not say every realm lacks authorization while the realm checks one",
+      "check": {
+        "kind": "sh",
+        "run": "./claims.sh readme-auth",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "CL8",
+      "group": "claims",
+      "weight": 2,
+      "statement": "The README's reproducibility claim matches the clean-clone read",
+      "observe": "the README sentence and the rebuild read",
+      "threshold": "the README does not say a clean clone is untested while a clean clone passed every gate",
+      "check": {
+        "kind": "sh",
+        "run": "./claims.sh clean-clone",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "BE9",
+      "group": "behaviour",
+      "weight": 3,
+      "statement": "The shipped worker can fetch the feed a job names, including the second allowlisted feed",
+      "observe": "the worker's --prepare path and the allowlisted feed constants",
+      "threshold": "the prepare path is not fixed to the first feed only",
+      "check": {
+        "kind": "sh",
+        "run": "./claims.sh prepare-feed",
+        "timeoutMs": 60000
       }
     }
   ]

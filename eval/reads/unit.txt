@@ -1,0 +1,35 @@
+# command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler
+# commit: 8fad9781eb85a52fb8d98e0468f745bae8e72f6e
+# exit: 0
+# seconds: 0.1
+test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
+test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
+test_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.test_malformed_missing_and_count_mismatch) ... ok
+test_matching_result_preserves_source_and_prompt (test_evidence_worker.EvidenceTests.test_matching_result_preserves_source_and_prompt) ... ok
+test_mismatch_is_recorded_not_rewritten (test_evidence_worker.EvidenceTests.test_mismatch_is_recorded_not_rewritten) ... ok
+test_multi_source_decision_and_citations (test_evidence_worker.EvidenceTests.test_multi_source_decision_and_citations) ... ok
+test_prompt_and_snapshot_bindings (test_evidence_worker.EvidenceTests.test_prompt_and_snapshot_bindings) ... ok
+test_source_allowlist (test_evidence_worker.EvidenceTests.test_source_allowlist) ... ok
+test_stale_future_and_outside_window (test_evidence_worker.EvidenceTests.test_stale_future_and_outside_window) ... ok
+test_failed_outcomes_do_not_submit (test_live_worker.WorkerTests.test_failed_outcomes_do_not_submit) ... ok
+test_key_echo_is_rejected (test_live_worker.WorkerTests.test_key_echo_is_rejected) ... ok
+test_not_pending_never_calls_model (test_live_worker.WorkerTests.test_not_pending_never_calls_model) ... ok
+test_openrouter_request_uses_prompt_and_limits (test_live_worker.WorkerTests.test_openrouter_request_uses_prompt_and_limits) ... ok
+test_provider_failures_are_distinct (test_live_worker.WorkerTests.test_provider_failures_are_distinct) ... ok
+test_provider_field_does_not_echo_key (test_live_worker.WorkerTests.test_provider_field_does_not_echo_key) ... ok
+test_relay_uses_realm_prompt_and_submits_actual_answer (test_live_worker.WorkerTests.test_relay_uses_realm_prompt_and_submits_actual_answer) ... ok
+test_key_excluding_byok_never_posts (test_openrouter_probe.ProbeTests.test_key_excluding_byok_never_posts) ... ok
+test_noninteractive_does_not_send (test_openrouter_probe.ProbeTests.test_noninteractive_does_not_send) ... ok
+test_refusal_and_provider_error_remain_distinct (test_openrouter_probe.ProbeTests.test_refusal_and_provider_error_remain_distinct) ... ok
+test_response_and_single_capped_post (test_openrouter_probe.ProbeTests.test_response_and_single_capped_post) ... ok
+test_timeout_is_not_retried (test_openrouter_probe.ProbeTests.test_timeout_is_not_retried) ... ok
+test_uncapped_key_never_posts (test_openrouter_probe.ProbeTests.test_uncapped_key_never_posts) ... ok
+test_plan (test_scheduler.PlanTests.test_plan) ... ok
+test_restart_repeats_nothing (test_scheduler.PlanTests.test_restart_repeats_nothing) ... ok
+test_invalid_inputs (test_scheduler.WindowTests.test_invalid_inputs) ... ok
+test_window_boundaries (test_scheduler.WindowTests.test_window_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.035s
+
+OK
