@@ -1,5 +1,5 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler
-# commit: ea69d25ff8cd854b0ebeec13c67140ba866bcabf
+# commit: 4758bf21930341ead5cd407bfb45cfebee2b9727
 # exit: 0
 # seconds: 0.1
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
@@ -8,6 +8,7 @@ test_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.te
 test_matching_result_preserves_source_and_prompt (test_evidence_worker.EvidenceTests.test_matching_result_preserves_source_and_prompt) ... ok
 test_mismatch_is_recorded_not_rewritten (test_evidence_worker.EvidenceTests.test_mismatch_is_recorded_not_rewritten) ... ok
 test_multi_source_decision_and_citations (test_evidence_worker.EvidenceTests.test_multi_source_decision_and_citations) ... ok
+test_prepare_takes_the_feeds_it_is_asked_for (test_evidence_worker.EvidenceTests.test_prepare_takes_the_feeds_it_is_asked_for) ... ok
 test_prompt_and_snapshot_bindings (test_evidence_worker.EvidenceTests.test_prompt_and_snapshot_bindings) ... ok
 test_source_allowlist (test_evidence_worker.EvidenceTests.test_source_allowlist) ... ok
 test_stale_future_and_outside_window (test_evidence_worker.EvidenceTests.test_stale_future_and_outside_window) ... ok
@@ -30,6 +31,6 @@ test_invalid_inputs (test_scheduler.WindowTests.test_invalid_inputs) ... ok
 test_window_boundaries (test_scheduler.WindowTests.test_window_boundaries) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.035s
+Ran 27 tests in 0.035s
 
 OK
