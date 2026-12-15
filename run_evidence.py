@@ -319,6 +319,59 @@ def main():
                   "VM rejected the call; no fifth request was created")
             print("PROBE realm state:", json.dumps(worker.query(home)), flush=True)
 
+            consumer_script = os.path.join(home, "consumer.gno")
+            with open(consumer_script, "w") as handle:
+                handle.write(
+                    "package main\n\n"
+                    'import "gno.land/r/realm-ai-lab/evidence"\n\n'
+                    "func main(cur realm) {\n"
+                    f'\tid := evidence.RequestFromRealm(cross(cur), "{fulfiller_addr}", 30)\n'
+                    '\tif evidence.Status(cross(cur), id).State != "pending" {\n'
+                    '\t\tpanic("unexpected status")\n'
+                    "\t}\n"
+                    "}\n")
+            created = invoke([KEY, "maketx", "run", "-home", home, "-insecure-password-stdin",
+                              "-gas-fee", "2000000ugnot", "-gas-wanted", "20000000",
+                              "-simulate", "skip", "-broadcast", "-chainid", "realm-ai-local",
+                              "-remote", REMOTE, "devtest", consumer_script],
+                             text_input=PASSWORD_INPUT)
+            realm_id = worker.query(home)["requests"]
+            realm_job = worker.query(home, realm_id)
+            check("realm-creates-job",
+                  "HEIGHT:" in created and realm_job["state"] == "pending"
+                  and realm_job["requester_kind"] == "realm",
+                  json.dumps({k: realm_job[k] for k in
+                              ("id", "state", "requester", "requester_kind")})
+                  + " (a run realm carries the signer's address by derivation)")
+
+            worker.fulfill(home, realm_id, source_sha, str(generated), prompt_sha, "fixture",
+                           "review", "review",
+                           json.dumps({"decision": "review",
+                                       "reason": "USGS fixture evidence."}))
+            realm_done = worker.query(home, realm_id)
+            check("worker-fulfills-realm-job",
+                  realm_done["state"] == "fulfilled" and realm_done["accepted"] == "2",
+                  json.dumps({k: realm_done[k] for k in ("id", "state", "accepted")}))
+
+            reader_script = os.path.join(home, "reader.gno")
+            with open(reader_script, "w") as handle:
+                handle.write(
+                    "package main\n\n"
+                    'import "gno.land/r/realm-ai-lab/evidence"\n\n'
+                    "func main(cur realm) {\n"
+                    f"\ts := evidence.Status(cross(cur), {realm_id})\n"
+                    '\tif s.State != "fulfilled" || s.SourceDigest != "' + source_sha + '" {\n'
+                    '\t\tpanic("unexpected status")\n'
+                    "\t}\n"
+                    "}\n")
+            read_back = invoke([KEY, "maketx", "run", "-home", home, "-insecure-password-stdin",
+                                "-gas-fee", "2000000ugnot", "-gas-wanted", "20000000",
+                                "-simulate", "skip", "-broadcast", "-chainid", "realm-ai-local",
+                                "-remote", REMOTE, "devtest", reader_script],
+                               text_input=PASSWORD_INPUT)
+            check("realm-reads-result", "HEIGHT:" in read_back,
+                  "a second run realm read state=fulfilled and the source digest")
+
             source_check = invoke(["sha256sum", str(worker.snapshot_path(source_sha))]).split()[0]
             prompt_check = invoke(["sha256sum", str(worker.EVIDENCE / ("prompt-" + prompt_sha + ".txt"))]).split()[0]
             check("snapshot-hash-matches-chain",

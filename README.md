@@ -6,7 +6,26 @@ uses neither a model nor external data. Do not deploy these realms publicly.
 
 ## Run
 
-On the prepared Linux amd64 environment:
+On a clean clone, provision the pinned toolchain and run every gate:
+
+```sh
+git clone <this repository> realm-ai-lab
+cd realm-ai-lab
+python3 setup.py        # downloads v1.8.1 binaries, verifies digests, pins gno-src
+python3 verify.py       # unit tests, realm tests, lint, both fixtures, evidence battery
+```
+
+`setup.py --check` verifies an existing toolchain without downloading anything.
+`verify.py` prints one `GATE <name> PASS|FAIL` line per gate and `GATES n/n`.
+A cold provision (binaries plus source) took 16 seconds and 345 MB when
+measured on 2026-12-15; a clean clone then passed all six gates.
+
+The runners require Python 3, port 36657 free, and the binaries under
+`.tools/`. They import the upstream **public** development account into a
+temporary keybase and destroy that keybase after the test. Everything binds to
+localhost. Never put a real wallet or provider key in this keybase.
+
+## Original offline fixtures
 
 ```sh
 cd /root/gno/realm-ai-lab

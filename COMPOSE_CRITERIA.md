@@ -35,7 +35,11 @@ paths.
 
 - **D1.** `maketx run` realms are ephemeral. Nothing here registers a consumer
   realm, grants it standing, or lets it be addressed later; a real consumer
-  realm would be a deployed package, not a run script.
+  realm would be a deployed package, not a run script. Observed while testing:
+  a run realm's `cur.Previous()` reports the run path as its package path but
+  the **signer's** address, because the VM extracts the address from the run
+  path. For ephemeral realms the realm/user distinction therefore lives in
+  `requester_kind` and the package path, not in the address.
 - **D2.** Any realm may create a job naming itself. That is harmless here
   (jobs cost only gas and only the recorded requester can cancel), but it is
   not a permission system.

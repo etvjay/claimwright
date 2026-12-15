@@ -11,10 +11,11 @@ const clause = "Review if the USGS worldwide past-day feed contains an earthquak
 const model = "openai/gpt-4.1-nano"
 
 type Job struct {
-	ID             int
-	State          string
-	Requester      address
-	Fulfiller      address
+	ID            int
+	State         string
+	Requester     address
+	RequesterKind string
+	Fulfiller     address
 	DeadlineHeight int64
 	SourceDigest   string
 	GeneratedMs    string
@@ -23,6 +24,14 @@ type Job struct {
 	Independent    string
 	ModelDecision  string
 	AnswerHex      string
+}
+
+type JobStatus struct {
+	ID            int
+	State         string
+	Independent   string
+	ModelDecision string
+	SourceDigest  string
 }
 
 var (
@@ -49,8 +58,7 @@ func requireUserCall(cur realm) address {
 	return caller.Address()
 }
 
-func Request(cur realm, fulfiller string, deadlineBlocks int) int {
-	caller := requireUserCall(cur)
+func newJob(requester address, requesterKind string, fulfiller string, deadlineBlocks int) int {
 	addr := address(fulfiller)
 	if !addr.IsValid() {
 		panic("invalid fulfiller address")
@@ -62,11 +70,38 @@ func Request(cur realm, fulfiller string, deadlineBlocks int) int {
 	jobs = append(jobs, Job{
 		ID:             lastID,
 		State:          "pending",
-		Requester:      caller,
+		Requester:      requester,
+		RequesterKind:  requesterKind,
 		Fulfiller:      addr,
 		DeadlineHeight: runtime.ChainHeight() + int64(deadlineBlocks),
 	})
 	return lastID
+}
+
+func Request(cur realm, fulfiller string, deadlineBlocks int) int {
+	return newJob(requireUserCall(cur), "user", fulfiller, deadlineBlocks)
+}
+
+// RequestFromRealm lets a realm create a job on its own behalf, so a consumer
+// realm can request evidence without a user key holding the requester role.
+func RequestFromRealm(cur realm, fulfiller string, deadlineBlocks int) int {
+	caller := cur.Previous()
+	if !caller.IsCode() {
+		panic("caller must be a realm")
+	}
+	return newJob(caller.Address(), "realm", fulfiller, deadlineBlocks)
+}
+
+// Status is a read-only crossing entry point for realms that consume a job.
+func Status(cur realm, requestID int) JobStatus {
+	index := indexOf(requestID)
+	return JobStatus{
+		ID:            jobs[index].ID,
+		State:         jobs[index].State,
+		Independent:   jobs[index].Independent,
+		ModelDecision: jobs[index].ModelDecision,
+		SourceDigest:  jobs[index].SourceDigest,
+	}
 }
 
 func Cancel(cur realm, requestID int) {
@@ -157,6 +192,7 @@ func Fulfill(cur realm, requestID int, sourceDigest string, generatedMillis stri
 func renderJob(job Job) string {
 	return "id=" + strconv.Itoa(job.ID) + "\nstate=" + job.State +
 		"\nrequester=" + job.Requester.String() +
+		"\nrequester_kind=" + job.RequesterKind +
 		"\nfulfiller=" + job.Fulfiller.String() +
 		"\ndeadline_height=" + strconv.FormatInt(job.DeadlineHeight, 10) +
 		"\nsource=" + source +

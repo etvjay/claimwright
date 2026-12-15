@@ -150,8 +150,8 @@ def query(home, request_id=""):
         if not sep or name in state:
             raise EvidenceError("invalid realm data")
         state[name] = value
-    expected = {"id", "state", "requester", "fulfiller", "deadline_height", "source",
-                "clause", "source_sha256", "generated_ms", "prompt_sha256", "mode",
+    expected = {"id", "state", "requester", "requester_kind", "fulfiller", "deadline_height",
+                "source", "clause", "source_sha256", "generated_ms", "prompt_sha256", "mode",
                 "model", "independent", "model_decision", "answer_hex", "accepted", "requests"}
     if set(state) != expected or state["source"] != SOURCE or state["clause"] != CLAUSE:
         raise EvidenceError("unexpected realm configuration")

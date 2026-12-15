@@ -162,10 +162,40 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 		t.Fatal("expected two accepted jobs")
 	}
 
+	consumerPath := "gno.land/r/realm-ai-lab/test/consumer"
+	consumer := chain.PackageAddress(consumerPath)
+
+	testing.SetRealm(testing.NewCodeRealm(consumerPath))
+	expectPanic(t, "caller must be the transaction signer", func() {
+		Request(cross(cur), fulfiller.String(), 30)
+	})
+
+	testing.SetRealm(testing.NewUserRealm(requester))
+	expectPanic(t, "caller must be a realm", func() {
+		RequestFromRealm(cross(cur), fulfiller.String(), 30)
+	})
+
+	testing.SetRealm(testing.NewCodeRealm(consumerPath))
+	realmJob := RequestFromRealm(cross(cur), fulfiller.String(), 30)
+	expectContains(t, Render(strconv.Itoa(realmJob)), "requester="+consumer.String())
+	expectContains(t, Render(strconv.Itoa(realmJob)), "requester_kind=realm")
+	expectContains(t, Render(strconv.Itoa(agreeing)), "requester_kind=user")
+	if Status(cross(cur), realmJob).State != "pending" {
+		t.Fatal("expected pending status for the realm job")
+	}
+
+	testing.SetRealm(testing.NewUserRealm(fulfiller))
+	Fulfill(cross(cur), realmJob, digest, testTimestamp, digest, "fixture", "review", "review", matchAnswer)
+	testing.SetRealm(testing.NewCodeRealm(consumerPath))
+	final := Status(cross(cur), realmJob)
+	if final.State != "fulfilled" || final.SourceDigest != digest || final.Independent != "review" {
+		t.Fatal("unexpected realm job status after fulfillment")
+	}
+
 	if Render("99") != "not found" {
 		t.Fatal("expected not found for an unknown id")
 	}
-	if Render("") != Render(strconv.Itoa(agreeing)) {
+	if Render("") != Render(strconv.Itoa(realmJob)) {
 		t.Fatal("empty render should show the latest job")
 	}
 }
