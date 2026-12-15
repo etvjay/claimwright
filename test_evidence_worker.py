@@ -119,6 +119,19 @@ class EvidenceTests(unittest.TestCase):
                 self.assertNotEqual(result["outcome"], "response")
                 self.assertEqual(calls, [])
 
+    def test_prepare_takes_the_feeds_it_is_asked_for(self):
+        self.assertEqual(worker.requested_sources([]), [worker.SOURCE])
+        self.assertEqual(worker.requested_sources([worker.SOURCE_M25]), [worker.SOURCE_M25])
+        raw = fixture([5.5])
+        quiet = json.dumps({
+            "type": "FeatureCollection",
+            "metadata": {"generated": NOW, "count": 1, "url": worker.SOURCE_M25, "status": 200},
+            "features": [{"properties": {"mag": 2.6, "time": NOW - 1000}}],
+        }).encode()
+        prepared = worker.prepare([worker.SOURCE, worker.SOURCE_M25], [raw, quiet], NOW)
+        self.assertEqual(prepared["sources"], [worker.SOURCE, worker.SOURCE_M25])
+        self.assertEqual(len(prepared["source_sha256"]), 2)
+
     def test_multi_source_decision_and_citations(self):
         raw = fixture([5.5])
         quiet = json.dumps({

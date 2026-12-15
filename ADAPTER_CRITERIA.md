@@ -11,9 +11,13 @@ different published source or survive a restart.
 
 ## S. Source adapters
 
-- **S1.** A job names its source. `Request(cur, key, source, fulfiller,
-  deadlineBlocks)` accepts only sources in a compile-time allowlist and
-  panics `source not allowed` otherwise. The matching clause is resolved from
+- **S1.** A job names its sources. `Request(cur realm, key string, sources
+  string, fulfiller string, deadlineBlocks int)` accepts only sources in a
+  compile-time allowlist and
+  panics `source not allowed` otherwise. Amended 2026-12-15: quoted as shipped,
+  with one `sources` list of 1 to 3 feeds in place of the single `source`
+  parameter; the allowlist requirement is unchanged. The matching clause is
+  resolved from
   the allowlist rather than accepted as free text, so no caller can put
   arbitrary prompt text in a job.
 - **S2.** Two real USGS feeds are allowlisted (past-day M4.5+ and past-day

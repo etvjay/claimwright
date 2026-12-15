@@ -2,30 +2,56 @@
 # sig.sh — every criteria document quotes a signature the code actually has.
 #
 # The criteria are the rubric, so a rubric naming a signature that does not exist sends a
-# reader to code that cannot satisfy it. This compares the shipped declarations with the
-# declarations each document quotes: a document whose quote is missing from the shipped
-# line fails, and the printed pair is the read.
+# reader to code that cannot satisfy it. This extracts every declaration each document
+# quotes in backticks — the document is the input, not a list hardcoded here — collapses
+# whitespace on both sides, and prints each pair so the disagreement is the read. A quote
+# that names something this package does not declare (upstream syntax, a bare name) is
+# reported and not counted either way.
 set -eu
-status=0
+python3 - <<'PY'
+import pathlib
+import re
 
-compare() {
-  doc=$1
-  quoted=$2
-  shipped=$(grep -m1 -F "$quoted" ../evidence_gateway/evidence.gno || true)
-  if [ -n "$shipped" ]; then
-    echo "ok: $doc quotes a shipped declaration: $(echo "$shipped" | cut -c1-90)"
-  else
-    echo "stale: $doc quotes [$quoted], which is not in ../evidence_gateway/evidence.gno"
-    status=1
-  fi
-}
+root = pathlib.Path("..")
+realm = root / "evidence_gateway" / "evidence.gno"
 
-compare AUTH_CRITERIA.md "func Request(cur realm, fulfiller string, deadlineBlocks int)"
-compare AUTH_CRITERIA.md "func Fulfill(cur realm,"
-compare COMPOSE_CRITERIA.md "func RequestFromRealm(cur realm, fulfiller string, deadlineBlocks int)"
-compare ADAPTER_CRITERIA.md "func Request(cur realm, key string, source string, fulfiller string, deadlineBlocks int)"
-compare CITATION_CRITERIA.md "func Request(cur realm, key string, sources string, fulfiller string, deadlineBlocks int)"
 
-echo "--- shipped declarations:"
-grep -nE "^func (Request|RequestFromRealm|Fulfill|Status)\(" ../evidence_gateway/evidence.gno
-exit $status
+def flatten(text):
+    return re.sub(r"\s+", " ", text)
+
+
+shipped_text = flatten(realm.read_text())
+shipped_names = set(re.findall(r"func ([A-Za-z_][A-Za-z0-9_]*)\(", realm.read_text()))
+status = 0
+checked = 0
+for document in sorted(root.glob("*_CRITERIA.md")):
+    for quote in re.findall(r"`([^`]+)`", flatten(document.read_text())):
+        match = re.match(r"^(?:func )?([A-Za-z_][A-Za-z0-9_]*)\((.*)$", quote.strip())
+        if not match:
+            continue
+        parameters = match.group(2)
+        # A declaration types its parameters; `Status(cur, id)` is a call site.
+        if not re.search(r"\b[A-Za-z_][A-Za-z0-9_]* (?:string|int|realm|address|bool)\b",
+                         parameters):
+            continue
+        name = match.group(1)
+        if name not in shipped_names:
+            print(f"skip: {document.name} quotes [{quote[:60]}], which this package does not declare")
+            continue
+        checked += 1
+        declaration = quote.strip()
+        if declaration.startswith("func "):
+            declaration = declaration[len("func "):]
+        if declaration in shipped_text:
+            print(f"ok: {document.name} quotes a shipped declaration: {quote[:90]}")
+        else:
+            print(f"stale: {document.name} quotes [{quote}], "
+                  f"which is not in evidence_gateway/evidence.gno")
+            status = 1
+
+print(f"--- {checked} quoted declaration(s) checked; shipped declarations:")
+for line in realm.read_text().splitlines():
+    if re.match(r"^func (Request|RequestFromRealm|Fulfill|Status)\(", line):
+        print(line.split("{", 1)[0])
+raise SystemExit(status)
+PY

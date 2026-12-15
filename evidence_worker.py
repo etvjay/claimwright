@@ -304,10 +304,19 @@ def relay(state, source_digests, prompt_digest, raws, now_ms, mode, infer, submi
             "match": response["decision"] == expected, "transaction": transaction}
 
 
+def requested_sources(argv):
+    """The feeds a prepare run was asked for. None means the primary feed."""
+    return list(argv) if argv else [SOURCE]
+
+
 def main():
-    if sys.argv[1:] == ["--prepare"]:
-        print(json.dumps(prepare([SOURCE], [fetch_source(SOURCE)], int(time.time() * 1000)),
-                         ensure_ascii=True))
+    if sys.argv[1:2] == ["--prepare"]:
+        # A job names its own feeds, so prepare takes them: fetching only the
+        # 4.5-day feed would leave every job on the second allowlisted feed
+        # unpreparable.
+        sources = requested_sources(sys.argv[2:])
+        print(json.dumps(prepare(sources, [fetch_source(source) for source in sources],
+                                 int(time.time() * 1000)), ensure_ascii=True))
         return 0
     if len(sys.argv) != 4 or sys.argv[1] not in ("--fixture", "--live"):
         raise SystemExit("Use --prepare or --fixture/--live with source and prompt hashes.")

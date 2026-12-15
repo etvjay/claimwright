@@ -129,9 +129,12 @@ python3 -m unittest -v test_evidence_worker
 python3 run_evidence.py --fixture
 ```
 
-`python3 evidence_worker.py --prepare` fetches the USGS 4.5-day feed and saves
-the snapshot and exact prompt under ignored `evidence/`. The live command
-takes the snapshot digest list and the prompt digest
+`python3 evidence_worker.py --prepare [url ...]` fetches the feeds it is asked
+for — a job names its own sources, so the list is not fixed — and saves each
+snapshot plus the exact prompt under ignored `evidence/`. With no argument it
+prepares the USGS 4.5-day feed. Every URL is checked against the compiled
+allowlist before the fetch. The live command takes the snapshot digest list and
+the prompt digest
 (`--live <sha256[,sha256...]> <prompt_sha256>`) and makes **one paid request**;
 run it only after owner approval of the exact prompt, snapshots and spending.
 If a snapshot becomes stale, prepare another and get approval again. See

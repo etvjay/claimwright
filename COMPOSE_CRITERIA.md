@@ -14,10 +14,14 @@ paths.
 ## C. Composition
 
 - **C1.** A code realm may create a job as itself through
-  `RequestFromRealm(cur, fulfiller, deadlineBlocks)`. The job records the
+  `RequestFromRealm(cur realm, key string, sources string, fulfiller string,
+  deadlineBlocks int)`. The job records the
   calling realm's address and `requester_kind=realm`. A user call to
   `RequestFromRealm` is rejected, and a code realm calling `Request` is still
-  rejected.
+  rejected. Amended 2026-12-15: the declaration is quoted as shipped; the `key`
+  and `sources` parameters were added by `ADAPTER_CRITERIA` S1/K1 and
+  `CITATION_CRITERIA` N1 before this entry point shipped, and the composition
+  requirement is unchanged.
 - **C2.** `Status(cur, id)` is a crossing read that returns the job's state,
   independent decision, model decision and source digest to any caller without
   writing state or accepting a fulfillment.

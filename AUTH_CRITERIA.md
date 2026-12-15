@@ -23,10 +23,14 @@ may fulfill it. This removes any admin bootstrap race and matches milestone
 
 ## A. Authorization (state reads on the pinned local chain)
 
-- **A1.** `Request(cur realm, fulfiller string, deadlineBlocks int)` records
+- **A1.** `Request(cur realm, key string, sources string, fulfiller string,
+  deadlineBlocks int)` records
   requester address (`cur.Previous().Address()`), the named fulfiller address,
   and an absolute deadline height. `Render` exposes `requester`, `fulfiller`,
-  `deadline_height`.
+  `deadline_height`. Amended 2026-12-15: the declaration is quoted as shipped.
+  The `key` and `sources` parameters were added by `ADAPTER_CRITERIA` S1/K1 and
+  `CITATION_CRITERIA` N1, each committed before the code that shipped it; the
+  authorization requirement above is unchanged.
 - **A2.** Only the named fulfiller may call `Fulfill`. A fulfillment signed by
   the requester or by any other key panics and leaves state unchanged.
 - **A3.** `Request`, `Cancel` and `Fulfill` require a direct user call
