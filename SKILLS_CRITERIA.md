@@ -38,7 +38,7 @@ there. A skill is written only when its reference is real, so this table is the 
 | `realm-jobs` | `realm/templates/agreement/agreement.gno` and its tests, `gno_tests.py` | written |
 | `realm-composition` | `phase0_crossing/`, `COMPOSE_CRITERIA.md`, `gateway/gateway.gno` | written (the two-package fixture is a `gnowork.toml` workspace; see the amendment under R) |
 | `typed-decisions` | the in-VM classifier and its golden vectors, `CRITERIA.md`'s in-VM inference clause | written |
-| `attested-http` | `evidence_worker.py` source allowlist, `EVIDENCE_CRITERIA.md` | ready to write; its examples need a disposable chain, so it waits for a gate that provides one |
+| `authorized-relay` | `evidence_worker.py` source allowlist, `evidence_gateway/evidence.gno`, `EVIDENCE_CRITERIA.md` | written (drafted as `attested-http`; renamed per MILESTONES 1.6's fallback, see the amendment under R) |
 | `json-projection` | `realm/projection.py`, `PROJECTION_CRITERIA.md`, `bin/realm project` | written (the selector was built first, then documented) |
 | `long-running-jobs` | **none**: submit/poll is described, not implemented | blocked on the feature |
 | `financial-invariants` | partial: the ledger primitives exist, the invariant suite does not | blocked on the suite |
@@ -52,6 +52,17 @@ example now makes a real cross-package call into the shipped gateway and observe
 `caller must be the transaction signer`, with the call's panic aborting before any state change. The
 old note is kept in the table row's history only through this amendment: no fixture was needed
 beyond the marker, so nothing was weakened to write the skill.
+
+Amended 2026-12-16 (second): `attested-http` became `authorized-relay` and is written. The name
+follows MILESTONES 1.6's own fallback — "renamed `authorized-relay` if 0.5 falls back" — and 0.5
+did fall back (D4), so keeping the draft name would have claimed an attestation no read supports.
+The row's other claim, that its examples need a disposable chain, was also wrong: `valid_source`,
+`parse_sources` and `validate_source` are pure, and the examples exercise them with a generated
+feed and two refused sources, offline. Writing it found a real asymmetry rather than a defect: the
+worker refuses only a non-matching prefix or a source over 200 characters, while the realm's
+`validSource` also refuses any byte outside printable ASCII, because `Render` writes one
+`key=value` line per field. The skill states both, and says what a worker that forwards a newline
+loses: one transaction and no state.
 
 ## G. Gate
 
