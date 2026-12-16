@@ -73,10 +73,12 @@ def main():
         refused, text, _ = chain.call(keybase, password, "outsider", package, "Fulfill",
                                       "2", "1", "reported by the wrong key", expect_ok=False)
         after = chain.render(keybase, package, "2")
+        named = "unauthorized fulfiller" in text
         check("rejection",
-              ok and not refused and "unauthorized fulfiller" in text
+              ok and not refused and named
               and after == before and after.get("state") == "pending",
-              json.dumps({"refused": "unauthorized fulfiller" in text,
+              json.dumps({"refused": named,
+                          "reason": "unauthorized fulfiller" if named else "refusal not named",
                           "state": after.get("state")}))
 
     passed = sum(cases)

@@ -20,7 +20,7 @@
     },
     "rebuild": {
       "weight": 18,
-      "note": "Can someone else reproduce this artefact from a clean clone on this machine?"
+      "note": "Can someone else reproduce this artefact from a clean clone, on this host and in a clean container?"
     },
     "claims": {
       "weight": 14,
@@ -465,12 +465,12 @@
       "id": "RB3",
       "group": "rebuild",
       "weight": 4,
-      "statement": "A clean clone of this commit provisions the toolchain and reaches GATES 6/6",
-      "observe": "the rebuild read collected from a fresh clone in a temporary directory",
-      "threshold": "the clone's verify.py prints GATES 6/6",
+      "statement": "A clean clone of this commit provisions the toolchain and reaches GATES 6/6, and the same gate runs on a clean container with an empty home",
+      "observe": "the rebuild read collected from a fresh clone in a temporary directory, and the archived container read checked against the toolkit in this tree",
+      "threshold": "the clone's verify.py prints GATES 6/6, and the container archive exits 0, names a commit in this repository, carries two projects at GATES 4/4 with one accepted fulfillment and one rejection naming unauthorized fulfiller, and no toolkit file changed since that commit",
       "check": {
         "kind": "sh",
-        "run": "./read.sh rebuild-gates \"# exit: 0\" \"GATES 6/6\"",
+        "run": "./read.sh rebuild-gates \"# exit: 0\" \"GATES 6/6\" && ./read.sh container-check \"# exit: 0\" \"container gate current\"",
         "timeoutMs": 120000
       }
     },

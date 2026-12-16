@@ -17,11 +17,14 @@ CL9 asks for. Each line quotes the statement and the threshold the run applies.
 - **Threshold:** six named gates and GATES 6/6.
 - **Check:** `./code.sh ../verify.py "GATES = [" && ./read.sh gates "GATES 6/6"`.
 
-## RB3 — A clean clone of this commit provisions the toolchain and reaches GATES 6/6
+## RB3 — A clean clone of this commit provisions the toolchain and reaches GATES 6/6, and the same gate runs on a clean container with an empty home
 
-- **Observe:** the rebuild read collected from a fresh clone in a temporary directory.
-- **Threshold:** the clone's verify.py prints GATES 6/6.
-- **Check:** `./read.sh rebuild-gates "# exit: 0" "GATES 6/6"`.
+- **Observe:** the rebuild read collected from a fresh clone in a temporary directory, and the
+  archived container read (`eval/reads/container-gate.txt`) checked against the toolkit in this tree.
+- **Threshold:** the clone's verify.py prints GATES 6/6, and the container archive exits 0, names a
+  commit in this repository, carries two projects at GATES 4/4 with one accepted fulfillment and one
+  rejection naming `unauthorized fulfiller`, and no toolkit file changed since that commit.
+- **Check:** `./read.sh rebuild-gates "# exit: 0" "GATES 6/6" && ./read.sh container-check "# exit: 0" "container gate current"`.
 
 ## RB4 — A cold provision downloads the pinned bytes and verifies them before executing anything
 
@@ -48,6 +51,15 @@ CL9 asks for. Each line quotes the statement and the threshold the run applies.
 - **Check:** `./read.sh unit "# exit: 0" "test_no_repository_is_none" "test_a_repository_without_head_is_none_not_an_exception" && ./code.sh ../setup.py "return None"`.
 
 ## Amendments
+
+Amended 2026-12-16 (second): RB3 now also cites a container read. The old clause was satisfied by a
+clean clone on this host, which still shares the kernel, the host toolchain, and the page cache a
+previous download warmed; Phase 2's wording says "clean machine or container", and the record had
+no run off this host. `eval/container/reproduce.sh` runs the same `realm init` / `realm test` gate
+inside `debian:bookworm-slim` with an empty `HOME`, and `eval/container/check.sh` refuses the
+archive once `realm/`, `bin/`, or `setup.py` moves, so the point cannot be inherited. Docker is
+needed only to refresh the read; the scored check is offline, so a host without a container runtime
+still grades.
 
 Amended 2026-12-16: RB5's pattern now requires a private-key header to stand on its own line or carry a key body (`-----BEGIN[A-Z ]*PRIVATE KEY-----($|[A-Za-z0-9+/]{20,})`), because the previous pattern matched any mention of the header. Adding `realm/envelope.py` — which refuses private key material, and so necessarily names the shape in quotes — failed the repository against its own detector. The refinement is not a weakening: a planted PEM key still fails the scan, and `test_the_credential_scan_still_catches_a_planted_key` plants one in a scratch repository on every run to prove it, while `test_a_mention_of_the_shape_is_not_a_key` holds the other side of the line.
 
