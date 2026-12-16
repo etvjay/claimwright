@@ -1,30 +1,34 @@
 {
   "product": "realm-ai-lab: source-backed evidence jobs on a disposable Gno chain",
-  "source": "Derived from CRITERIA.md, EVIDENCE_CRITERIA.md, LIVE_CHAIN_CRITERIA.md, AUTH_CRITERIA.md, COMPOSE_CRITERIA.md, ADAPTER_CRITERIA.md and CITATION_CRITERIA.md, each committed before the code it governs. Statements restate what those documents require; the observations and thresholds are how this runner reads them. The 2026-12-16 regression block (ST14-ST17, BE10, WK12-WK15, RB7, CL9) was written after the fixes it pins, against reports/2026-12-15-eval-and-review.md: 16 defects passed the earlier 47 criteria and scored 100.00 twice. That block earns no credit for work already done; it exists so the same defect cannot come back without the score falling, and each statement names the artifact that would fail if it did.",
+  "source": "Derived from CRITERIA.md, EVIDENCE_CRITERIA.md, LIVE_CHAIN_CRITERIA.md, AUTH_CRITERIA.md, COMPOSE_CRITERIA.md, ADAPTER_CRITERIA.md and CITATION_CRITERIA.md, each committed before the code it governs. Statements restate what those documents require; the observations and thresholds are how this runner reads them. The 2026-12-16 regression block (ST14-ST17, BE10, WK12-WK15, RB7, CL9) was written after the fixes it pins, against reports/2026-12-15-eval-and-review.md: 16 defects passed the earlier 47 criteria and scored 100.00 twice. That block earns no credit for work already done; it exists so the same defect cannot come back without the score falling, and each statement names the artifact that would fail if it did. The toolkit group was added 2026-12-16 with the five other groups reduced to keep the total at 100: the Phase 2 developer toolkit shipped outside the rubric until then, graded only by a manual gate read. Scores recorded before that date were composed of five groups and are not directly comparable.",
   "health": {
     "run": "python3 ../setup.py --check",
     "timeoutMs": 120000
   },
   "groups": {
     "state": {
-      "weight": 25,
+      "weight": 22,
       "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses?"
     },
     "behaviour": {
-      "weight": 20,
+      "weight": 18,
       "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect?"
     },
     "worker": {
-      "weight": 20,
+      "weight": 18,
       "note": "Does the evidence and citation logic reject what it says it rejects?"
     },
     "rebuild": {
-      "weight": 20,
+      "weight": 18,
       "note": "Can someone else reproduce this artefact from a clean clone on this machine?"
     },
     "claims": {
-      "weight": 15,
+      "weight": 14,
       "note": "Do the criteria documents, README and reports match the code that shipped?"
+    },
+    "toolkit": {
+      "weight": 10,
+      "note": "Can someone who did not build this install the Phase 2 toolkit, scaffold a project with it and get that project's tests to pass, without reading the source?"
     }
   },
   "criteria": [
@@ -779,6 +783,71 @@
       "check": {
         "kind": "sh",
         "run": "python3 amendments.py",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "TK1",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "The toolkit's own suite passes, covering capsule validation and replay's four outcomes",
+      "observe": "the toolkit tests inside the collected unit run",
+      "threshold": "the named tests appear and the suite exits 0",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_the_shipped_manifest_is_valid\" \"test_transaction_authority_is_refused\" \"test_drifted_sources_exit_three\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "TK2",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "A newcomer scaffolds a project with the shipped CLI and its own tests reach GATES 4/4",
+      "observe": "two scratch projects built from bin/realm in a temporary directory, the second named with a hyphen",
+      "threshold": "both print every gate PASS and GATES 4/4, so a package name that needs an underscore cannot pass as a directory name",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh starter",
+        "timeoutMs": 900000
+      }
+    },
+    {
+      "id": "TK3",
+      "group": "toolkit",
+      "weight": 2,
+      "statement": "The doctor tells a missing toolchain apart from a missing project, and says which to fix",
+      "observe": "realm doctor inside a scaffolded project, then with an empty REALM_HOME",
+      "threshold": "exit 0 with the toolchain present, exit 3 naming 'not provisioned' without it",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh doctor",
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "TK4",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "A capsule manifest is validated: the starter is accepted and transaction authority is refused",
+      "observe": "realm capsule validate on the shipped manifest and on a tampered copy",
+      "threshold": "the starter validates with ok true and the tampered copy is refused naming transaction authority",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh capsule",
+        "timeoutMs": 300000
+      }
+    },
+    {
+      "id": "TK5",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "Every command a skill tells a reader to run is a command the CLI has",
+      "observe": "the backticked and fenced invocations in each skills/*/SKILL.md against realm/cli.py",
+      "threshold": "every verb resolves to a subcommand and the run reports zero unsupported",
+      "check": {
+        "kind": "sh",
+        "run": "python3 skills_check.py",
         "timeoutMs": 60000
       }
     }

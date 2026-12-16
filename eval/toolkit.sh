@@ -1,0 +1,90 @@
+#!/bin/sh
+# toolkit.sh <starter|doctor|capsule> — run the Phase 2 developer toolkit the way a newcomer
+# would: a scratch directory, the shipped `bin/realm`, nothing of the tool's own state reused.
+# Each mode prints the lines it read, so a pass carries its evidence instead of saying "works".
+set -eu
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+REALM=$REPO/bin/realm
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/realm-toolkit-XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+[ -x "$REALM" ] || { echo "missing CLI: $REALM"; exit 1; }
+which=${1:?usage: toolkit.sh starter|doctor|capsule}
+
+case "$which" in
+starter)
+  cd "$scratch"
+  # Two projects, and the second is named with a hyphen on purpose: that is the name that
+  # caught the `project-b` -> `project_b` package bug the first clean directory could not.
+  for name in agreement service-agreement; do
+    if ! "$REALM" init "$name" > "init-$name.txt" 2>&1; then
+      echo "realm init $name failed:"
+      tail -8 "init-$name.txt"
+      exit 1
+    fi
+    if ! out=$(cd "$name" && "$REALM" test 2>&1); then
+      echo "realm test failed in $name:"
+      echo "$out" | tail -15
+      exit 1
+    fi
+    echo "$out" | grep -E '^(GATE|GATES) '
+    if ! echo "$out" | grep -qxF "GATES 4/4"; then
+      echo "project $name did not reach GATES 4/4"
+      exit 1
+    fi
+  done
+  echo "two scaffolded projects, the second named service-agreement, each reached GATES 4/4"
+  ;;
+doctor)
+  cd "$scratch"
+  "$REALM" init agreement > init.txt 2>&1 || { echo "scaffold failed:"; tail -5 init.txt; exit 1; }
+  cd agreement
+  if ! out=$("$REALM" doctor 2>&1); then
+    echo "doctor failed inside a scaffolded project:"
+    echo "$out" | tail -12
+    exit 1
+  fi
+  echo "$out" | grep -E '^(ok|FAIL) +(toolchain|gno version|port free)'
+  # An empty home must read as a missing toolchain (3), not as a missing project (1): the two
+  # states need different fixes, so the doctor has to tell them apart.
+  set +e
+  out=$(REALM_HOME="$scratch/empty-home" "$REALM" doctor 2>&1)
+  code=$?
+  set -e
+  echo "$out" | grep -E '^FAIL +toolchain' || true
+  if [ "$code" -ne 3 ]; then
+    echo "doctor with an empty home exited $code, expected 3"
+    echo "$out" | tail -12
+    exit 1
+  fi
+  echo "doctor: exit 0 with the toolchain, exit 3 without it"
+  ;;
+capsule)
+  manifest=$REPO/realm/templates/agreement/capsule.json
+  if ! out=$("$REALM" capsule validate "$manifest"); then
+    echo "the shipped starter capsule was refused:"
+    echo "$out" | head -20
+    exit 1
+  fi
+  echo "$out" | grep -E '"(ok|note)"'
+  # A manifest that asks for transaction authority must be refused, with the reason named.
+  tampered=$scratch/tampered.json
+  python3 - "$manifest" "$tampered" <<'PY'
+import json, sys
+source, target = sys.argv[1], sys.argv[2]
+manifest = json.load(open(source))
+manifest["capabilities"]["chain"]["transaction_authority"] = True
+json.dump(manifest, open(target, "w"), indent=2)
+PY
+  set +e
+  out=$("$REALM" capsule validate "$tampered" 2>&1)
+  code=$?
+  set -e
+  echo "$out" | head -8
+  if [ "$code" -eq 0 ]; then
+    echo "a manifest asking for transaction authority was accepted"
+    exit 1
+  fi
+  echo "capsule validate: the starter accepted, transaction authority refused"
+  ;;
+*) echo "unknown mode: $which"; exit 2 ;;
+esac

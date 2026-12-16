@@ -78,7 +78,7 @@ def main(argv):
     hashes = subprocess.run(["sha256sum", "evidence_gateway/evidence.gno",
                              "evidence_gateway/evidence_test.gno", "evidence_worker.py",
                              "test_evidence_worker.py", "run_evidence.py", "verify.py",
-                             "setup.py", "test_setup.py"],
+                             "setup.py", "test_setup.py", "test_toolkit.py"],
                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     with open(os.path.join(READS, "manifest.txt"), "w") as handle:
@@ -103,7 +103,8 @@ def main(argv):
     codes.append(run("setup-check", [sys.executable, "setup.py", "--check"]))
     codes.append(run("unit", [sys.executable, "-m", "unittest", "-v",
                               "test_evidence_worker", "test_live_worker",
-                              "test_openrouter_probe", "test_scheduler", "test_setup"]))
+                              "test_openrouter_probe", "test_scheduler", "test_setup",
+                              "test_toolkit"]))
     codes.append(run("realm", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
                      cwd=os.path.join(ROOT, "evidence_gateway")))
     codes.append(run("lint", [GNO, "lint", "-root-dir", SOURCE, "."],
