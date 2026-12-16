@@ -954,6 +954,19 @@
         "run": "./skills.sh",
         "timeoutMs": 1200000
       }
+    },
+    {
+      "id": "TK13",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "The JSON selector names every outcome, carries the input digest, and answers the same bytes the same way from anywhere",
+      "observe": "the toolkit gate projecting found, missing, null, an invalid path, invalid JSON and an oversized document, then the same file from two directories",
+      "threshold": "each case exits its defined code with an input digest, the two directories agree byte for byte, and the gate prints PROJECTION 6/6 or more",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh project",
+        "timeoutMs": 300000
+      }
     }
   ]
 }

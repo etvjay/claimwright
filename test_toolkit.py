@@ -15,7 +15,8 @@ import pathlib
 import tempfile
 import unittest
 
-from realm import capsule, chain, cli, envelope as envelopes, evalharness, pod, project, toolchain
+from realm import capsule, chain, cli, envelope as envelopes, evalharness, pod, project
+from realm import projection, toolchain
 
 STARTER = pathlib.Path(__file__).resolve().parent / "realm" / "templates" / "agreement"
 
@@ -433,6 +434,73 @@ class EnvelopePodTests(unittest.TestCase):
         log = (self.root / "dump" / "pod.log").read_text().splitlines()
         self.assertTrue(any('"start"' in line for line in log))
         self.assertTrue(any('"finished"' in line for line in log))
+
+class ProjectionTests(unittest.TestCase):
+    """The selector: bounded, pure, and every outcome named."""
+
+    DOC = b'{"observations":[{"value":null,"unit":"c"},{"value":7}],"source":"usgs"}'
+
+    def test_a_found_value_carries_its_own_digest(self):
+        record = projection.projection(self.DOC, "$.observations[1].value")
+        self.assertEqual(record["outcome"], "found")
+        self.assertEqual(record["value"], 7)
+        self.assertEqual(record["value_canonical"], "7")
+        self.assertEqual(record["input_digest"], projection.digest_bytes(self.DOC))
+        self.assertEqual(record["value_digest"], projection.digest_bytes(b"7\n"))
+
+    def test_null_missing_and_found_are_three_different_answers(self):
+        null_record = projection.projection(self.DOC, "$.observations[0].value")
+        missing_record = projection.projection(self.DOC, "$.observations[0].humidity")
+        found_record = projection.projection(self.DOC, "$.observations[1].value")
+        self.assertEqual((null_record["outcome"], missing_record["outcome"],
+                          found_record["outcome"]), ("null", "missing", "found"))
+        self.assertNotIn("value", null_record)
+        self.assertNotIn("value", missing_record)
+        # A realm that reads null as absent accepts a report nobody made.
+        self.assertEqual(projection.EXIT_CODES["null"], 1)
+        self.assertEqual(projection.EXIT_CODES["missing"], 1)
+        self.assertEqual(projection.EXIT_CODES["found"], 0)
+
+    def test_the_path_language_is_closed(self):
+        for path in ("$.observations[*]", "$.observations[0:2]", "$..value", "$.value | keys",
+                     "$.observations[-1]", "observations.value", "$.a b"):
+            with self.subTest(path=path):
+                self.assertEqual(projection.select(self.DOC, path).outcome, "invalid_path")
+
+    def test_invalid_json_and_oversized_are_refused_without_parsing(self):
+        self.assertEqual(projection.select(b"{not json", "$.a").outcome, "invalid_json")
+        big = b'{"a":"' + b"x" * (projection.MAX_BYTES) + b'"}'
+        selection = projection.select(big, "$.a")
+        self.assertEqual(selection.outcome, "oversized")
+        # Its digest is still reported: the refusal is about size, not about the bytes.
+        self.assertEqual(selection.digest, projection.digest_bytes(big))
+
+    def test_the_bounds_hold(self):
+        deep = b'{"a":' * 40 + b"1" + b"}" * 40
+        self.assertEqual(projection.select(deep, "$.a").outcome, "too_deep")
+        long_path = "$" + ".a" * 20
+        self.assertEqual(projection.select(b'{"a":1}', long_path).outcome, "too_deep")
+        self.assertEqual(projection.select(self.DOC, "$.observations[9]").outcome, "missing")
+
+    def test_the_same_bytes_give_the_same_answer_from_anywhere(self):
+        first = self.rooted_call(self.DOC)
+        second = self.rooted_call(self.DOC)
+        self.assertEqual(first, second)
+        self.assertIn("sha256:", first)
+
+    def rooted_call(self, doc):
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            outputs = []
+            for directory in (one, two):
+                path = pathlib.Path(directory) / "doc.json"
+                path.write_bytes(doc)
+                buffer = io.StringIO()
+                with contextlib.redirect_stdout(buffer):
+                    code = cli.main(["project", str(path), "--path", "$.observations[1].value"])
+                outputs.append((code, buffer.getvalue()))
+        self.assertEqual(outputs[0], outputs[1])
+        return outputs[0][1]
+
 
 class CredentialScanTests(unittest.TestCase):
     """The scanner must still catch a key, since it no longer flags a mention of one."""

@@ -1,10 +1,11 @@
 """`realm` — the developer entry point over the pinned local workflow.
 
-Eleven commands, one job each: scaffold a project, list the application patterns,
+Twelve commands, one job each: scaffold a project, list the application patterns,
 say what is missing, run the local node, assert on a real chain, replay a recorded
 failure, wait on a job, check a capsule manifest before anyone runs it, build and
 check the envelope for one invocation, run that invocation in an isolated local
-process, and grade your own project against a rubric you wrote first. Nothing here
+process, select one value out of JSON bytes, and grade your own project against a rubric
+you wrote first. Nothing here
 deploys, spends, or holds a key of yours.
 """
 
@@ -22,7 +23,7 @@ import time
 
 from . import VERSION, capsule, chain, evalharness, patterns, project, toolchain
 from . import envelope as envelopes
-from . import pod
+from . import pod, projection
 
 TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -470,6 +471,28 @@ def cmd_eval(args):
     return code
 
 
+def cmd_project(args):
+    try:
+        raw = pathlib.Path(args.file).read_bytes()
+    except OSError as error:
+        print(f"cannot read {args.file}: {error}", file=sys.stderr)
+        return 2
+    record = projection.projection(raw, args.path)
+    if args.json:
+        print(json.dumps(record, indent=2, sort_keys=True))
+    else:
+        print(f"outcome  {record['outcome']}")
+        print(f"input    {record['input_digest']}")
+        if "value_canonical" in record:
+            print(f"value    {record['value_canonical']}")
+            print(f"digest   {record['value_digest']}")
+        if "reason" in record:
+            print(f"reason   {record['reason']}")
+        print("note     a reproducible projection proves what these bytes say, not that "
+              "they are true")
+    return projection.EXIT_CODES[record["outcome"]]
+
+
 def cmd_envelope(args):
     try:
         if args.envelope_command == "new":
@@ -639,6 +662,14 @@ def build_parser():
     eval_run.add_argument("directory", nargs="?", default=".")
     eval_run.set_defaults(func=cmd_eval)
     evaluate.set_defaults(func=cmd_eval)
+
+    project_parser = commands.add_parser(
+        "project", help="select one value from JSON bytes, deterministically and within bounds")
+    project_parser.add_argument("file")
+    project_parser.add_argument("--path", required=True,
+                                help="$.member[index], for example: $.observations[0].value")
+    project_parser.add_argument("--json", action="store_true")
+    project_parser.set_defaults(func=cmd_project)
 
     envelope_parser = commands.add_parser("envelope", help="build, check or bind a Job Envelope")
     envelope_commands = envelope_parser.add_subparsers(dest="envelope_command", required=True)

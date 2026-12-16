@@ -1,5 +1,5 @@
 #!/bin/sh
-# toolkit.sh <starter|doctor|capsule|patterns|eval|envelope|pod> — run the Phase 2 developer toolkit the way a newcomer
+# toolkit.sh <starter|doctor|capsule|patterns|eval|envelope|pod|project> — run the Phase 2 developer toolkit the way a newcomer
 # would: a scratch directory, the shipped `bin/realm`, nothing of the tool's own state reused.
 # Each mode prints the lines it read, so a pass carries its evidence instead of saying "works".
 set -eu
@@ -8,7 +8,7 @@ REALM=$REPO/bin/realm
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/realm-toolkit-XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 [ -x "$REALM" ] || { echo "missing CLI: $REALM"; exit 1; }
-which=${1:?usage: toolkit.sh starter|doctor|capsule|patterns|eval|envelope|pod}
+which=${1:?usage: toolkit.sh starter|doctor|capsule|patterns|eval|envelope|pod|project}
 
 # starter and doctor need the toolchain the toolkit provisions. On a host without it the honest
 # verdict is `blocked`, not `fail`: the product is not what is missing. The runner maps exit 3 to
@@ -127,6 +127,38 @@ eval)
   "$REALM" eval > /dev/null 2>&1 && bad_code=0 || bad_code=$?
   [ "$bad_code" -eq 2 ] || { echo "a malformed rubric exited $bad_code, expected 2"; exit 1; }
   echo "EVAL 4/4"
+  ;;
+project)
+  # Every outcome the selector defines, each with the input digest, and the same bytes answered
+  # the same way from two different working directories.
+  cd "$scratch"
+  printf '{"observations":[{"value":null,"unit":"c"},{"value":7}],"source":"usgs"}' > doc.json
+  cases=0
+  expect() {
+    want_code=$1; want_outcome=$2; path=$3; file=$4
+    out=$("$REALM" project "$file" --path "$path" 2>&1) && code=0 || code=$?
+    [ "$code" -eq "$want_code" ] || { echo "$want_outcome: exit $code, expected $want_code"; echo "$out" | head -4; return 1; }
+    echo "$out" | grep -qx "outcome  $want_outcome" || { echo "expected $want_outcome, read:"; echo "$out" | head -3; return 1; }
+    echo "$out" | grep -q '^input    sha256:' || { echo "$want_outcome: no input digest"; return 1; }
+    echo "  $want_outcome exit $code with its digest"
+    cases=$((cases + 1))
+  }
+  expect 0 found   '$.observations[1].value' doc.json
+  expect 1 missing '$.observations[0].humidity' doc.json
+  expect 1 null    '$.observations[0].value' doc.json
+  expect 2 invalid_path '$.observations[*]' doc.json
+  printf '{not json' > broken.json
+  expect 2 invalid_json '$' broken.json
+  python3 -c "print('{\"a\":\"' + 'x' * 70000 + '\"}')" > big.json
+  expect 2 oversized '$' big.json
+
+  mkdir -p one two
+  ( cd one && cp ../doc.json . && "$REALM" project doc.json --path '$.source' > answer.txt )
+  ( cd two && cp ../doc.json . && "$REALM" project doc.json --path '$.source' > answer.txt )
+  cmp -s one/answer.txt two/answer.txt || { echo "the same bytes gave different answers"; exit 1; }
+  echo "  determinism: the same bytes gave the same answer from two directories"
+
+  echo "PROJECTION $cases/6"
   ;;
 envelope)
   # One invocation, built twice, checked against the capsule that would run it, then refused

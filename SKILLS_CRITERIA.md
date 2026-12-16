@@ -39,7 +39,7 @@ there. A skill is written only when its reference is real, so this table is the 
 | `realm-composition` | `phase0_crossing/`, `COMPOSE_CRITERIA.md` | ready to write |
 | `typed-decisions` | the in-VM classifier and its golden vectors, `typed_*` contract | ready to write |
 | `attested-http` | `evidence_worker.py` source allowlist, `EVIDENCE_CRITERIA.md` | ready to write; its examples need a disposable chain, so it waits for a gate that provides one |
-| `json-projection` | **none**: PRODUCT.md proposes a bounded deterministic JSON selector; nothing implements it | blocked on the feature |
+| `json-projection` | `realm/projection.py`, `PROJECTION_CRITERIA.md`, `bin/realm project` | written (the selector was built first, then documented) |
 | `long-running-jobs` | **none**: submit/poll is described, not implemented | blocked on the feature |
 | `financial-invariants` | partial: the ledger primitives exist, the invariant suite does not | blocked on the suite |
 
