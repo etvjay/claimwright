@@ -1,5 +1,5 @@
 # command: /usr/bin/python3 setup.py --check
-# commit: 7a6837dd668ac94519094155c56d7a589ec74f60
+# commit: 19a987bd43c5ff04538ae35ebaa26d1678222209
 # exit: 0
 # seconds: 0.2
 ok       gno_linux_amd64

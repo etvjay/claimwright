@@ -1,5 +1,5 @@
 # command: $REPO/.tools/gno_linux_amd64 test -root-dir $REPO/.tools/gno-src -v .
-# commit: 7a6837dd668ac94519094155c56d7a589ec74f60
+# commit: 19a987bd43c5ff04538ae35ebaa26d1678222209
 # exit: 0
 # seconds: 1.4
 === RUN   TestSourceCannotForgeAFieldLine
@@ -8,4 +8,4 @@
 === RUN   TestAuthorizationAndLifecycle
 --- PASS: TestAuthorizationAndLifecycle (0.02s)
 --- GAS:  66991853
-ok      . 	1.33s
+ok      . 	1.36s
