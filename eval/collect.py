@@ -46,15 +46,18 @@ def tree_digest():
 
 
 def record(name, command, completed, started, extra=None):
+    # The reads are published with the repository, so they name the checkout as $REPO
+    # rather than the machine it happened to run on.
+    shown = command.replace(ROOT, "$REPO")
     lines = [
-        f"# command: {command}",
+        f"# command: {shown}",
         f"# commit: {git('rev-parse', 'HEAD')}",
         f"# exit: {completed.returncode}",
         f"# seconds: {time.monotonic() - started:.1f}",
     ]
     if extra:
         lines.extend(f"# {key}: {value}" for key, value in extra.items())
-    text = (completed.stdout or "") + (completed.stderr or "")
+    text = ((completed.stdout or "") + (completed.stderr or "")).replace(ROOT, "$REPO")
     with open(os.path.join(READS, f"{name}.txt"), "w") as handle:
         handle.write("\n".join(lines) + "\n" + text)
     print(f"{name}: exit {completed.returncode}, {len(text)} bytes", flush=True)

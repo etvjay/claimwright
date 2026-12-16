@@ -11,6 +11,16 @@
 set -eu
 status=0
 
+# This criterion grades the lab's process, not the product: the reports and handoffs it reads are
+# deliberately outside the repository. A checkout that does not have them beside it cannot observe
+# the thing being graded, so it is blocked rather than failed — the code is not what is missing.
+if ! ls ../../reports/*.md >/dev/null 2>&1 || ! ls ../../handoffs/*.md >/dev/null 2>&1; then
+  echo "blocked: this checkout has no lab record beside it"
+  echo "  looked for: ../../reports/*.md and ../../handoffs/*.md"
+  echo "  a clone of the repository alone cannot read this criterion; it does not fail it"
+  exit 3
+fi
+
 for file in ../../reports/*.md ../../handoffs/*.md; do
   if [ -s "$file" ]; then
     echo "ok: $(basename "$file") $(wc -c < "$file" | tr -d ' ') bytes"

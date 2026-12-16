@@ -5,3 +5,5 @@ evidence/
 *.log
 .env
 .env.*
+.realm/
+*.pyc

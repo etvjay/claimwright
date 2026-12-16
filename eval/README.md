@@ -24,6 +24,15 @@ that voids the run, an adjudication that is applied to a blocked criterion and r
 and a malformed rubric. It prints one line per case and `RUNNER 7/7`; `collect.py` records it as
 `reads/runner-contract.txt`, and TK14 grades that read.
 
+## What a clone of this repository alone cannot read
+
+One criterion grades the lab's process rather than the product: CL5 reads the report and handoff
+written after each round, and those files sit outside the repository on purpose. `docs.sh` reports
+that as `blocked` (exit 3), not as a failure, because the code is not what is missing. So a clone
+that provisions the toolchain, collects and grades ends with 72 pass and one blocked rather than
+73 pass, and the report names CL5 and says why. The 100.00 in `report.json` is the score in the
+lab, where the record is present.
+
 ## The rule this enforces
 
 A criterion may only pass if it carries the read that settled it. `read.sh` refuses a read

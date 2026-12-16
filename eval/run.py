@@ -452,6 +452,12 @@ def print_report(report, criteria_by_id):
 # Main
 
 
+def display(path):
+    """A report path that travels: relative when it is inside the working directory."""
+    relative = os.path.relpath(path, os.getcwd())
+    return str(path) if relative.startswith("..") else relative
+
+
 def main(argv):
     args = parse_args(argv)
     criteria_path = Path(args.criteria).resolve()
@@ -465,7 +471,7 @@ def main(argv):
     by_id = {criterion["id"]: criterion for criterion in criteria["criteria"]}
 
     def write(report):
-        report["paths"] = {"json": str(json_path), "md": str(md_path)}
+        report["paths"] = {"json": display(json_path), "md": display(md_path)}
         json_path.parent.mkdir(parents=True, exist_ok=True)
         md_path.parent.mkdir(parents=True, exist_ok=True)
         json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
