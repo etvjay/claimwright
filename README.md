@@ -60,8 +60,9 @@ literal line from a collected read: [eval/README.md](eval/README.md) explains th
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 72 of the 73
-criteria and 99.39/100, not the 100.00 the report records in the lab. To reproduce a
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 79 of the 80
+criteria and 99.48/100, not the 100.00 the report records in the lab. CI runs the same sequence on
+a hosted runner for every push. To reproduce a
 grade, from the repository root:
 
 ```sh

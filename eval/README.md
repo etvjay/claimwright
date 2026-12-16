@@ -29,9 +29,13 @@ and a malformed rubric. It prints one line per case and `RUNNER 7/7`; `collect.p
 One criterion grades the lab's process rather than the product: CL5 reads the report and handoff
 written after each round, and those files sit outside the repository on purpose. `docs.sh` reports
 that as `blocked` (exit 3), not as a failure, because the code is not what is missing. So a clone
-that provisions the toolchain, collects and grades ends with 72 pass and one blocked rather than
-73 pass, and the report names CL5 and says why. The 100.00 in `report.json` is the score in the
+that provisions the toolchain, collects and grades ends with 79 pass and one blocked rather than
+80 pass, and the report names CL5 and says why. The 100.00 in `report.json` is the score in the
 lab, where the record is present.
+
+CI runs exactly that sequence on a hosted runner (`.github/workflows/gates.yml`). It calls the
+runner without `--strict` deliberately: `blocked` is not `fail`, and a red run should mean a
+criterion disagreed with the tree, not that the runner declines to invent a verdict.
 
 ## The rule this enforces
 

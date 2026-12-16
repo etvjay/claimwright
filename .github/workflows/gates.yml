@@ -1,0 +1,55 @@
+# The repository's own gates, on a machine that is not the author's.
+#
+# Two jobs of equal weight: proving that a clean clone provisions the pinned toolchain and passes
+# every gate, and reproducing the graded score from the reads it collects itself. The score step
+# runs the runner without --strict on purpose: a `blocked` criterion is a statement that this
+# machine cannot observe the thing, and CL5 is blocked off-host by design because it reads the
+# lab's handoff record, which is not published. A `fail` still exits 1 and still goes red.
+name: gates
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The pin lives in setup.py (release, source commit, binary digests), so the cache key is
+      # that file: a pin change must miss the cache, not reuse the previous toolchain.
+      - name: Cache the pinned toolchain
+        uses: actions/cache@v4
+        with:
+          path: .tools
+          key: tools-${{ runner.os }}-${{ hashFiles('setup.py') }}
+
+      - name: Provision the pinned toolchain
+        run: python3 setup.py
+
+      - name: Verify every gate
+        run: python3 verify.py
+
+      - name: Collect the reads and grade this clone
+        working-directory: eval
+        run: |
+          python3 collect.py --rebuild
+          python3 run.py
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: |
+            eval/report.json
+            eval/report.md
+            eval/reads/
