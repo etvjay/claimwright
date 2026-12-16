@@ -889,6 +889,32 @@
         "run": "./toolkit.sh patterns",
         "timeoutMs": 1800000
       }
+    },
+    {
+      "id": "TK8",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "The eval command hands a scaffolded project 85.00 and an empty one 0.00, and refuses a rubric it cannot run",
+      "observe": "the toolkit gate scaffolding a project, running its rubric strictly, then an empty directory and a rubric with no groups",
+      "threshold": "the scaffolded project reads 85.00 with one needs-human and strict exits 1; the empty project reads 0.00 with no passes and exits 1; the malformed rubric exits 2",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh eval",
+        "timeoutMs": 900000
+      }
+    },
+    {
+      "id": "TK9",
+      "group": "toolkit",
+      "weight": 2,
+      "statement": "The rubric runner's own rules are tested: a silent check cannot pass, a stale read does not leak, and an unanswered criterion scores nothing",
+      "observe": "the named eval harness tests inside the collected unit run",
+      "threshold": "the named tests appear and the suite exits 0",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak\" \"test_an_empty_project_scores_zero\" \"test_strict_makes_an_unanswered_criterion_fail_the_run\"",
+        "timeoutMs": 120000
+      }
     }
   ]
 }

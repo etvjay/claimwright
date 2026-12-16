@@ -1,9 +1,10 @@
 """`realm` — the developer entry point over the pinned local workflow.
 
-Seven commands, one job each: scaffold a project, say what is missing, run the
-local node, assert on a real chain, replay a recorded failure, wait on a job, and
-check a capsule manifest before anyone runs it. Nothing here deploys, spends, or
-holds a key of yours.
+Eight commands, one job each: scaffold a project, list the application patterns,
+say what is missing, run the local node, assert on a real chain, replay a recorded
+failure, wait on a job, and check a capsule manifest before anyone runs it. `eval`
+adds the ninth: a rubric for your own project and a record behind every pass.
+Nothing here deploys, spends, or holds a key of yours.
 """
 
 import argparse
@@ -18,7 +19,7 @@ import subprocess
 import sys
 import time
 
-from . import VERSION, capsule, chain, patterns, project, toolchain
+from . import VERSION, capsule, chain, evalharness, patterns, project, toolchain
 
 TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -440,6 +441,32 @@ def cmd_job(args):
         time.sleep(0.4)
 
 
+def cmd_eval(args):
+    # Bare `realm eval` runs the rubric here; `init` and `run` are real subcommands so that
+    # flags may come before or after the directory without argparse reordering anything.
+    mode = getattr(args, "eval_command", None) or "run"
+    root = pathlib.Path(getattr(args, "directory", None) or ".").expanduser().resolve()
+    try:
+        if mode == "init":
+            written = evalharness.scaffold(root, force=args.force)
+            if args.json:
+                print(json.dumps({"ok": True, "criteria": written["criteria"],
+                                  "criteria_md": written["criteria_md"]}, indent=2))
+            else:
+                print(f"rubric    {written['criteria']}")
+                print(f"criteria  {written['criteria_md']}")
+                print("next      realm eval    # an empty project scores 0.00, and says so")
+            return 0
+        record, code = evalharness.run(root, strict=args.strict, timeout=args.timeout,
+                                       out=sys.stderr if args.json else sys.stdout)
+    except evalharness.EvalError as error:
+        print(str(error), file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(record, indent=2))
+    return code
+
+
 # -------------------------------------------------------------------------------------- main
 
 def build_parser():
@@ -495,6 +522,26 @@ def build_parser():
     await_job.add_argument("--dir")
     await_job.add_argument("--json", action="store_true")
     await_job.set_defaults(func=cmd_job)
+
+    eval_flags = argparse.ArgumentParser(add_help=False)
+    eval_flags.add_argument("--strict", action="store_true",
+                            help="a needs-human criterion also exits 1")
+    eval_flags.add_argument("--timeout", type=float, default=evalharness.DEFAULT_TIMEOUT,
+                            help="per-check timeout in seconds")
+    eval_flags.add_argument("--json", action="store_true")
+
+    evaluate = commands.add_parser("eval", parents=[eval_flags],
+                                   help="scaffold and run a rubric for this project")
+    eval_commands = evaluate.add_subparsers(dest="eval_command")
+    eval_init = eval_commands.add_parser("init", parents=[eval_flags],
+                                         help="write the rubric; a project scores 0.00 until it earns more")
+    eval_init.add_argument("directory", nargs="?", default=".")
+    eval_init.add_argument("--force", action="store_true", help="overwrite an existing rubric")
+    eval_init.set_defaults(func=cmd_eval)
+    eval_run = eval_commands.add_parser("run", parents=[eval_flags], help="run the rubric")
+    eval_run.add_argument("directory", nargs="?", default=".")
+    eval_run.set_defaults(func=cmd_eval)
+    evaluate.set_defaults(func=cmd_eval)
 
     capsule_parser = commands.add_parser("capsule", help="check an Agent Capsule manifest")
     capsule_commands = capsule_parser.add_subparsers(dest="capsule_command", required=True)

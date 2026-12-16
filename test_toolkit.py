@@ -14,7 +14,7 @@ import pathlib
 import tempfile
 import unittest
 
-from realm import capsule, chain, cli, project, toolchain
+from realm import capsule, chain, cli, evalharness, project, toolchain
 
 STARTER = pathlib.Path(__file__).resolve().parent / "realm" / "templates" / "agreement"
 
@@ -116,6 +116,148 @@ class PatternTests(unittest.TestCase):
                 self.assertIn(pattern.clause, rendered["agreement.gno"])
                 self.assertIn(pattern.clause, rendered["README.md"])
                 self.assertIn("authorized relay", rendered["README.md"])
+
+
+class EvalHarnessTests(unittest.TestCase):
+    """The rubric runner, on rubrics written here rather than on the scaffold's."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rubric(self, criteria, weights=None):
+        weights = weights or {"one": 100}
+        (self.root / "eval" / "reads").mkdir(parents=True, exist_ok=True)
+        (self.root / "eval" / "criteria.json").write_text(json.dumps({
+            "version": 1,
+            "groups": [{"id": gid, "title": gid, "weight": w} for gid, w in weights.items()],
+            "criteria": criteria,
+        }))
+
+    def criterion(self, cid, check, group="one", title=None):
+        return {"id": cid, "group": group, "title": title or cid,
+                "check": check, "read": f"reads/{cid}.txt"}
+
+    def test_the_scaffold_writes_a_rubric_that_validates(self):
+        written = evalharness.scaffold(self.root)
+        self.assertTrue(pathlib.Path(written["criteria"]).exists())
+        self.assertTrue(pathlib.Path(written["criteria_md"]).exists())
+        rubric = evalharness.load(self.root)
+        self.assertEqual(evalharness.validate(rubric, self.root), [])
+        self.assertTrue((self.root / "eval" / "reads").is_dir())
+        text = (self.root / "eval" / "CRITERIA.md").read_text()
+        self.assertIn("No pass without a read", text)
+        self.assertIn("not a judgement of the application", text)
+
+    def test_the_scaffold_refuses_to_overwrite_a_rubric(self):
+        written = evalharness.scaffold(self.root)
+        before = pathlib.Path(written["criteria"]).read_bytes()
+        with self.assertRaises(evalharness.EvalError):
+            evalharness.scaffold(self.root)
+        self.assertEqual(pathlib.Path(written["criteria"]).read_bytes(), before)
+        evalharness.scaffold(self.root, force=True)
+
+    def test_an_empty_project_scores_zero(self):
+        # The whole point of the tool: no passing score for work nobody did.
+        evalharness.scaffold(self.root)
+        record, code = evalharness.run(self.root, out=io.StringIO())
+        self.assertEqual(record["score"]["total"], 0.0)
+        self.assertEqual(record["counts"]["pass"], 0)
+        self.assertEqual(code, 1)
+
+    def test_verdicts_follow_the_rules(self):
+        self.rubric([
+            self.criterion("P", "echo evidence"),
+            self.criterion("F", "echo nope; exit 1"),
+            self.criterion("S", "true"),                 # silent: nothing to look at
+            self.criterion("T", "sleep 5"),              # blocked by the timeout
+            {"id": "H", "group": "one", "title": "a person must decide",
+             "check": None, "read": "reads/H.txt"},
+        ], weights={"one": 100})
+        record, code = evalharness.run(self.root, timeout=0.3, out=io.StringIO())
+        verdicts = {r["id"]: r["verdict"] for r in record["results"]}
+        self.assertEqual(verdicts, {"P": "pass", "F": "fail", "S": "fail",
+                                    "T": "blocked", "H": "needs-human"})
+        self.assertAlmostEqual(record["score"]["total"], 100.0 / 5, places=2)
+        self.assertEqual(code, 1)
+
+    def test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak(self):
+        self.rubric([self.criterion("A", "echo first run")])
+        record, code = evalharness.run(self.root, out=io.StringIO())
+        self.assertEqual((record["results"][0]["verdict"], code), ("pass", 0))
+        self.rubric([self.criterion("A", "true")])
+        record, code = evalharness.run(self.root, out=io.StringIO())
+        self.assertEqual((record["results"][0]["verdict"], code), ("fail", 1))
+        read = (self.root / "eval" / "reads" / "A.txt").read_text()
+        self.assertNotIn("first run", read)
+
+    def test_a_malformed_rubric_is_refused_and_writes_no_record(self):
+        cases = {
+            "defined twice": {"criteria": [self.criterion("A", "true"),
+                                           self.criterion("A", "true")]},
+            "which does not exist": {"criteria": [
+                {"id": "A", "group": "nope", "title": "t", "check": "true", "read": "reads/A.txt"}]},
+        }
+        for expected, body in cases.items():
+            with self.subTest(expected=expected):
+                (self.root / "eval" / "reads").mkdir(parents=True, exist_ok=True)
+                (self.root / "eval" / "criteria.json").write_text(json.dumps({
+                    "version": 1, "groups": [{"id": "one", "title": "one", "weight": 100}],
+                    **body,
+                }))
+                with self.assertRaises(evalharness.EvalError) as caught:
+                    evalharness.run(self.root, out=io.StringIO())
+                self.assertIn(expected, str(caught.exception))
+                records = list((self.root / "eval").glob("records/*.json"))
+                self.assertEqual(records, [])
+
+    def test_weights_that_do_not_total_one_hundred_are_refused(self):
+        self.rubric([self.criterion("A", "true")], weights={"one": 90})
+        with self.assertRaises(evalharness.EvalError) as caught:
+            evalharness.load(self.root)
+        self.assertIn("not 100", str(caught.exception))
+
+    def test_a_read_path_cannot_escape_the_project(self):
+        self.rubric([{"id": "A", "group": "one", "title": "t", "check": "true",
+                      "read": "../../etc/hosts"}])
+        with self.assertRaises(evalharness.EvalError) as caught:
+            evalharness.load(self.root)
+        self.assertIn("outside eval/reads", str(caught.exception))
+
+    def test_strict_makes_an_unanswered_criterion_fail_the_run(self):
+        self.rubric([self.criterion("A", "echo evidence"),
+                     {"id": "H", "group": "one", "title": "a person must decide",
+                      "check": None, "read": "reads/H.txt"}])
+        record, code = evalharness.run(self.root, out=io.StringIO())
+        self.assertEqual(code, 0)
+        self.assertEqual(record["score"]["total"], 50.0)
+        _, strict_code = evalharness.run(self.root, strict=True, out=io.StringIO())
+        self.assertEqual(strict_code, 1)
+
+    def test_the_printed_score_carries_the_source_state(self):
+        self.rubric([self.criterion("A", "echo evidence")])
+        buffer = io.StringIO()
+        record, _ = evalharness.run(self.root, out=buffer)
+        line = [l for l in buffer.getvalue().splitlines() if "at source" in l][0]
+        self.assertIn("100.00/100", line)
+        self.assertIn("unversioned", line)
+        self.assertIn("record ", buffer.getvalue())
+        stored = json.loads((self.root / record["record"]).read_text())
+        self.assertEqual(stored["source"]["state"], "unversioned")
+        self.assertEqual(stored["toolchain"]["release"], evalharness.RELEASE)
+
+    def test_the_command_reports_usage_and_rubric_errors_differently(self):
+        quiet_out, quiet_err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(quiet_out), contextlib.redirect_stderr(quiet_err):
+            self.assertEqual(cli.main(["eval", "init", str(self.root)]), 0)
+            # A rubric is a decision: the second init refuses rather than regenerating it.
+            self.assertEqual(cli.main(["eval", "init", str(self.root)]), 2)
+            self.assertEqual(cli.main(["eval", "run", str(self.root / "absent")]), 2)
+        self.assertIn("already exists", quiet_err.getvalue())
+        self.assertIn("no rubric", quiet_err.getvalue())
 
 
 class ProjectTests(unittest.TestCase):

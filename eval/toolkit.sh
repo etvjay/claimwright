@@ -1,5 +1,5 @@
 #!/bin/sh
-# toolkit.sh <starter|doctor|capsule> — run the Phase 2 developer toolkit the way a newcomer
+# toolkit.sh <starter|doctor|capsule|patterns|eval> — run the Phase 2 developer toolkit the way a newcomer
 # would: a scratch directory, the shipped `bin/realm`, nothing of the tool's own state reused.
 # Each mode prints the lines it read, so a pass carries its evidence instead of saying "works".
 set -eu
@@ -8,7 +8,7 @@ REALM=$REPO/bin/realm
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/realm-toolkit-XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 [ -x "$REALM" ] || { echo "missing CLI: $REALM"; exit 1; }
-which=${1:?usage: toolkit.sh starter|doctor|capsule}
+which=${1:?usage: toolkit.sh starter|doctor|capsule|patterns|eval}
 
 # starter and doctor need the toolchain the toolkit provisions. On a host without it the honest
 # verdict is `blocked`, not `fail`: the product is not what is missing. The runner maps exit 3 to
@@ -98,6 +98,35 @@ patterns)
   done
   echo "PATTERNS $passed/$total"
   [ "$passed" -eq "$total" ]
+  ;;
+eval)
+  # The rubric runner, met the way a builder meets it: a project that has done the work, an
+  # empty directory that has not, a strict run, and a malformed rubric. The scaffold's checks
+  # call `realm`, so a builder's PATH is what this reproduces.
+  cd "$scratch"
+  "$REALM" init graded > init.txt 2>&1 || { echo "scaffold failed:"; tail -5 init.txt; exit 1; }
+  PATH="$REPO/bin:$PATH"; export PATH
+  cd graded
+  "$REALM" eval init > init-eval.txt 2>&1 || { echo "eval init failed:"; tail -5 init-eval.txt; exit 1; }
+  out=$("$REALM" eval --strict 2>&1) && strict_code=0 || strict_code=$?
+  [ "$strict_code" -eq 1 ] || { echo "strict exited $strict_code, expected 1"; echo "$out" | tail -10; exit 1; }
+  echo "$out" | grep -q '^85\.00/100 at source ' || {
+    echo "the scaffolded project did not read 85.00:"; echo "$out" | tail -10; exit 1; }
+  echo "$out" | grep -q '1 needs-human' || { echo "the needs-human criterion vanished"; exit 1; }
+  ls eval/records/*.json >/dev/null 2>&1 || { echo "no record was written"; exit 1; }
+
+  cd "$scratch"; mkdir -p empty; cd empty
+  "$REALM" eval init > /dev/null 2>&1
+  out=$("$REALM" eval 2>&1) && empty_code=0 || empty_code=$?
+  [ "$empty_code" -eq 1 ] || { echo "an empty project exited $empty_code, expected 1"; exit 1; }
+  echo "$out" | grep -q '^0\.00/100 at source ' || {
+    echo "an empty project did not read 0.00:"; echo "$out" | tail -10; exit 1; }
+  echo "$out" | grep -q '0 pass, ' || { echo "an empty project counted a pass"; exit 1; }
+
+  printf '{"groups": [], "criteria": []}' > eval/criteria.json
+  "$REALM" eval > /dev/null 2>&1 && bad_code=0 || bad_code=$?
+  [ "$bad_code" -eq 2 ] || { echo "a malformed rubric exited $bad_code, expected 2"; exit 1; }
+  echo "EVAL 4/4"
   ;;
 capsule)
   manifest=$REPO/realm/templates/agreement/capsule.json

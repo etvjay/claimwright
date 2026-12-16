@@ -68,6 +68,8 @@ digest on every run.
 ```sh
 realm patterns                     # the applications a project can be scaffolded from
 realm patterns show review-workflow  # one pattern: its clause and what it leaves to you
+realm eval init                    # a rubric for this project, written before the work
+realm eval                         # run it: a fresh project reads 0.00, and says why
 realm init /tmp/quickstart         # the agreement starter
 ```
 

@@ -10,7 +10,7 @@ fixture worker uses neither a model nor external data.
 ## Developer toolkit: `realm`
 
 `bin/realm` (Python 3.10+, no third-party packages) wraps the pinned toolchain and
-a project directory. Eight commands:
+a project directory. Nine commands:
 
 | Command | What it does |
 | --- | --- |
@@ -22,6 +22,12 @@ a project directory. Eight commands:
 | `realm replay [bundle]` | re-run a recorded failure, refusing when the sources changed |
 | `realm job await --id <n>` | watch a job to a terminal state without sending a transaction |
 | `realm capsule validate <manifest>` | check an Agent Capsule manifest against the schema and the allowlist |
+| `realm eval [init\|run] [dir]` | scaffold a rubric for your own project, then run it: a check passes only with a read behind it, and the score carries the source digest |
+
+`realm eval` is the command this project grades itself with, handed to you. A
+scaffolded project reads `0.00` until it earns more, and a criterion with no check
+scores nothing however confidently anyone asserts it. That is deliberate: an
+evaluation that can be satisfied without doing the work is decoration.
 
 Two minutes from clone to a passing test, on a machine with Python 3 and network
 access:
