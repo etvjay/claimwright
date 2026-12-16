@@ -1,5 +1,5 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit
-# commit: 8b0631f22c873b1e547fe3fabc67f55135f3e8b4
+# commit: 0a64906fade033893841172cb4296506fa552466
 # exit: 0
 # seconds: 1.1
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
@@ -82,6 +82,12 @@ test_find_refuses_a_directory_without_a_project (test_toolkit.ProjectTests.test_
 test_find_walks_up (test_toolkit.ProjectTests.test_find_walks_up) ... ok
 test_keybase_refuses_a_path_that_escapes (test_toolkit.ProjectTests.test_keybase_refuses_a_path_that_escapes) ... ok
 test_keybase_stays_inside_the_project (test_toolkit.ProjectTests.test_keybase_stays_inside_the_project) ... ok
+test_a_found_value_carries_its_own_digest (test_toolkit.ProjectionTests.test_a_found_value_carries_its_own_digest) ... ok
+test_invalid_json_and_oversized_are_refused_without_parsing (test_toolkit.ProjectionTests.test_invalid_json_and_oversized_are_refused_without_parsing) ... ok
+test_null_missing_and_found_are_three_different_answers (test_toolkit.ProjectionTests.test_null_missing_and_found_are_three_different_answers) ... ok
+test_the_bounds_hold (test_toolkit.ProjectionTests.test_the_bounds_hold) ... ok
+test_the_path_language_is_closed (test_toolkit.ProjectionTests.test_the_path_language_is_closed) ... ok
+test_the_same_bytes_give_the_same_answer_from_anywhere (test_toolkit.ProjectionTests.test_the_same_bytes_give_the_same_answer_from_anywhere) ... ok
 test_a_bare_mnemonic_line_is_redacted (test_toolkit.RedactionTests.test_a_bare_mnemonic_line_is_redacted) ... ok
 test_a_mnemonic_field_is_redacted (test_toolkit.RedactionTests.test_a_mnemonic_field_is_redacted) ... ok
 test_an_empty_string_is_not_a_mnemonic (test_toolkit.RedactionTests.test_an_empty_string_is_not_a_mnemonic) ... ok
@@ -92,6 +98,6 @@ test_an_outcome_that_differs_exits_one (test_toolkit.ReplayTests.test_an_outcome
 test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok
 
 ----------------------------------------------------------------------
-Ran 88 tests in 1.012s
+Ran 94 tests in 1.007s
 
 OK
