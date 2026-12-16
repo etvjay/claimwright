@@ -58,6 +58,11 @@ def main():
         invoke([KEY, "add", "-home", home, "-recover", "-nobackup",
                 "-insecure-password-stdin", "devtest"],
                text_input=seed.group(1) + "\n" + PASSWORD + "\n" + PASSWORD + "\n")
+        listing = invoke([KEY, "list", "-home", home])
+        worker_match = re.search(r"devtest .*addr: (g1[a-z0-9]+)", listing)
+        if not worker_match:
+            raise RuntimeError("could not read the worker address")
+        worker_addr = worker_match.group(1)
         env = os.environ.copy()
         env["GNOROOT"] = str(SOURCE)
         env["REALM_LAB_TEST_HOME"] = home
@@ -127,7 +132,7 @@ def main():
                     raise RuntimeError("expected state: " + want)
 
             expect_state("id=0 state= result= accepted=0")
-            print(tx("Request").strip(), flush=True)
+            print(tx("Request", worker_addr).strip(), flush=True)
             pending = "id=1 state=pending result= accepted=0"
             expect_state(pending)
             rejected = tx("Fulfill", "2", "fixture-ai-and-data", expected=1)
@@ -144,7 +149,9 @@ def main():
                 raise RuntimeError("duplicate failed for an unexpected reason: " + duplicate)
             print("duplicate: rejected in block", flush=True)
             expect_state(fulfilled)
-            print("No live provider, timeout, or unauthorized-signer test was performed.")
+            print("No live provider or timeout test was performed. The "
+                  "unauthorized-fulfiller path is covered by `gno test` in gateway/ "
+                  "and not on this chain.")
         finally:
             node.terminate()
             try:

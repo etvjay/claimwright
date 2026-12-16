@@ -249,8 +249,12 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	expectContains(t, Render(strconv.Itoa(realmJob)), "requester_kind=realm")
 	expectContains(t, Render(strconv.Itoa(realmJob)), "source_count=2")
 	expectContains(t, Render(strconv.Itoa(agreeing)), "requester_kind=user")
-	if Status(cross(cur), realmJob).State != "pending" {
+	pendingStatus := Status(cross(cur), realmJob)
+	if pendingStatus.State != "pending" {
 		t.Fatal("expected pending status for the realm job")
+	}
+	if pendingStatus.SourceDigest != "" {
+		t.Fatal("an unfilled job must not report a source digest")
 	}
 
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
@@ -259,6 +263,9 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	final := Status(cross(cur), realmJob)
 	if final.State != "fulfilled" || final.Citations != 2 || final.Independent != "review" {
 		t.Fatal("unexpected realm job status after fulfillment")
+	}
+	if final.SourceDigest != digest {
+		t.Fatal("expected the status read to report the first source digest")
 	}
 
 	if Render("99") != "not found" {

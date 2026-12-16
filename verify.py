@@ -17,8 +17,8 @@ ENV = {**os.environ, "GNOROOT": str(SOURCE)}
 GATES = [
     ("python-unit",
      [sys.executable, "-m", "unittest", "test_evidence_worker", "test_live_worker",
-      "test_openrouter_probe", "test_scheduler"], ROOT),
-    ("realm-test", [str(GNO), "test", "-root-dir", str(SOURCE), "."], ROOT / "evidence_gateway"),
+      "test_openrouter_probe", "test_scheduler", "test_setup"], ROOT),
+    ("realm-test", [sys.executable, "gno_tests.py"], ROOT),
     ("realm-lint", [str(GNO), "lint", "-root-dir", str(SOURCE), "."], ROOT / "evidence_gateway"),
     ("offline-fixture", [sys.executable, "run_offline.py"], ROOT),
     ("live-chain-fixture", [sys.executable, "run_live_chain.py", "--fixture"], ROOT),

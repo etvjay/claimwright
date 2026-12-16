@@ -24,6 +24,10 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--fixture", action="store_true")
     mode.add_argument("--live", nargs=2, metavar=("SOURCE_SHA256", "PROMPT_SHA256"))
+    # The paid path names its feeds too: a live run against a two-feed job must be
+    # able to carry both approved digests, or the job cannot be fulfilled at all.
+    parser.add_argument("--sources", metavar="URL[,URL]",
+                        default=None, help="approved feeds, in digest order")
     args = parser.parse_args()
 
     if args.fixture:
@@ -37,15 +41,25 @@ def main():
         }).encode()
         prepared = worker.prepare([worker.SOURCE], [raw], generated)
         source_sha, prompt_sha = prepared["source_sha256"][0], prepared["prompt_sha256"]
+        sources, digests, digest_arg = [worker.SOURCE], [source_sha], source_sha
         worker_mode = "fixture"
     else:
-        source_sha, prompt_sha = args.live
+        prompt_sha = args.live[1]
         if not re.fullmatch(r"[0-9a-f]{64}", prompt_sha):
             raise RuntimeError("invalid approved prompt hash")
-        raw = worker.snapshot_path(source_sha).read_bytes()
-        if worker.digest(raw) != source_sha:
-            raise RuntimeError("snapshot does not match approved hash")
-        worker.validate_source(raw, worker.SOURCE, int(time.time() * 1000))
+        digests = [item.strip() for item in args.live[0].split(",") if item.strip()]
+        sources = [item.strip() for item in (args.sources or worker.SOURCE).split(",")
+                   if item.strip()]
+        if len(sources) != len(digests):
+            raise RuntimeError("approved digests do not match the approved feeds")
+        for source, digest in zip(sources, digests):
+            if not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise RuntimeError("invalid approved source hash")
+            raw = worker.snapshot_path(digest).read_bytes()
+            if worker.digest(raw) != digest:
+                raise RuntimeError("snapshot does not match approved hash")
+            worker.validate_source(raw, source, int(time.time() * 1000))
+        source_sha, digest_arg = digests[0], ",".join(digests)
         worker_mode = "live"
 
     with socket.socket() as sock:
@@ -162,7 +176,7 @@ def main():
             send(fulfiller_addr, "5000000000ugnot")
             print("funded disposable fulfiller from the public development account", flush=True)
 
-            tx("Request", "", worker.SOURCE, fulfiller_addr, "30")
+            tx("Request", "", ",".join(sources), fulfiller_addr, "30")
             job1 = worker.query(home, "1")
             check("request-records-authorization",
                   job1["state"] == "pending" and job1["requester"] == requester_addr
@@ -173,7 +187,7 @@ def main():
 
             if worker_mode == "live":
                 completed = subprocess.run(
-                    [sys.executable, str(ROOT / "evidence_worker.py"), "--live", source_sha, prompt_sha],
+                    [sys.executable, str(ROOT / "evidence_worker.py"), "--live", digest_arg, prompt_sha],
                     capture_output=True, text=True, timeout=120, env=env,
                 )
                 print("worker result:", completed.stdout.strip(), flush=True)
@@ -199,7 +213,7 @@ def main():
 
                 completed = subprocess.run(
                     [sys.executable, str(ROOT / "evidence_worker.py"), "--fixture",
-                     source_sha, prompt_sha],
+                     digest_arg, prompt_sha],
                     capture_output=True, text=True, timeout=90, env=env,
                 )
                 print("worker result:", completed.stdout.strip(), flush=True)
@@ -210,7 +224,7 @@ def main():
             job1_after = worker.query(home, "1")
             check("authorized-fulfillment-accepted",
                   job1_after["state"] == "fulfilled" and job1_after["accepted"] == "1"
-                  and job1_after["source_sha256_1"] == source_sha
+                  and job1_after["source_sha256_1"] == digests[0]
                   and job1_after["prompt_sha256"] == prompt_sha
                   and job1_after["mode"] == worker_mode
                   and bytes.fromhex(job1_after["answer_hex"]).decode() == result["content"]
@@ -247,7 +261,7 @@ def main():
                   expired["state"] == "expired" and "request is not pending" in expired_attempt[0]
                   and unchanged("2", expired), "expired request cannot be fulfilled")
 
-            tx("Request", "", worker.SOURCE, fulfiller_addr, "30")
+            tx("Request", "", ",".join(sources), fulfiller_addr, "30")
             tx("Cancel", "3")
             canceled = worker.query(home, "3")
             canceled_attempt = tx("Fulfill", "3", source_sha, str(generated), prompt_sha, "fixture",
@@ -258,7 +272,7 @@ def main():
                   canceled["state"] == "canceled" and "request is not pending" in canceled_attempt[0]
                   and unchanged("3", canceled), "canceled request cannot be fulfilled")
 
-            tx("Request", "", worker.SOURCE, fulfiller_addr, "30")
+            tx("Request", "", ",".join(sources), fulfiller_addr, "30")
             job4 = worker.query(home, "4")
             trespass = tx("Cancel", "4", account="worker", expected=1)
             check("non-requester-cancel-rejected",
@@ -366,14 +380,20 @@ def main():
                     '\tif s.State != "fulfilled" || s.Citations != 1 {\n'
                     '\t\tpanic("unexpected status")\n'
                     "\t}\n"
+                    f'\tif s.SourceDigest != "{digests[0]}" {{\n'
+                    '\t\tpanic("unexpected source digest")\n'
+                    "\t}\n"
                     "}\n")
             read_back = invoke([KEY, "maketx", "run", "-home", home, "-insecure-password-stdin",
                                 "-gas-fee", "2000000ugnot", "-gas-wanted", "20000000",
                                 "-simulate", "skip", "-broadcast", "-chainid", "realm-ai-local",
                                 "-remote", REMOTE, "devtest", reader_script],
                                text_input=PASSWORD_INPUT)
-            check("realm-reads-result", "HEIGHT:" in read_back,
-                  "a second run realm read state=fulfilled and the citation count")
+            read_state = worker.query(home, realm_id)
+            check("realm-reads-result",
+                  "HEIGHT:" in read_back and read_state == realm_done,
+                  "a second run realm read state=fulfilled, the citation count and the "
+                  "source digest, and the read wrote nothing")
 
             m25_generated = int(time.time() * 1000)
             m25_raw = json.dumps({
@@ -431,6 +451,24 @@ def main():
                   and "window already requested" in replay[0]
                   and worker.query(home) == window_done,
                   "a second tick for window " + window + " was refused")
+
+            # K3: two ticks, two windows, two jobs, each fulfilled. The replay above
+            # proves the duplicate is refused; this proves the next window still opens.
+            next_window = scheduler.window_id(60, generated // 1000 + 60)
+            tx("Request", next_window, worker.SOURCE, fulfiller_addr, "30")
+            next_job = worker.query(home)
+            worker.fulfill(home, next_job["id"], [source_sha], str(generated), prompt_sha,
+                           "fixture", "review", "review", 1,
+                           json.dumps({"decision": "review",
+                                       "reason": "USGS fixture evidence."}))
+            next_done = worker.query(home)
+            check("two-windows-two-jobs",
+                  next_window != window and next_job["key"] == next_window
+                  and next_job["id"] != window_job["id"]
+                  and next_done["state"] == "fulfilled"
+                  and next_done["requests"] == str(int(window_done["requests"]) + 1),
+                  json.dumps({"first": window, "second": next_window,
+                              "ids": [window_job["id"], next_job["id"]]}))
 
             now_ms = int(time.time() * 1000)
             both = worker.prepare([worker.SOURCE, worker.SOURCE_M25], [raw, m25_raw], now_ms)

@@ -25,7 +25,9 @@ def main():
     args = parser.parse_args()
     now = int(time.time()) if args.now is None else args.now
     window = window_id(args.interval, now)
-    existing = [key for key in args.existing.split(",") if key]
+    # An operator pasting `--existing "1, 2"` means keys 1 and 2; without the trim
+    # the second key is " 2" and the policy answers request for a window that exists.
+    existing = [key.strip() for key in args.existing.split(",") if key.strip()]
     action = plan(existing, window)
     print(f"window={window} action={action}")
     if action == "request":

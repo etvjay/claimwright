@@ -1,3 +1,6 @@
+import contextlib
+import io
+import sys
 import unittest
 
 import scheduler
@@ -27,6 +30,32 @@ class PlanTests(unittest.TestCase):
     def test_restart_repeats_nothing(self):
         window = scheduler.window_id(60, 1_797_336_000)
         self.assertEqual(scheduler.plan([window], window), "skip")
+
+
+class CommandLineTests(unittest.TestCase):
+    def run_cli(self, *argv):
+        previous = sys.argv
+        sys.argv = ["scheduler.py", *argv]
+        captured = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(captured):
+                scheduler.main()
+        finally:
+            sys.argv = previous
+        return captured.getvalue()
+
+    def test_a_pasted_key_list_is_trimmed(self):
+        # `--existing "499260, 499261"` means those two windows, not " 499261".
+        self.assertIn("action=skip", self.run_cli("--interval", "3600", "--now",
+                                                  "1797336000", "--existing",
+                                                  "499260, 499261"))
+        self.assertIn("action=request", self.run_cli("--interval", "3600", "--now",
+                                                     "1797336000", "--existing",
+                                                     "499259, 499261"))
+
+    def test_an_empty_list_requests(self):
+        self.assertIn("action=request", self.run_cli("--interval", "3600",
+                                                     "--now", "1797336000"))
 
 
 if __name__ == "__main__":

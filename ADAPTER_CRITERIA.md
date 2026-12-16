@@ -22,7 +22,11 @@ different published source or survive a restart.
   arbitrary prompt text in a job.
 - **S2.** Two real USGS feeds are allowlisted (past-day M4.5+ and past-day
   M2.5+), and a job records which one it used; `Render` returns the source and
-  the resolved clause for that job.
+  the resolved clause for that job. Amended 2026-12-16: the clause is one
+  constant shared by both feeds rather than resolved per feed. Both feeds
+  state a magnitude, the threshold is the same for each, and the worker reads
+  the clause back from the job, so a per-feed clause would add no distinction
+  the shipped reads can make.
 - **S3.** The worker fetches the source named by the job, rejects a snapshot
   whose metadata URL is not that source, and builds the prompt from that
   job's clause. A snapshot for one feed cannot satisfy a job for another.

@@ -8,8 +8,18 @@ var prompt string
 var model string
 var result string
 var accepted int
+var fulfiller address
 
-func Request(_ realm, text string) int {
+// Request opens a job and names the only address that may fulfil it, so a
+// fulfilment from any other funded account is refused rather than recorded.
+func Request(cur realm, text string, worker string) int {
+	if !cur.Previous().IsUserCall() {
+		panic("caller must be the transaction signer")
+	}
+	target := address(worker)
+	if !target.IsValid() {
+		panic("invalid fulfiller address")
+	}
 	if state == "pending" {
 		panic("request already pending")
 	}
@@ -26,13 +36,21 @@ func Request(_ realm, text string) int {
 	}
 	id++
 	state = "pending"
+	fulfiller = target
 	prompt = text
 	model = ""
 	result = ""
 	return id
 }
 
-func Fulfill(_ realm, requestID int, actualModel string, answerHex string) {
+func Fulfill(cur realm, requestID int, actualModel string, answerHex string) {
+	caller := cur.Previous()
+	if !caller.IsUserCall() {
+		panic("caller must be the transaction signer")
+	}
+	if caller.Address() != fulfiller {
+		panic("unauthorized fulfiller")
+	}
 	if requestID != id {
 		panic("wrong request")
 	}

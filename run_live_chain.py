@@ -37,6 +37,11 @@ def main():
         invoke([KEY, "add", "-home", home, "-recover", "-nobackup",
                 "-insecure-password-stdin", "devtest"],
                text_input=seed.group(1) + "\n" + PASSWORD + "\n" + PASSWORD + "\n")
+        listing = invoke([KEY, "list", "-home", home])
+        worker_match = re.search(r"devtest .*addr: (g1[a-z0-9]+)", listing)
+        if not worker_match:
+            raise RuntimeError("could not read the worker address")
+        worker_addr = worker_match.group(1)
         env = os.environ.copy()
         env.update({"GNOROOT": str(SOURCE), "REALM_LAB_TEST_HOME": home})
         node = subprocess.Popen([
@@ -86,7 +91,7 @@ def main():
                     raise RuntimeError("transaction did not execute in a block: " + output)
                 return output
 
-            request_tx = tx("Request", PROMPT)
+            request_tx = tx("Request", PROMPT, worker_addr)
             print("request transaction:", request_tx.strip(), flush=True)
             pending = live_worker.query(home)
             print("pending state:", json.dumps(pending), flush=True)

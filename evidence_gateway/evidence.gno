@@ -74,6 +74,7 @@ type JobStatus struct {
 	Independent   string
 	ModelDecision string
 	Citations     int
+	SourceDigest  string
 }
 
 var (
@@ -178,7 +179,18 @@ func Status(cur realm, requestID int) JobStatus {
 		Independent:   jobs[index].Independent,
 		ModelDecision: jobs[index].ModelDecision,
 		Citations:     jobs[index].Citations,
+		SourceDigest:  firstDigest(jobs[index]),
 	}
+}
+
+// firstDigest is the digest a status read reports. A job may name up to three
+// sources; the status struct carries the first so the common single-source job
+// needs no second read, and Render lists every digests with its URL.
+func firstDigest(job Job) string {
+	if len(job.Digests) == 0 {
+		return ""
+	}
+	return job.Digests[0]
 }
 
 func Cancel(cur realm, requestID int) {

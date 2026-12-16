@@ -24,14 +24,26 @@ paths.
   requirement is unchanged.
 - **C2.** `Status(cur, id)` is a crossing read that returns the job's state,
   independent decision, model decision and source digest to any caller without
-  writing state or accepting a fulfillment.
+  writing state or accepting a fulfillment. Amended 2026-12-16: the digest
+  field is the *first* source's digest, because a struct field of varying
+  length cannot be reported without a slice; a multi-source job's remaining
+  digests stay available through `Render`'s `source_sha256_<n>`. An unfilled
+  job reports an empty digest, and `gno test` asserts both reads.
 - **C3.** On chain, a `maketx run` realm creates a job and asserts in the same
   transaction that `Status` reports `pending`; the named worker key then
   fulfills it; a second run realm reads `state=fulfilled` with the expected
-  source digest.
+  source digest. Amended 2026-12-16: the reading realm asserts state, the
+  citation count and the first source digest, and the battery compares the
+  rendered job before and after the read so "observes without writing" is a
+  read and not an inference from a successful transaction.
 - **C4.** Identity stays distinct at every edge: the recorded requester is the
   realm address, not the signing account; the fulfiller is the named address
-  and not the requester; the reading realm only observes.
+  and not the requester; the reading realm only observes. Amended 2026-12-16:
+  for a `maketx run` realm the recorded address *is* the signer's, because the
+  VM extracts it from the run path (see D1), so the edge is carried by
+  `requester_kind=realm` and the package path instead. The shipped reads: the
+  realm job records `requester_kind=realm`, the fulfiller differs from the
+  requester, and the read above leaves the rendered job byte-identical.
 - **C5.** Existing gates keep their reads: `gno test`, `gno lint` and the
   16-case evidence battery pass after the change.
 

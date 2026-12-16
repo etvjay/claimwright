@@ -21,8 +21,11 @@ EVIDENCE = ROOT / "evidence"
 SOURCE_PREFIX = "https://earthquake.usgs.gov/earthquakes/feed/"
 SOURCE = SOURCE_PREFIX + "v1.0/summary/4.5_day.geojson"
 SOURCE_M25 = SOURCE_PREFIX + "v1.0/summary/2.5_day.geojson"
+# One number decides, one number is printed, one number is in the clause the realm
+# renders and the worker cross-checks. Derived from THRESHOLD so they cannot drift.
+THRESHOLD = Decimal("5.5")
 CLAUSE = ("Review if any cited USGS worldwide past-day feed contains an earthquake "
-          "of magnitude 5.5 or greater.")
+          "of magnitude " + str(THRESHOLD) + " or greater.")
 PACKAGE = "gno.land/r/realm-ai-lab/evidence"
 MAX_AGE_MS = 15 * 60 * 1000
 MAX_ANSWER_BYTES = 2000
@@ -82,7 +85,7 @@ def validate_source(raw, source, now_ms):
         raise
     except (ValueError, TypeError, KeyError, InvalidOperation, UnicodeError) as exc:
         raise EvidenceError("invalid source data") from exc
-    qualified = sum(1 for magnitude in magnitudes if magnitude >= Decimal("5.5"))
+    qualified = sum(1 for magnitude in magnitudes if magnitude >= THRESHOLD)
     return {"generated_ms": generated, "event_count": count,
             "qualifying_count": qualified,
             "maximum_magnitude": str(max(magnitudes)) if magnitudes else None,
@@ -90,12 +93,13 @@ def validate_source(raw, source, now_ms):
 
 
 def evidence_items(sources, raws, now_ms):
-    if not 1 <= len(sources) <= 3 or len(sources) != len(raws):
+    # The rules for a source list live in parse_sources; re-check through it so a
+    # change there reaches the production path instead of only the tests.
+    checked = parse_sources(",".join(sources))
+    if len(checked) != len(sources) or len(sources) != len(raws):
         raise EvidenceError("source list does not match payloads")
     items = []
-    for index, (source, raw) in enumerate(zip(sources, raws), start=1):
-        if not valid_source(source):
-            raise EvidenceError("source not allowed")
+    for index, (source, raw) in enumerate(zip(checked, raws), start=1):
         facts = validate_source(raw, source, now_ms)
         items.append({"id": "S" + str(index), "source": source, "raw": raw,
                       "facts": facts, "text": raw.decode("utf-8", "replace")})
@@ -119,7 +123,7 @@ def make_prompt(items):
         ).isoformat()
         lines.append(
             f"{item['id']}: {item['source']} generated {stamp}; events {facts['event_count']}; "
-            f"magnitude 5.5 or greater {facts['qualifying_count']}; "
+            f"magnitude {THRESHOLD} or greater {facts['qualifying_count']}; "
             f"maximum magnitude {facts['maximum_magnitude']}")
     return (
         "Evaluate this hypothetical clause using only the stated facts. "
@@ -231,6 +235,11 @@ def query(home, request_id=""):
     output = subprocess.run([live_worker.KEY, "query", "-home", home, "-remote",
                              live_worker.REMOTE, "-data", PACKAGE + ":" + request_id, "vm/qrender"],
                             capture_output=True, text=True, check=True, timeout=30).stdout
+    return parse_render(output)
+
+
+def parse_render(output):
+    """Turn a vm/qrender answer into the job state, refusing an unexpected shape."""
     if "data: " not in output:
         raise EvidenceError("missing realm data")
     state = {}
@@ -249,6 +258,10 @@ def query(home, request_id=""):
         raise EvidenceError("unexpected realm configuration")
     if state["clause"] != CLAUSE:
         raise EvidenceError("unexpected clause")
+    if state["model"] != MODEL:
+        # The realm renders its own constant; a worker that does not compare it
+        # records a provenance value nobody verified.
+        raise EvidenceError("unexpected model")
     if state["id"] != "0":
         for source in sources_of(state):
             if not valid_source(source):
@@ -309,6 +322,21 @@ def requested_sources(argv):
     return list(argv) if argv else [SOURCE]
 
 
+def parse_request_id(argv):
+    """`--id N` names the job to act on. Without it the worker takes the newest.
+
+    A restarted keeper can leave two jobs pending; a worker that can only read the
+    newest one acts on the wrong job, and the older one waits for its deadline.
+    """
+    argv = list(argv)
+    if "--id" not in argv:
+        return "", argv
+    at = argv.index("--id")
+    if at + 1 >= len(argv):
+        raise EvidenceError("--id needs a value")
+    return argv[at + 1], argv[:at] + argv[at + 2:]
+
+
 def main():
     if sys.argv[1:2] == ["--prepare"]:
         # A job names its own feeds, so prepare takes them: fetching only the
@@ -318,13 +346,14 @@ def main():
         print(json.dumps(prepare(sources, [fetch_source(source) for source in sources],
                                  int(time.time() * 1000)), ensure_ascii=True))
         return 0
-    if len(sys.argv) != 4 or sys.argv[1] not in ("--fixture", "--live"):
+    request_id, argv = parse_request_id(sys.argv[1:])
+    if len(argv) != 3 or argv[0] not in ("--fixture", "--live"):
         raise SystemExit("Use --prepare or --fixture/--live with source and prompt hashes.")
-    mode, digest_value, prompt_digest = sys.argv[1:]
+    mode, digest_value, prompt_digest = argv
     home = os.environ.get("REALM_LAB_TEST_HOME")
     if not home:
         raise EvidenceError("missing isolated test keybase")
-    state = query(home)
+    state = query(home, request_id)
     raws = [snapshot_path(item).read_bytes() for item in digest_value.split(",")]
     if mode == "--fixture":
         items = evidence_items(sources_of(state), raws, int(time.time() * 1000))

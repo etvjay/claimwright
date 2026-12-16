@@ -8,11 +8,11 @@ NOW = 1797276000000
 QUOTE = '"mag": 5.5'
 
 
-def fixture(magnitudes, generated=NOW):
+def fixture(magnitudes, generated=NOW, source=worker.SOURCE):
     return json.dumps({
         "type": "FeatureCollection",
         "metadata": {"generated": generated, "count": len(magnitudes),
-                     "url": worker.SOURCE, "status": 200},
+                     "url": source, "status": 200},
         "features": [{"properties": {"mag": mag, "time": generated - 1000}}
                      for mag in magnitudes],
     }).encode()
@@ -173,6 +173,51 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(result["match"])
         self.assertEqual(submissions[0][1], [worker.digest(raw)])
         self.assertEqual(submissions[0][3], worker.digest(prompt.encode()))
+
+
+class AnchoringTests(unittest.TestCase):
+    def test_a_quote_belongs_to_the_source_it_cites(self):
+        # "mag": 2.6 appears in S2 only. A check against the concatenation of both
+        # texts would accept it as S1's quote; per-source anchoring must refuse it.
+        first, second = (fixture([5.4, 5.5]),
+                         fixture([2.6], source=worker.SOURCE_M25))
+        items = worker.evidence_items([worker.SOURCE, worker.SOURCE_M25],
+                                      [first, second], NOW)
+        self.assertNotIn(b'"mag": 2.6', first)
+        self.assertIn(b'"mag": 2.6', second)
+        crossed = worker.validate_answer(
+            answer("review", [{"id": "S1", "quote": '"mag": 2.6'}]), items)
+        self.assertEqual(crossed["outcome"], "invalid_model_answer")
+        cited = worker.validate_answer(
+            answer("review", [{"id": "S2", "quote": '"mag": 2.6'}]), items)
+        self.assertEqual(cited["outcome"], "response")
+        self.assertEqual(cited["citations"], 1)
+
+
+class ThresholdAndModelTests(unittest.TestCase):
+    def test_one_threshold_reaches_the_clause_the_prompt_and_the_decision(self):
+        self.assertIn(str(worker.THRESHOLD), worker.CLAUSE)
+        prompt = prompt_for([fixture([5.5])])
+        self.assertIn(f"magnitude {worker.THRESHOLD} or greater", prompt)
+        for magnitude, expected in ((5.5, "review"), (5.49, "no_review"), (8.1, "review")):
+            with self.subTest(magnitude=magnitude):
+                items = worker.evidence_items([worker.SOURCE], [fixture([magnitude])], NOW)
+                self.assertEqual(worker.combined_decision(items), expected)
+
+    def test_a_realm_that_renders_another_model_is_refused(self):
+        fields = {"id": "0", "state": "", "key": "", "requester": "g1x",
+                  "requester_kind": "", "fulfiller": "g1y", "deadline_height": "0",
+                  "clause": worker.CLAUSE, "source_count": "1",
+                  "source_1": worker.SOURCE, "source_sha256_1": "",
+                  "generated_ms": "", "prompt_sha256": "", "mode": "",
+                  "model": worker.MODEL, "independent": "", "model_decision": "",
+                  "citation_count": "0", "answer_hex": "", "accepted": "0",
+                  "requests": "0"}
+        rendered = "data: " + "\n".join(f"{name}={value}" for name, value in fields.items())
+        self.assertEqual(worker.parse_render(rendered)["model"], worker.MODEL)
+        wrong = rendered.replace("model=" + worker.MODEL, "model=another/model")
+        with self.assertRaises(worker.EvidenceError):
+            worker.parse_render(wrong)
 
 
 if __name__ == "__main__":

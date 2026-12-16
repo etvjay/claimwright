@@ -13,6 +13,10 @@ polled. This adds both, and keeps the model unable to cause a fetch.
 - **N1.** `Request` accepts a comma-separated list of 1 to 3 sources. Each must
   be `https` on the allowlisted host and under its feed path; duplicates,
   empty entries, more than three, or any other host panic `source not allowed`.
+  Amended 2026-12-16: the shipped panics are `source count must be between 1
+  and 3` for a count outside the range and `duplicate source` for a repeat;
+  every other refusal, including an empty entry, panics `source not allowed`.
+  `gno test` asserts each of the three messages.
 - **N2.** The job stores every source and, at fulfillment, one digest per
   source; the count in the fulfillment must equal the count in the request.
 - **N3.** `Render` lists `source_count`, then `source_<n>` and

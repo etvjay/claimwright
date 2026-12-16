@@ -56,17 +56,26 @@ def download(url, destination, expected):
     partial.replace(destination)
 
 
-def git(*args, cwd=SOURCE_DIR, check=True):
-    result = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True)
+def git(*args, cwd=None, check=True):
+    # cwd is resolved at call time so a test can point SOURCE_DIR at a scratch repo.
+    result = subprocess.run(["git", *args], cwd=str(cwd or SOURCE_DIR),
+                            capture_output=True, text=True)
     if check and result.returncode:
         raise SetupError("git " + " ".join(args) + " failed: " + (result.stderr or result.stdout).strip())
     return result
 
 
 def source_head():
+    """The checked-out commit, or None when there is no repository or no commit yet.
+
+    A network drop during the first fetch leaves .git without a HEAD; asking git
+    for HEAD with check=True then raises on every later run, which is the state
+    that used to require deleting the directory by hand.
+    """
     if not (SOURCE_DIR / ".git").exists():
         return None
-    return git("rev-parse", "HEAD").stdout.strip()
+    result = git("rev-parse", "HEAD", check=False)
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def ensure_binary(name, expected, check_only):
