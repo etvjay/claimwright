@@ -1,0 +1,76 @@
+# The 2026-12-16 regression criteria run against the tree the review graded (4758bf2).
+# Method: git worktree add /tmp/regress1774260 1774260 (that commit's eval/reads are the
+# collected reads at 4758bf2); the new criteria.json, read.sh, code.sh, pkgtest.sh and
+# amendments.py copied in; each check's own `run` string executed there with EVAL_COMMIT
+# set to the old read header, and REALM_LAB_TOOLS pointing at this repository's toolchain.
+# No code was changed to produce this table; eleven checks, nine failures.
+
+ST14 FAIL
+  statement: A fixture realm refuses a fulfillment from any account but the one the request named
+  why: no passing test named TestFulfillerIsNamedAndRequired in gateway
+ST15 FAIL
+  statement: A reading realm gets the source digest the criteria promised, not a citation count alone
+  why: read does not contain: source digest
+ST16 PASS
+  statement: A source cannot break out of its field and forge a render line
+  why: --- PASS: TestSourceCannotForgeAFieldLine
+ST17 FAIL
+  statement: Two scheduler ticks open two windows, create two jobs at distinct ids, and both jobs settle
+  why: read does not contain: CASE two-windows-two-jobs PASS
+BE10 FAIL
+  statement: A pasted list of existing window keys is read as the windows it names, so a restart skips them
+  why: read does not contain: test_a_pasted_key_list_is_trimmed
+WK12 FAIL
+  statement: A quote belongs to the source it cites, not to the concatenation of all sources
+  why: read does not contain: test_a_quote_belongs_to_the_source_it_cites
+WK13 FAIL
+  statement: The threshold that decides, the threshold the clause states and the threshold the model reads are one number
+  why: read does not contain: test_one_threshold_reaches_the_clause_the_prompt_and_the_decision
+WK14 FAIL
+  statement: A realm that renders a model other than the worker's own is refused rather than recorded
+  why: read does not contain: test_a_realm_that_renders_another_model_is_refused
+WK15 FAIL
+  statement: The worker can be pointed at a named job instead of only the newest one
+  why: read does not contain: test_the_worker_can_be_pointed_at_a_named_job
+RB7 FAIL
+  statement: A toolchain checkout interrupted before its first commit is recoverable, not fatal
+  why: read does not contain: test_no_repository_is_none
+CL9 PASS
+  statement: No criteria clause is amended after the code without a date and an explanation
+  why: amendments 3, underspecified 0
+
+ST16 and CL9 pass at this commit: the render-forging fix landed at dac8e2f, before the tree
+the review graded, and every amendment those documents carried was already dated.
+
+## Mutations: does each check fail on the behaviour, not only on a missing test?
+
+Six of the eleven fail at 4758bf2 because the test that pins them did not exist there, which is
+the guard working as intended but does not show that the check bites a live defect. So three fixes
+were reverted one at a time in a scratch copy of HEAD (`git archive HEAD | tar -x`), and each
+check run against the reverted copy:
+
+  A. scheduler.py: drop the per-key strip from `--existing`
+     test_scheduler.CommandLineTests.test_a_pasted_key_list_is_trimmed
+     -> FAILED (failures=1); on the unmutated copy the same test passes
+  B. evidence_worker.py: anchor the quote in the concatenation of every source instead of the
+     cited one
+     test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites
+     -> FAILED (failures=1); unmutated: OK
+  C. gateway/gateway.gno: `if false &&` in front of the fulfiller guard
+     ./pkgtest.sh gateway TestFulfillerIsNamedAndRequired
+     -> exit 1, gno test reports `failed: "TestFulfillerIsNamedAndRequired"`; unmutated: exit 0
+  D. evidence_worker.py: `>= THRESHOLD` becomes `> THRESHOLD`
+     test_one_threshold_reaches_the_clause_the_prompt_and_the_decision
+     -> exit 1 (errors=1); unmutated: OK
+  E. evidence_worker.py: the model check becomes `if False:`
+     test_a_realm_that_renders_another_model_is_refused
+     -> exit 1 (errors=1); unmutated: OK
+  F. setup.py: source_head asks git for HEAD with check=True again
+     test_setup.SetupTests
+     -> exit 1 (errors=1); unmutated: OK
+
+Mutation A found a real weakness in the check I had written for it: the first version of the trim
+test asserted skip against the *first* key of a pasted list, which matches with or without the
+trim, so it passed on the mutated scheduler. The test now puts the window in the second position
+and also passes a leading space, and it fails on the mutated copy. That is the value of running
+the mutation: the criterion was green and measuring nothing.
