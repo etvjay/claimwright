@@ -182,6 +182,12 @@ case. A present quote proves the pinned bytes contained that text. It does not
 prove the quote supports the decision, or that the source is true, authoritative,
 current or complete, and the worker that checks it is unauthenticated.
 
+The worker is an **authorized relay**, not an attested one. Its signature proves which
+key submitted a result, not which code produced it: this host exposes no confidential-computing
+device, so no hardware attestation can be produced here, and `gno` v1.8.1 has no primitive for
+verifying one in a realm. `reports/2026-12-16-tee-attestation-spike.md` records the reads behind
+that sentence and what would change it.
+
 `scheduler.py` holds the window policy (`window_id`, `plan`) and prints a
 decision for a given interval and set of existing keys:
 

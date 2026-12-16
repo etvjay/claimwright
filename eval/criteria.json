@@ -850,6 +850,19 @@
         "run": "python3 skills_check.py",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "CL10",
+      "group": "claims",
+      "weight": 2,
+      "statement": "The worker is labelled an authorized relay, and no document claims TEE execution",
+      "observe": "README.md and TRUST.md, plus a scan of every tracked file for a TEE claim",
+      "threshold": "both files name the worker an authorized relay and no tracked file claims TEE-backed execution",
+      "check": {
+        "kind": "sh",
+        "run": "./claims.sh relay-label",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

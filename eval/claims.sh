@@ -33,5 +33,22 @@ case "$which" in
     fi
     echo "worker --prepare accepts the feed it is asked for"
     ;;
-  *) echo "unknown claim: $which"; exit 2 ;;
+  relay-label)
+    if ! grep -qF "authorized relay" "$REPO/README.md" ||
+       ! grep -qF "authorized relay" "$REPO/TRUST.md"; then
+      echo "the workspace is not labelled an authorized relay:"
+      grep -nF "authorized" "$REPO/README.md" "$REPO/TRUST.md" | head -5 || echo "  (no mention)"
+      exit 1
+    fi
+    echo "README: $(grep -nF 'authorized relay' "$REPO/README.md" | head -1)"
+    echo "TRUST:  $(grep -nF 'authorized relay' "$REPO/TRUST.md" | head -1)"
+    # The instrument names these strings itself, and the instrument is not the product: the scan
+    # covers the graded tree with eval/ excluded, the same rule the artefact digest uses.
+    if claimed=$(git -C "$REPO" grep -l -E "TEE-backed|TEE backed|runs in a TEE" -- . ':(exclude)eval'); then
+      echo "a file claims TEE execution, which no read supports:"
+      echo "$claimed"
+      exit 1
+    fi
+    echo "no tracked file claims TEE execution"
+    ;;
 esac

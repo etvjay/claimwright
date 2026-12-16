@@ -87,8 +87,13 @@ retrieval path is not verified end to end.
 ## A TEE
 
 There is none. No code in this repository runs in an enclave, and nothing here
-proves that a computation happened inside one. Attested workers are a later
-milestone and would need their own criteria before anything is claimed.
+proves that a computation happened inside one. The worker is an
+**authorized relay**: its signature says which key submitted a result, not which
+code produced it. Phase 0.5 measured why — this host exposes no confidential-computing device
+and the pinned `gno` release has no attestation primitive
+(`reports/2026-12-16-tee-attestation-spike.md`). An attested worker needs a host
+that can produce a report covering its code measurement, a verifier holding the
+vendor root, and its own criteria, before any such claim is made.
 
 ## Skills and examples
 
