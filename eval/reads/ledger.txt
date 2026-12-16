@@ -1,8 +1,8 @@
 # command: $REPO/.tools/gno_linux_amd64 test -root-dir $REPO/.tools/gno-src -v .
-# artefact: df4d2d963ed1dd0cc5362a81f0a0108cdbafea5aa750c6cafb135db82f69b745
-# commit: c4770fd7d3928305dfea6d2607fd0badd59b3040
+# artefact: 340947b004dd74cad94eda5124da94a493d174090a711310325ba9356f0d1b6d
+# commit: cb3089367a6ef1ba8b2da711854ffa690c2d33d0
 # exit: 0
-# seconds: 1.4
+# seconds: 1.5
 === RUN   TestBalancesEqualTheJournalAfterEveryPosting
 --- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
 --- GAS:  1223679
@@ -24,4 +24,4 @@
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
 --- GAS:  740307
-ok      . 	1.33s
+ok      . 	1.43s

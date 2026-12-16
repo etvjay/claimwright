@@ -1,8 +1,8 @@
 # command: python3 setup.py (clean clone)
-# artefact: df4d2d963ed1dd0cc5362a81f0a0108cdbafea5aa750c6cafb135db82f69b745
-# commit: c4770fd7d3928305dfea6d2607fd0badd59b3040
+# artefact: 340947b004dd74cad94eda5124da94a493d174090a711310325ba9356f0d1b6d
+# commit: cb3089367a6ef1ba8b2da711854ffa690c2d33d0
 # exit: 0
-# seconds: 4.9
+# seconds: 4.1
 fetch    gno_linux_amd64
 fetch    gnokey_linux_amd64
 fetch    gnodev_linux_amd64
@@ -10,4 +10,4 @@ fetch    gnoland_linux_amd64
 fetch    gno-src at 296f29ac3a70
 ok       gno version: v1.8.1
 ok       gnokey version: v1.8.1
-toolchain ready at /tmp/realm-ai-eval-ppc53pmo/clone/.tools
+toolchain ready at /tmp/realm-ai-eval-zhra2adf/clone/.tools
