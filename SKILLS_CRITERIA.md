@@ -36,7 +36,7 @@ there. A skill is written only when its reference is real, so this table is the 
 | --- | --- | --- |
 | `realm-eval` | `realm/evalharness.py`, `EVAL_CRITERIA.md`, `bin/realm eval` | written |
 | `realm-jobs` | `realm/templates/agreement/agreement.gno` and its tests, `gno_tests.py` | written |
-| `realm-composition` | `phase0_crossing/`, `COMPOSE_CRITERIA.md` | ready to write |
+| `realm-composition` | `phase0_crossing/`, `COMPOSE_CRITERIA.md` | blocked on a failing case: its working example runs today (`PACKAGES 5/5` including `phase0_crossing`), but the honest failing case is a realm calling a user-only entry point, which needs a two-package fixture `gno test` cannot assemble (COMPOSE C1) |
 | `typed-decisions` | the in-VM classifier and its golden vectors, `typed_*` contract | ready to write |
 | `attested-http` | `evidence_worker.py` source allowlist, `EVIDENCE_CRITERIA.md` | ready to write; its examples need a disposable chain, so it waits for a gate that provides one |
 | `json-projection` | `realm/projection.py`, `PROJECTION_CRITERIA.md`, `bin/realm project` | written (the selector was built first, then documented) |
