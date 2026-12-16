@@ -34,10 +34,16 @@ the repository, and a change to a graded file breaks it.
 
 ## Weighting
 
-Five groups sum to 100: `state` 25, `behaviour` 20, `worker` 20, `rebuild` 20, `claims` 15.
-Inside a group a criterion's weight is relative to the rest of that group; the runner prints
-the arithmetic as a formula. `blocked` and `fail` both cost their weight, and there is no
-scoring of partial credit inside a criterion.
+Six groups sum to 100: `state` 22, `behaviour` 18, `worker` 18, `rebuild` 18, `claims` 14,
+`toolkit` 10. Inside a group a criterion's weight is relative to the rest of that group; the
+runner prints the arithmetic as a formula. `blocked` and `fail` both cost their weight, and there
+is no scoring of partial credit inside a criterion.
+
+The `toolkit` group is the newest, added 2026-12-16, and the other five were reduced
+proportionally to make room. Before that date the Phase 2 toolkit was graded only by a manual
+gate read under `evidence/toolkit-gate/`, which is git-ignored, so nothing in the score depended
+on it. Scores recorded before 2026-12-16 were composed of five groups and are not directly
+comparable with later ones.
 
 ## The 2026-12-16 regression block
 

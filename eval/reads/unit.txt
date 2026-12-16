@@ -1,5 +1,5 @@
-# command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup
-# commit: f0465a18f3f6a0ad1656501c34bd9d1f48b0b578
+# command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit
+# commit: f871153e6f381e4989931e51d2a5f66216260633
 # exit: 0
 # seconds: 0.1
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
@@ -37,8 +37,34 @@ test_invalid_inputs (test_scheduler.WindowTests.test_invalid_inputs) ... ok
 test_window_boundaries (test_scheduler.WindowTests.test_window_boundaries) ... ok
 test_a_repository_without_head_is_none_not_an_exception (test_setup.SourceHeadTests.test_a_repository_without_head_is_none_not_an_exception) ... ok
 test_no_repository_is_none (test_setup.SourceHeadTests.test_no_repository_is_none) ... ok
+test_a_non_object_manifest_is_refused (test_toolkit.CapsuleTests.test_a_non_object_manifest_is_refused) ... ok
+test_a_plaintext_secret_is_refused (test_toolkit.CapsuleTests.test_a_plaintext_secret_is_refused) ... ok
+test_both_fixtures_are_required (test_toolkit.CapsuleTests.test_both_fixtures_are_required) ... ok
+test_custody_is_refused (test_toolkit.CapsuleTests.test_custody_is_refused) ... ok
+test_the_runtime_pin_must_look_like_a_pin (test_toolkit.CapsuleTests.test_the_runtime_pin_must_look_like_a_pin) ... ok
+test_the_shipped_manifest_is_valid (test_toolkit.CapsuleTests.test_the_shipped_manifest_is_valid) ... ok
+test_transaction_authority_is_refused (test_toolkit.CapsuleTests.test_transaction_authority_is_refused) ... ok
+test_unknown_capability_is_refused (test_toolkit.CapsuleTests.test_unknown_capability_is_refused) ... ok
+test_unpinned_runtime_is_refused (test_toolkit.CapsuleTests.test_unpinned_runtime_is_refused) ... ok
+test_case_lines_are_parsed (test_toolkit.CaseParsingTests.test_case_lines_are_parsed) ... ok
+test_no_cases_is_an_empty_list (test_toolkit.CaseParsingTests.test_no_cases_is_an_empty_list) ... ok
+test_the_record_pin_is_the_setup_pin (test_toolkit.PinTests.test_the_record_pin_is_the_setup_pin) ... ok
+test_digests_change_with_the_file (test_toolkit.ProjectTests.test_digests_change_with_the_file) ... ok
+test_digests_skip_toolkit_state_and_git (test_toolkit.ProjectTests.test_digests_skip_toolkit_state_and_git) ... ok
+test_find_refuses_a_directory_without_a_project (test_toolkit.ProjectTests.test_find_refuses_a_directory_without_a_project) ... ok
+test_find_walks_up (test_toolkit.ProjectTests.test_find_walks_up) ... ok
+test_keybase_refuses_a_path_that_escapes (test_toolkit.ProjectTests.test_keybase_refuses_a_path_that_escapes) ... ok
+test_keybase_stays_inside_the_project (test_toolkit.ProjectTests.test_keybase_stays_inside_the_project) ... ok
+test_a_bare_mnemonic_line_is_redacted (test_toolkit.RedactionTests.test_a_bare_mnemonic_line_is_redacted) ... ok
+test_a_mnemonic_field_is_redacted (test_toolkit.RedactionTests.test_a_mnemonic_field_is_redacted) ... ok
+test_an_empty_string_is_not_a_mnemonic (test_toolkit.RedactionTests.test_an_empty_string_is_not_a_mnemonic) ... ok
+test_ordinary_log_lines_survive (test_toolkit.RedactionTests.test_ordinary_log_lines_survive) ... ok
+test_a_recorded_failure_that_reproduces_exits_zero (test_toolkit.ReplayTests.test_a_recorded_failure_that_reproduces_exits_zero) ... ok
+test_a_recorded_success_that_reproduces_exits_zero (test_toolkit.ReplayTests.test_a_recorded_success_that_reproduces_exits_zero) ... ok
+test_an_outcome_that_differs_exits_one (test_toolkit.ReplayTests.test_an_outcome_that_differs_exits_one) ... ok
+test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 0.039s
+Ran 61 tests in 0.059s
 
 OK

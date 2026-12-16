@@ -74,3 +74,22 @@ test asserted skip against the *first* key of a pasted list, which matches with 
 trim, so it passed on the mutated scheduler. The test now puts the window in the second position
 and also passes a leading space, and it fails on the mutated copy. That is the value of running
 the mutation: the criterion was green and measuring nothing.
+
+## Toolkit group mutations, 2026-12-16
+
+The same experiment for the five criteria that grade the Phase 2 toolkit, run in scratch copies of
+the tree:
+
+  G. realm/cli.py: `gno_identifier()` no longer applied to the directory name
+     ./toolkit.sh starter
+     -> exit 1: the first project passes all four gates and `service-agreement` does not, which
+        is the `project-b` -> `project_b` bug the second clean directory caught during the gate
+  H. realm/capsule.py: the transaction-authority rule dropped
+     ./toolkit.sh capsule
+     -> exit 1: the tampered manifest validates with ok true
+  I. skills/pod-operations/SKILL.md: a fenced `realm deploy --mainnet` added
+     python3 skills_check.py
+     -> exit 1: "pod-operations: realm deploy is not a command the CLI has"
+
+All three pass on the unmutated tree. TK1 is held by the toolkit's own suite inside the unit read,
+and TK3 by the doctor's exit codes, which the mode above reads in both states.
