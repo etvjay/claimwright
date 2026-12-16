@@ -63,7 +63,7 @@ def main():
         accepted = chain.render(keybase, package, "1")
         check("acceptance",
               report.returncode == 0 and submitted.get("outcome") == "submitted"
-              and accepted.get("state") == "accepted" and accepted.get("observed") == "42",
+              and accepted.get("state") == "accepted" and accepted.get("observed") == "__ACCEPT_OBSERVED__",
               json.dumps({"worker": submitted.get("outcome"), "state": accepted.get("state"),
                           "observed": accepted.get("observed")}))
 

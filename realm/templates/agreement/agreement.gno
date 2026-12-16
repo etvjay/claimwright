@@ -11,9 +11,9 @@ import (
 	"chain/runtime"
 )
 
-const clause = "Accept the report if the measured value is at most 100."
+const clause = "__CLAUSE__"
 
-const limit = 100
+const limit = __LIMIT__
 
 type Job struct {
 	ID        int

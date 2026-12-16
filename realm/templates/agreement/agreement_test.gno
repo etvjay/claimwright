@@ -44,7 +44,7 @@ func TestLifecycle(cur realm, t *testing.T) {
 	})
 
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
-	Fulfill(cross(cur), 1, 50, "within the limit")
+	Fulfill(cross(cur), 1, __ACCEPT_OBSERVED__, "within the limit")
 	if got := Render("1"); !strings.Contains(got, "state=accepted") || !strings.Contains(got, "accepted=1") {
 		t.Fatal("an in-limit report should be accepted: " + got)
 	}
@@ -55,7 +55,7 @@ func TestLifecycle(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(requester))
 	Request(cross(cur), "window-2", fulfiller.String(), 10)
 	testing.SetRealm(testing.NewUserRealm(fulfiller))
-	Fulfill(cross(cur), 2, 101, "over the limit")
+	Fulfill(cross(cur), 2, __REJECT_OBSERVED__, "over the limit")
 	if got := Render("2"); !strings.Contains(got, "state=rejected") || !strings.Contains(got, "accepted=1") {
 		t.Fatal("an over-limit report should be rejected without incrementing accepted: " + got)
 	}
@@ -69,7 +69,7 @@ func TestLifecycle(cur realm, t *testing.T) {
 
 	testing.SetRealm(testing.NewUserRealm(requester))
 	testing.SetRealm(testing.NewUserRealm(testAddress("reader")))
-	if got := Status(cross(cur), 1); !strings.HasPrefix(got, "accepted 50") {
+	if got := Status(cross(cur), 1); !strings.HasPrefix(got, "accepted __ACCEPT_OBSERVED__") {
 		t.Fatal("Status should report the accepted job, got: " + got)
 	}
 

@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 
-from . import VERSION, capsule, chain, project, toolchain
+from . import VERSION, capsule, chain, patterns, project, toolchain
 
 TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -85,8 +85,13 @@ def cmd_init(args):
         print(f"{directory} is not empty", file=sys.stderr)
         return 1
 
+    pattern = patterns.get(args.pattern)
+    if pattern is None:
+        known = ", ".join(patterns.PATTERNS)
+        print(f"unknown pattern {args.pattern!r}; known patterns: {known}", file=sys.stderr)
+        return 2
     values = {"__PACKAGE__": package, "__NAME__": name, "__ACCOUNT__": account,
-              "__PKGNAME__": element}
+              "__PKGNAME__": element, **patterns.values(pattern)}
     for source in project_files(TEMPLATES / "agreement"):
         relative = source.relative_to(TEMPLATES / "agreement")
         target = directory / relative
@@ -144,6 +149,26 @@ def cmd_init(args):
 
 
 # --------------------------------------------------------------------------------- doctor
+
+def cmd_patterns(args):
+    """List the catalogue, or show one pattern's clause and the decisions it leaves open."""
+    wanted = list(args.args)
+    if wanted and wanted[0] == "show":
+        wanted = wanted[1:]
+    if not wanted:
+        print(patterns.render_list(), end="")
+        return 0
+    if len(wanted) > 1:
+        print("usage: realm patterns [show] <key>", file=sys.stderr)
+        return 2
+    pattern = patterns.get(wanted[0])
+    if pattern is None:
+        known = ", ".join(patterns.PATTERNS)
+        print(f"unknown pattern {wanted[0]!r}; known patterns: {known}", file=sys.stderr)
+        return 2
+    print(patterns.render_show(pattern), end="")
+    return 0
+
 
 def cmd_doctor(args):
     checks = []
@@ -427,9 +452,16 @@ def build_parser():
     init.add_argument("--name")
     init.add_argument("--account")
     init.add_argument("--package")
+    init.add_argument("--pattern", default="agreement",
+                      help="application pattern to scaffold (realm patterns lists them)")
     init.add_argument("--provision", action="store_true", help="download the pinned toolchain")
     init.add_argument("--json", action="store_true")
     init.set_defaults(func=cmd_init)
+
+    catalog = commands.add_parser("patterns", help="list the application patterns")
+    catalog.add_argument("args", nargs="*", metavar="show|key",
+                         help="no argument lists the catalogue; `show <key>` or a bare key shows one")
+    catalog.set_defaults(func=cmd_patterns)
 
     doctor = commands.add_parser("doctor", help="report the environment; broadcast nothing")
     doctor.add_argument("--dir")

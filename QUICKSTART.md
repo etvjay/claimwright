@@ -66,7 +66,9 @@ digest on every run.
 ## 3. Scaffold a project
 
 ```sh
-realm init /tmp/quickstart
+realm patterns                     # the applications a project can be scaffolded from
+realm patterns show review-workflow  # one pattern: its clause and what it leaves to you
+realm init /tmp/quickstart         # the agreement starter
 ```
 
 Observed (exit 0):

@@ -10,11 +10,12 @@ fixture worker uses neither a model nor external data.
 ## Developer toolkit: `realm`
 
 `bin/realm` (Python 3.10+, no third-party packages) wraps the pinned toolchain and
-a project directory. Seven commands:
+a project directory. Eight commands:
 
 | Command | What it does |
 | --- | --- |
-| `realm init <dir>` | scaffold a project: realm, tests, worker, capsule, fixtures, and a private keybase |
+| `realm init <dir> [--pattern <key>]` | scaffold a project: realm, tests, worker, capsule, fixtures, and a private keybase |
+| `realm patterns [show] <key>` | list the application patterns, or show one pattern's clause and the decisions it leaves to you |
 | `realm doctor` | report the runtime, the pinned toolchain (by digest), the keybase and its mode, the RPC port, the chain identity |
 | `realm dev [--check]` | start the disposable local node and gnoweb on this project, or check that it starts |
 | `realm test` | format check, lint, realm unit tests, then the chain assertions; writes the build record |

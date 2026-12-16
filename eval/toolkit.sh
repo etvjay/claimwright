@@ -14,7 +14,7 @@ which=${1:?usage: toolkit.sh starter|doctor|capsule}
 # verdict is `blocked`, not `fail`: the product is not what is missing. The runner maps exit 3 to
 # blocked, which is the same rule the health gate uses.
 case "$which" in
-starter|doctor)
+starter|doctor|patterns)
   home=${REALM_HOME:-$HOME/.realm}
   if [ ! -d "$home/toolchain" ]; then
     echo "no toolchain at $home/toolchain; run: bin/realm doctor --provision"
@@ -70,6 +70,34 @@ doctor)
     exit 1
   fi
   echo "doctor: exit 0 with the toolchain, exit 3 without it"
+  ;;
+patterns)
+  # Every pattern in the catalogue is scaffolded and must pass the starter's own four gates. A
+  # pattern that cannot pass its own tests is not a pattern, it is a directory of files.
+  cd "$scratch"
+  keys=$("$REALM" patterns | sed -n 's/^  \([a-z][a-z-]*\)  *[A-Z].*/\1/p' | tr '\n' ' ')
+  [ -n "$keys" ] || { echo "the catalogue listed no patterns"; exit 1; }
+  echo "catalogue: $keys"
+  total=0
+  passed=0
+  for key in $keys; do
+    total=$((total + 1))
+    project="p-$key"
+    "$REALM" init "$project" --pattern "$key" > "init-$key.txt" 2>&1 || {
+      echo "init $key failed:"; tail -6 "init-$key.txt"; continue
+    }
+    out=$(cd "$project" && "$REALM" test 2>&1) || true
+    verdict=$(echo "$out" | grep -x "GATES 4/4" || true)
+    if [ -n "$verdict" ]; then
+      passed=$((passed + 1))
+      echo "$key: GATES 4/4"
+    else
+      echo "$key: did not pass"
+      echo "$out" | tail -8
+    fi
+  done
+  echo "PATTERNS $passed/$total"
+  [ "$passed" -eq "$total" ]
   ;;
 capsule)
   manifest=$REPO/realm/templates/agreement/capsule.json

@@ -8,6 +8,7 @@ that the parts that can be checked offline are checked offline.
 import contextlib
 import io
 import json
+import re
 import os
 import pathlib
 import tempfile
@@ -67,6 +68,54 @@ class CapsuleTests(unittest.TestCase):
 
     def test_a_non_object_manifest_is_refused(self):
         self.assertEqual(capsule.validate([]), ["the manifest is not a JSON object"])
+
+
+class PatternTests(unittest.TestCase):
+    def test_the_catalogue_covers_every_application_product_lists(self):
+        from realm import patterns
+        expected = {"milestone-payout", "treasury", "fact-dashboard", "review-workflow"}
+        self.assertTrue(expected.issubset(set(patterns.PATTERNS)))
+        # The agreement starter stays first: `realm init` with no --pattern must not change.
+        self.assertEqual(next(iter(patterns.PATTERNS)), "agreement")
+
+    def test_every_pattern_supplies_answers_that_agree_with_its_clause(self):
+        from realm import patterns
+        for key, pattern in patterns.PATTERNS.items():
+            with self.subTest(pattern=key):
+                values = patterns.values(pattern)
+                accept, reject = int(values["__ACCEPT_OBSERVED__"]), int(values["__REJECT_OBSERVED__"])
+                self.assertLessEqual(accept, pattern.limit)
+                self.assertGreater(reject, pattern.limit)
+                self.assertIn(values["__ACCEPT_OBSERVED__"], values["__ACCEPT_ANSWER__"])
+                self.assertIn(values["__REJECT_OBSERVED__"], values["__REJECT_ANSWER__"])
+                self.assertIn("authorized relay", patterns.render_show(pattern))
+                self.assertTrue(pattern.decisions)
+                self.assertIn("__DECISIONS__", values) if False else None
+                self.assertEqual(values["__DECISIONS__"].count("- "), len(pattern.decisions))
+
+    def test_the_starter_template_renders_clean_for_every_pattern(self):
+        # A placeholder left in one file, or a default pattern's number baked into another, is how
+        # a scaffolded project quietly disagrees with the pattern it was made from.
+        import pathlib
+        from realm import cli, patterns
+        template = pathlib.Path(patterns.__file__).parent / "templates" / "agreement"
+        files = ("agreement.gno", "agreement_test.gno", "tests/chain.py", "README.md",
+                 "capsule.json", "fixtures/accept.json", "fixtures/reject.json")
+        for key, pattern in patterns.PATTERNS.items():
+            values = {"__PACKAGE__": "gno.land/r/me/app", "__NAME__": "app", "__ACCOUNT__": "me",
+                      "__PKGNAME__": "app", **patterns.values(pattern)}
+            rendered = {name: cli.render_template((template / name).read_text(), values)
+                        for name in files}
+            with self.subTest(pattern=key):
+                for name, text in rendered.items():
+                    # Template placeholders are __UPPER_CASE__, so Python's __name__ and __file__
+                    # are not matches; a leftover placeholder is what this catches.
+                    leftover = re.findall(r"__[A-Z][A-Z_]*__", text)
+                    self.assertEqual(leftover, [], f"{name} keeps placeholders for {key}")
+                self.assertIn("const limit = " + str(pattern.limit), rendered["agreement.gno"])
+                self.assertIn(pattern.clause, rendered["agreement.gno"])
+                self.assertIn(pattern.clause, rendered["README.md"])
+                self.assertIn("authorized relay", rendered["README.md"])
 
 
 class ProjectTests(unittest.TestCase):

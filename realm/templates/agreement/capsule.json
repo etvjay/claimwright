@@ -1,6 +1,6 @@
 {
   "capsule": 1,
-  "purpose": "Report one measured value against the agreement clause and let the realm decide the outcome.",
+  "purpose": "__PURPOSE__",
   "entry": "worker.py",
   "runtime": {
     "release": "v1.8.1",

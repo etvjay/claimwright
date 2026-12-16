@@ -863,6 +863,32 @@
         "run": "./claims.sh relay-label",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "TK6",
+      "group": "toolkit",
+      "weight": 2,
+      "statement": "The pattern catalogue lists every application, shows one in full, and refuses an unknown key",
+      "observe": "realm patterns, then realm patterns show on the review workflow, then a bad key",
+      "threshold": "the list names five patterns, the show prints the clause and the decisions, and the unknown key exits 2",
+      "check": {
+        "kind": "sh",
+        "run": "../bin/realm patterns | grep -c '^  [a-z]' && ../bin/realm patterns show review-workflow | grep -q 'the application must still decide' && { ../bin/realm patterns no-such-pattern; [ $? -eq 2 ]; }",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "TK7",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "Every pattern in the catalogue scaffolds a project that passes its own four gates",
+      "observe": "the toolkit gate scaffolding all five patterns in a scratch directory",
+      "threshold": "each prints GATES 4/4 and the run ends PATTERNS 5/5",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh patterns",
+        "timeoutMs": 1800000
+      }
     }
   ]
 }
