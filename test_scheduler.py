@@ -45,13 +45,18 @@ class CommandLineTests(unittest.TestCase):
         return captured.getvalue()
 
     def test_a_pasted_key_list_is_trimmed(self):
-        # `--existing "499260, 499261"` means those two windows, not " 499261".
-        self.assertIn("action=skip", self.run_cli("--interval", "3600", "--now",
-                                                  "1797336000", "--existing",
-                                                  "499260, 499261"))
+        # 1797336000 falls in window 499260. The second key of the pasted list is the one
+        # under test, because the first would match with or without the trim: without it the
+        # second key is " 499260", which a window id is not.
         self.assertIn("action=request", self.run_cli("--interval", "3600", "--now",
                                                      "1797336000", "--existing",
                                                      "499259, 499261"))
+        self.assertIn("action=skip", self.run_cli("--interval", "3600", "--now",
+                                                  "1797336000", "--existing",
+                                                  "499259, 499260"))
+        self.assertIn("window=499260", self.run_cli("--interval", "3600", "--now",
+                                                    "1797336000", "--existing",
+                                                    " 499260"))
 
     def test_an_empty_list_requests(self):
         self.assertIn("action=request", self.run_cli("--interval", "3600",

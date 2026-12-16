@@ -39,6 +39,31 @@ Inside a group a criterion's weight is relative to the rest of that group; the r
 the arithmetic as a formula. `blocked` and `fail` both cost their weight, and there is no
 scoring of partial credit inside a criterion.
 
+## The 2026-12-16 regression block
+
+The first 47 criteria scored 100.00 twice on a tree that a review then found 16 defects in
+(`../reports` outside this repository: `2026-12-15-eval-and-review.md`). Eleven criteria were
+added afterwards — ST14–ST17, BE10, WK12–WK15, RB7, CL9 — and they are labelled in
+`criteria.json` as written after the fixes they pin. They earn no credit for work already done:
+their purpose is that the same defect cannot come back without the score falling.
+
+Two readers came with them. `pkgtest.sh <package> <TestName>` runs one package's own Gno tests
+and requires a named test to pass, so a rule both the battery and the package hold is checked
+where it is owned. `amendments.py` reads every `*_CRITERIA.md` and requires each amendment to
+carry a date and at least 80 characters of explanation, because a clause quietly rewritten to
+match the code is how a promise stops meaning anything.
+
+`regression-at-4758bf2.txt` is the evidence for that block, and it is two experiments rather
+than one. First, the eleven checks were run against the tree the review graded (a git worktree
+at `1774260`, whose `reads/` are the collected run at `4758bf2`): nine fail, and the two that
+pass cover a defect already fixed at that commit and a documentation practice that already held.
+Second, three of the fixes were reverted one at a time in a scratch copy of HEAD and the checks
+rerun, because a check that only fails when a test file is missing proves nothing about
+behaviour. That second experiment found that the first version of the trim check passed on a
+mutated scheduler: it asserted skip against the first key of a pasted list, which matches with
+or without the trim. The test now puts the window second and leads with a space, and it fails on
+the mutated copy.
+
 ## The committed reads are one run, not a permanent pass
 
 `reads/`, `report.json`, `report.md` and `artefact.txt` in the repository are the record of the

@@ -726,7 +726,7 @@
       "threshold": "test_one_threshold_reaches_the_clause_the_prompt_and_the_decision appears, the suite exits 0, and the prompt is built from THRESHOLD",
       "check": {
         "kind": "sh",
-        "run": "./read.sh unit \"# exit: 0\" \"test_one_threshold_reaches_the_clause_the_prompt_and_the_decision\" && ./code.sh ../evidence_worker.py \"THRESHOLD = Decimal(\\\"5.5\\\")\" \"str(THRESHOLD) + \\\" or greater\\\"\"",
+        "run": "./read.sh unit \"# exit: 0\" \"test_one_threshold_reaches_the_clause_the_prompt_and_the_decision\" && ./code.sh ../evidence_worker.py 'THRESHOLD = Decimal(\"5.5\")' 'of magnitude \" + str(THRESHOLD) + \" or greater.'",
         "timeoutMs": 120000
       }
     },
