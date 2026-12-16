@@ -36,12 +36,22 @@ there. A skill is written only when its reference is real, so this table is the 
 | --- | --- | --- |
 | `realm-eval` | `realm/evalharness.py`, `EVAL_CRITERIA.md`, `bin/realm eval` | written |
 | `realm-jobs` | `realm/templates/agreement/agreement.gno` and its tests, `gno_tests.py` | written |
-| `realm-composition` | `phase0_crossing/`, `COMPOSE_CRITERIA.md` | blocked on a failing case: its working example runs today (`PACKAGES 5/5` including `phase0_crossing`), but the honest failing case is a realm calling a user-only entry point, which needs a two-package fixture `gno test` cannot assemble (COMPOSE C1) |
-| `typed-decisions` | the in-VM classifier and its golden vectors, `typed_*` contract | ready to write |
+| `realm-composition` | `phase0_crossing/`, `COMPOSE_CRITERIA.md`, `gateway/gateway.gno` | written (the two-package fixture is a `gnowork.toml` workspace; see the amendment under R) |
+| `typed-decisions` | the in-VM classifier and its golden vectors, `CRITERIA.md`'s in-VM inference clause | written |
 | `attested-http` | `evidence_worker.py` source allowlist, `EVIDENCE_CRITERIA.md` | ready to write; its examples need a disposable chain, so it waits for a gate that provides one |
 | `json-projection` | `realm/projection.py`, `PROJECTION_CRITERIA.md`, `bin/realm project` | written (the selector was built first, then documented) |
 | `long-running-jobs` | **none**: submit/poll is described, not implemented | blocked on the feature |
 | `financial-invariants` | partial: the ledger primitives exist, the invariant suite does not | blocked on the suite |
+
+Amended 2026-12-16: `realm-composition` moved from blocked to written because its blocker was
+wrong. The table said a two-package fixture could not be assembled by `gno test`; at the pinned
+v1.8.1 it can, through `gnowork.toml`. `gnovm/pkg/packages/load.go` (`findLoaderContext`,
+`findWorkspaceRootDir`) treats the nearest `gnowork.toml` ancestor as a workspace root, and sibling
+modules under it resolve by the path in their own `gnomod.toml`; the file may be empty. The failing
+example now makes a real cross-package call into the shipped gateway and observes
+`caller must be the transaction signer`, with the call's panic aborting before any state change. The
+old note is kept in the table row's history only through this amendment: no fixture was needed
+beyond the marker, so nothing was weakened to write the skill.
 
 ## G. Gate
 
