@@ -492,8 +492,8 @@
       "group": "rebuild",
       "weight": 3,
       "statement": "No credential-shaped literal is in the tracked tree",
-      "observe": "git grep over the tracked files for key and private-key shapes",
-      "threshold": "zero tracked files match",
+      "observe": "git grep over the tracked files for a private-key header standing alone or carrying a key body, and for a provider key shape",
+      "threshold": "zero tracked files match, and the run also plants a key in a scratch repository to prove the scan still catches one",
       "check": {
         "kind": "sh",
         "run": "./secrets.sh",

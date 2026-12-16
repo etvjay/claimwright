@@ -7,6 +7,7 @@ that the parts that can be checked offline are checked offline.
 
 import contextlib
 import io
+import subprocess
 import json
 import re
 import os
@@ -432,6 +433,42 @@ class EnvelopePodTests(unittest.TestCase):
         log = (self.root / "dump" / "pod.log").read_text().splitlines()
         self.assertTrue(any('"start"' in line for line in log))
         self.assertTrue(any('"finished"' in line for line in log))
+
+class CredentialScanTests(unittest.TestCase):
+    """The scanner must still catch a key, since it no longer flags a mention of one."""
+
+    SCANNER = pathlib.Path(__file__).resolve().parent / "eval" / "secrets.sh"
+
+    def scan(self, root):
+        env = dict(os.environ, REALM_SECRETS_REPO=str(root))
+        return subprocess.run(["sh", str(self.SCANNER)], capture_output=True, text=True,
+                              env=env, timeout=60)
+
+    def scratch_repo(self, files):
+        import subprocess as sp
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(root, ignore_errors=True))
+        sp.run(["git", "init", "-q", str(root)], check=True)
+        for name, body in files.items():
+            (root / name).write_text(body)
+        sp.run(["git", "-C", str(root), "add", "-A"], check=True)
+        sp.run(["git", "-C", str(root), "-c", "user.email=scan@example.invalid",
+                "-c", "user.name=scan", "commit", "-q", "-m", "scratch"], check=True)
+        return root
+
+    def test_the_credential_scan_still_catches_a_planted_key(self):
+        header = "-----BEGIN RSA PRIVATE KEY-----" + "\n"
+        root = self.scratch_repo({"leaked.pem": header + "MIIEow" + "A" * 200 + "\n"})
+        result = self.scan(root)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("leaked.pem", result.stdout)
+
+    def test_a_mention_of_the_shape_is_not_a_key(self):
+        # The distinction the refinement exists for: a detector names the shape in quotes.
+        root = self.scratch_repo(
+            {"detector.py": 'MARKERS = ("-----BEGIN RSA PRIVATE KEY-----",)\n'})
+        result = self.scan(root)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 class ProjectTests(unittest.TestCase):
