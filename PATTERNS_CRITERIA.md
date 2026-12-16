@@ -39,8 +39,7 @@ have made them.
   accept or reject and records it; moving value is out of scope for every pattern, as it is for the
   agreement starter.
 - **Q2.** No pattern is described as production-ready or audited, and none implies attested
-  execution: the worker is an authorized relay (Phase 0.5), which every generated README states. The worker is an
-  authorized relay (Phase 0.5), and every generated README repeats that.
+  execution: the worker is an authorized relay (Phase 0.5), which every generated README states.
 - **Q3.** The catalogue does not claim that a pattern fits a business. It says what the starter
   does and what the application must decide; fit is the application's judgement.
 
