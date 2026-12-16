@@ -1,5 +1,5 @@
 # command: /usr/bin/python3 setup.py --check
-# commit: aa1fc0b1b888ec37eb56152e954e08eae336999b
+# commit: 7a6837dd668ac94519094155c56d7a589ec74f60
 # exit: 0
 # seconds: 0.2
 ok       gno_linux_amd64
@@ -9,4 +9,4 @@ ok       gnoland_linux_amd64
 ok       gno-src at 296f29ac3a70
 ok       gno version: v1.8.1
 ok       gnokey version: v1.8.1
-toolchain ready at /root/gno/realm-ai-lab/.tools
+toolchain ready at $REPO/.tools

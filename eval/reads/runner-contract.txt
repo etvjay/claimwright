@@ -1,10 +1,10 @@
-# command: /usr/bin/python3 /root/gno/realm-ai-lab/eval/runner_contract.py
-# commit: aa1fc0b1b888ec37eb56152e954e08eae336999b
+# command: /usr/bin/python3 $REPO/eval/runner_contract.py
+# commit: 7a6837dd668ac94519094155c56d7a589ec74f60
 # exit: 0
-# seconds: 1.5
+# seconds: 1.4
 case silent-pass    PASS  exit 1, [('C1', 'fail')], reason: pass refused: the check produced no read, an
 case exit-3         PASS  loose exit 0, strict exit 1, verdict blocked
-case timeout        PASS  verdict blocked, child still holding port 58895: False
+case timeout        PASS  verdict blocked, child still holding port 52483: False
 case health-gate    PASS  exit 3, void True, reason: health gate failed: the check exited 1 — python 3.11
 case adjudication   PASS  blocked -> pass applied ['C1']; fail refused: a fail cannot be adjudicated; only needs-human
 case config         PASS  weights summing to 90: exit 2; module check: exit 2; missing artefact: exit 2

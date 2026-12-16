@@ -73,6 +73,12 @@ def parse_args(argv):
 # Criteria
 
 
+def display(path):
+    """A path a report can travel with: relative when it is inside the working directory."""
+    relative = os.path.relpath(path, os.getcwd())
+    return str(path) if relative.startswith("..") else relative
+
+
 def load_criteria(path):
     path = Path(path)
     if not path.exists():
@@ -125,7 +131,7 @@ def load_criteria(path):
         raise ConfigError("criteria: %d problem(s)\n  - %s" % (len(problems), "\n  - ".join(problems)))
 
     return {"product": parsed.get("product") or "unnamed build", "groups": groups,
-            "criteria": criteria, "health": parsed.get("health"), "source": str(path)}
+            "criteria": criteria, "health": parsed.get("health"), "source": display(path)}
 
 
 # --------------------------------------------------------------------------------------------
@@ -170,7 +176,7 @@ def load_artefact(path):
         raise ConfigError(f"artefact record is incomplete: {path}\n  - " + "\n  - ".join(problems))
     return {"commit": values["commit"], "artefact": values.get("artefact", values["artefact_sha256"]),
             "sha256": values["artefact_sha256"].lower(), "timestamp": values["timestamp"],
-            "environment": environment, "source": str(path)}
+            "environment": environment, "source": display(path)}
 
 
 def valid_instant(value):
@@ -450,12 +456,6 @@ def print_report(report, criteria_by_id):
 
 # --------------------------------------------------------------------------------------------
 # Main
-
-
-def display(path):
-    """A report path that travels: relative when it is inside the working directory."""
-    relative = os.path.relpath(path, os.getcwd())
-    return str(path) if relative.startswith("..") else relative
 
 
 def main(argv):
