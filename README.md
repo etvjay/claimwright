@@ -10,7 +10,7 @@ fixture worker uses neither a model nor external data.
 ## Developer toolkit: `realm`
 
 `bin/realm` (Python 3.10+, no third-party packages) wraps the pinned toolchain and
-a project directory. Nine commands:
+a project directory. Eleven commands:
 
 | Command | What it does |
 | --- | --- |
@@ -22,6 +22,8 @@ a project directory. Nine commands:
 | `realm replay [bundle]` | re-run a recorded failure, refusing when the sources changed |
 | `realm job await --id <n>` | watch a job to a terminal state without sending a transaction |
 | `realm capsule validate <manifest>` | check an Agent Capsule manifest against the schema and the allowlist |
+| `realm envelope new\|validate\|bind` | build the canonical envelope for one invocation, check it against the capsule, and bind a result back to it |
+| `realm pod run` | run that invocation once in an isolated local process, with the limits enforced and the isolation recorded |
 | `realm eval [init\|run] [dir]` | scaffold a rubric for your own project, then run it: a check passes only with a read behind it, and the score carries the source digest |
 
 `realm eval` is the command this project grades itself with, handed to you. A

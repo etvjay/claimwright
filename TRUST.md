@@ -95,6 +95,17 @@ and the pinned `gno` release has no attestation primitive
 that can produce a report covering its code measurement, a verifier holding the
 vendor root, and its own criteria, before any such claim is made.
 
+## An execution pod
+
+`realm pod run` starts one local process and enforces three things: the preflight checks
+(capsule digest, permitted action, deadline), an environment scrubbed to an allowlist with
+secrets supplied as references, and the envelope's wall-clock and output limits. It does not
+sandbox the filesystem, it does not stand between the process and the network, it does not
+containerise, and it does not attest. Every result records `"mode": "local-process"` with the
+list of what was and was not enforced, so a reader never has to guess which regime produced
+it. A worker that says it succeeded is not believed: the verdict comes from the exit code and
+the limits, and a worker that overruns its wall clock reads `blocked`, not `failed`.
+
 ## Skills and examples
 
 **Prove** that a published command produces the output a skill shows: each

@@ -915,6 +915,32 @@
         "run": "./read.sh unit \"# exit: 0\" \"test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak\" \"test_an_empty_project_scores_zero\" \"test_strict_makes_an_unanswered_criterion_fail_the_run\"",
         "timeoutMs": 120000
       }
+    },
+    {
+      "id": "TK10",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "A Job Envelope is canonical, validates against the capsule that would run it, and refuses an unpermitted action and an expired deadline",
+      "observe": "the toolkit gate building the same invocation twice, validating it, then attempting an action the capsule does not permit and an invocation whose deadline has passed",
+      "threshold": "the two files are byte-identical and validate; the unpermitted action exits 2 naming it; the expired invocation exits 2 naming the deadline and starts no process; the gate prints ENVELOPE 4/4",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh envelope",
+        "timeoutMs": 600000
+      }
+    },
+    {
+      "id": "TK11",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "The pod derives its verdict from the worker's exit and its own limits, and says what isolation it does not enforce",
+      "observe": "the toolkit gate running four workers: one that passes, one that claims success and exits 1, one that overruns its wall clock, one that overruns the output cap",
+      "threshold": "verdicts read pass, fail, blocked, truncated respectively, with the envelope digest in every result and the not-enforced list in the result; the gate prints POD 4/4",
+      "check": {
+        "kind": "sh",
+        "run": "./toolkit.sh pod",
+        "timeoutMs": 600000
+      }
     }
   ]
 }

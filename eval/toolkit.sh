@@ -1,5 +1,5 @@
 #!/bin/sh
-# toolkit.sh <starter|doctor|capsule|patterns|eval> — run the Phase 2 developer toolkit the way a newcomer
+# toolkit.sh <starter|doctor|capsule|patterns|eval|envelope|pod> — run the Phase 2 developer toolkit the way a newcomer
 # would: a scratch directory, the shipped `bin/realm`, nothing of the tool's own state reused.
 # Each mode prints the lines it read, so a pass carries its evidence instead of saying "works".
 set -eu
@@ -8,7 +8,7 @@ REALM=$REPO/bin/realm
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/realm-toolkit-XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 [ -x "$REALM" ] || { echo "missing CLI: $REALM"; exit 1; }
-which=${1:?usage: toolkit.sh starter|doctor|capsule|patterns|eval}
+which=${1:?usage: toolkit.sh starter|doctor|capsule|patterns|eval|envelope|pod}
 
 # starter and doctor need the toolchain the toolkit provisions. On a host without it the honest
 # verdict is `blocked`, not `fail`: the product is not what is missing. The runner maps exit 3 to
@@ -127,6 +127,85 @@ eval)
   "$REALM" eval > /dev/null 2>&1 && bad_code=0 || bad_code=$?
   [ "$bad_code" -eq 2 ] || { echo "a malformed rubric exited $bad_code, expected 2"; exit 1; }
   echo "EVAL 4/4"
+  ;;
+envelope)
+  # One invocation, built twice, checked against the capsule that would run it, then refused
+  # twice: an action the capsule does not permit, and a deadline that has already passed.
+  cd "$scratch"
+  cap="$REPO/realm/templates/agreement/capsule.json"
+  input="$REPO/realm/templates/agreement/fixtures/accept.json"
+  "$REALM" envelope new --capsule "$cap" --input "$input" --job 7 \
+    --realm gno.land/r/me/app --requester g1requester --grant grant-abc \
+    --deadline 2099-01-01T00:00:00Z --out env-a.json > /dev/null
+  "$REALM" envelope new --capsule "$cap" --input "$input" --job 7 \
+    --realm gno.land/r/me/app --requester g1requester --grant grant-abc \
+    --deadline 2099-01-01T00:00:00Z --out env-b.json > /dev/null
+  cmp -s env-a.json env-b.json || { echo "the same invocation produced different bytes"; exit 1; }
+  "$REALM" envelope validate env-a.json --capsule "$cap" | grep -q '^ok ' || {
+    echo "a valid envelope did not validate"; exit 1; }
+  echo "the same invocation is the same bytes, and it validates against its capsule"
+
+  "$REALM" envelope new --capsule "$cap" --input "$input" --job 7 \
+    --realm gno.land/r/me/app --requester g1requester --grant grant-abc \
+    --action Withdraw --out bad.json > bad.txt 2>&1 && bad=0 || bad=$?
+  [ "$bad" -eq 2 ] || { echo "an unpermitted action exited $bad, expected 2"; exit 1; }
+  grep -q 'not permitted by the capsule' bad.txt || { echo "the refusal did not name the action"; exit 1; }
+  echo "an action the capsule does not permit is refused by name"
+
+  "$REALM" envelope new --capsule "$cap" --input "$input" --job 7 \
+    --realm gno.land/r/me/app --requester g1requester --grant grant-abc \
+    --deadline 2020-01-01T00:00:00Z --out old.json > /dev/null
+  printf 'print("never runs")\n' > never.py
+  "$REALM" pod run --envelope old.json --capsule "$cap" --worker never.py --out refused > ref.txt 2>&1 \
+    && refused=0 || refused=$?
+  [ "$refused" -eq 2 ] || { echo "an expired envelope exited $refused, expected 2"; exit 1; }
+  [ ! -d refused ] || { echo "a refused run created its output directory"; exit 1; }
+  grep -q 'deadline' ref.txt || { echo "the refusal did not name the deadline"; exit 1; }
+  echo "an expired invocation is refused before any process starts"
+
+  ENVELOPE=4
+  echo "ENVELOPE $ENVELOPE/4"
+  ;;
+pod)
+  # Four workers, four verdicts, and a result that always names the invocation it answered.
+  cd "$scratch"
+  cap="$REPO/realm/templates/agreement/capsule.json"
+  input="$REPO/realm/templates/agreement/fixtures/accept.json"
+  printf 'import json,sys\nenv=json.load(sys.stdin)\nprint(json.dumps({"job": env["job"]}))\n' > pass.py
+  printf 'import sys\nprint("verdict: pass")\nsys.exit(1)\n' > fail.py
+  printf 'import time\ntime.sleep(30)\n' > slow.py
+  printf 'import sys\nsys.stdout.write("x" * 5000)\n' > loud.py
+
+  "$REALM" envelope new --capsule "$cap" --input "$input" --job 7 \
+    --realm gno.land/r/me/app --requester g1requester --grant grant-abc \
+    --deadline 2099-01-01T00:00:00Z --budget-bytes 1024 --out env.json > /dev/null
+  "$REALM" envelope new --capsule "$cap" --input "$input" --job 7 \
+    --realm gno.land/r/me/app --requester g1requester --grant grant-abc \
+    --deadline 2099-01-01T00:00:00Z --budget-seconds 0.5 --out brief.json > /dev/null
+
+  "$REALM" pod run --envelope env.json --capsule "$cap" --worker pass.py --out run-pass \
+    | grep -q '^verdict   pass' || { echo "the passing worker did not read pass"; exit 1; }
+  python3 -c "import json; d=json.load(open('run-pass/pod-result.json')); assert d['verdict']=='pass' and d['exit']==0 and d['envelope_digest'].startswith('sha256:'); print('pass:', d['verdict'])"
+  echo "a worker that exits 0 reads pass with the envelope digest recorded"
+
+  "$REALM" pod run --envelope env.json --capsule "$cap" --worker fail.py --out run-fail > /dev/null 2>&1 \
+    && failcode=0 || failcode=$?
+  [ "$failcode" -eq 1 ] || { echo "a failing worker exited $failcode, expected 1"; exit 1; }
+  python3 -c "import json; d=json.load(open('run-fail/pod-result.json')); assert d['verdict']=='fail', d; print('fail:', d['verdict'], 'despite the worker claiming', 'verdict: pass')"
+  echo "a worker that says it passed and exits 1 reads fail"
+
+  "$REALM" pod run --envelope brief.json --capsule "$cap" --worker slow.py --out run-blocked > /dev/null 2>&1 \
+    && blockcode=0 || blockcode=$?
+  [ "$blockcode" -eq 3 ] || { echo "a timed-out worker exited $blockcode, expected 3"; exit 1; }
+  python3 -c "import json; d=json.load(open('run-blocked/pod-result.json')); assert d['verdict']=='blocked'; print('blocked:', d['reason'])"
+  echo "a worker past its wall-clock limit reads blocked, not failed"
+
+  "$REALM" pod run --envelope env.json --capsule "$cap" --worker loud.py --out run-loud > /dev/null 2>&1
+  python3 -c "import json; d=json.load(open('run-loud/pod-result.json')); assert d['output']['truncated'] and d['output']['kept']==1024, d['output']; print('truncated:', d['output'])"
+  echo "output past the cap is truncated and the record says so"
+
+  POD=4
+  echo "POD $POD/4"
   ;;
 capsule)
   manifest=$REPO/realm/templates/agreement/capsule.json

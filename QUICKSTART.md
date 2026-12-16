@@ -68,6 +68,9 @@ digest on every run.
 ```sh
 realm patterns                     # the applications a project can be scaffolded from
 realm patterns show review-workflow  # one pattern: its clause and what it leaves to you
+realm envelope new --capsule capsule.json --input fixtures/accept.json --job 1 \
+  --realm gno.land/r/me/app --requester g1you --grant grant-1   # what this run was asked to do
+realm pod run --envelope envelope.json --capsule capsule.json   # run it once, under limits
 realm eval init                    # a rubric for this project, written before the work
 realm eval                         # run it: a fresh project reads 0.00, and says why
 realm init /tmp/quickstart         # the agreement starter

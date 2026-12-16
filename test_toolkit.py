@@ -14,7 +14,7 @@ import pathlib
 import tempfile
 import unittest
 
-from realm import capsule, chain, cli, evalharness, project, toolchain
+from realm import capsule, chain, cli, envelope as envelopes, evalharness, pod, project, toolchain
 
 STARTER = pathlib.Path(__file__).resolve().parent / "realm" / "templates" / "agreement"
 
@@ -258,6 +258,180 @@ class EvalHarnessTests(unittest.TestCase):
             self.assertEqual(cli.main(["eval", "run", str(self.root / "absent")]), 2)
         self.assertIn("already exists", quiet_err.getvalue())
         self.assertIn("no rubric", quiet_err.getvalue())
+
+
+class EnvelopePodTests(unittest.TestCase):
+    """The invocation artifact and the process that honours it."""
+
+    CAPSULE = STARTER / "capsule.json"
+    INPUT = STARTER / "fixtures" / "accept.json"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+        self.capsule_bytes = self.CAPSULE.read_bytes()
+        self.capsule = json.loads(self.capsule_bytes)
+        self.env = envelopes.new(
+            chain="local", realm="gno.land/r/me/app", job="7",
+            capsule_digest=envelopes.digest_bytes(self.capsule_bytes),
+            input_digest=envelopes.file_digest(self.INPUT),
+            requester="g1requester", action="Fulfill", grant="grant-abc",
+            deadline="2099-01-01T00:00:00Z", attempt=1,
+            budget_seconds=5.0, budget_bytes=1024,
+            capsule=self.capsule,
+            capsule_digest_for_check=envelopes.digest_bytes(self.capsule_bytes),
+        )
+        self.envelope_path = self.root / "envelope.json"
+        self.envelope_path.write_bytes(envelopes.canonical(self.env))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def worker(self, name, body):
+        path = self.root / name
+        path.write_text(body)
+        return path
+
+    def test_the_same_invocation_is_the_same_bytes(self):
+        again = dict(self.env)
+        self.assertEqual(envelopes.canonical(self.env), envelopes.canonical(again))
+        self.assertEqual(envelopes.envelope_digest(self.env), envelopes.envelope_digest(again))
+        self.assertIn("sha256:", envelopes.envelope_digest(self.env))
+
+    def test_a_well_formed_envelope_validates_against_its_capsule(self):
+        problems = envelopes.validate(self.env, capsule=self.capsule,
+                                      capsule_digest=envelopes.digest_bytes(self.capsule_bytes))
+        self.assertEqual(problems, [])
+
+    def test_each_defect_is_refused_by_name(self):
+        cases = {
+            "protocol must be": {"protocol": "realm-envelope/999"},
+            "attempt must be a positive integer": {"attempt": 0},
+            "deadline must be an RFC 3339": {"deadline": "tomorrow"},
+            "input.digest must be": {"input": {"digest": "sha256:xyz"}},
+        }
+        for expected, change in cases.items():
+            with self.subTest(expected=expected):
+                broken = dict(self.env, **change)
+                problems = envelopes.validate(broken, capsule=self.capsule)
+                self.assertTrue(any(expected in p for p in problems), problems)
+        missing = {k: v for k, v in self.env.items() if k != "grant"}
+        self.assertIn("missing required field: grant", envelopes.validate(missing))
+
+    def test_an_action_the_capsule_does_not_permit_is_refused(self):
+        problems = envelopes.validate(dict(self.env, action="Withdraw"), capsule=self.capsule)
+        self.assertTrue(any("not permitted by the capsule" in p for p in problems), problems)
+
+    def test_a_different_capsule_is_refused(self):
+        other = dict(self.capsule, purpose="a different purpose entirely")
+        digest = envelopes.digest_bytes(json.dumps(other).encode())
+        problems = envelopes.validate(self.env, capsule=other, capsule_digest=digest)
+        self.assertTrue(any("does not match the manifest" in p for p in problems), problems)
+
+    def test_the_envelope_carries_no_secrets(self):
+        for field, value in (("secret", "hunter2"), ("private_key", "abc"),
+                             ("note", "-----BEGIN PRIVATE KEY-----abc")):
+            with self.subTest(field=field):
+                problems = envelopes.validate(dict(self.env, **{field: value}))
+                self.assertTrue(problems, field)
+        # And building one refuses at the source rather than writing it first.
+        with self.assertRaises(envelopes.EnvelopeError):
+            envelopes.new(chain="local", realm="gno.land/r/me/app", job="7",
+                          capsule_digest=envelopes.digest_bytes(self.capsule_bytes),
+                          input_digest=envelopes.file_digest(self.INPUT),
+                          requester="g1", action="Withdraw", grant="g",
+                          deadline="2099-01-01T00:00:00Z",
+                          capsule=self.capsule)
+
+    def test_a_binding_names_the_bytes_it_was_made_from(self):
+        result = self.root / "result.json"
+        result.write_text('{"outcome": "submitted"}\n')
+        binding = envelopes.bind(self.envelope_path, result, "worker-01")
+        self.assertEqual(binding["envelope_digest"], envelopes.envelope_digest(self.env))
+        self.assertEqual(binding["result_digest"], envelopes.file_digest(result))
+        binding_path = self.root / "binding.json"
+        binding_path.write_text(json.dumps(binding))
+        self.assertEqual(envelopes.validate_binding(self.envelope_path, binding_path, result), [])
+        result.write_text('{"outcome": "refused"}\n')
+        problems = envelopes.validate_binding(self.envelope_path, binding_path, result)
+        self.assertTrue(any("names result" in p for p in problems), problems)
+
+    def test_the_pod_refuses_before_starting_anything(self):
+        broken = {
+            "expired": dict(self.env, deadline="2020-01-01T00:00:00Z"),
+            "attempt": dict(self.env, attempt=0),
+            "action": dict(self.env, action="Withdraw"),
+        }
+        for case, envelope in broken.items():
+            with self.subTest(case=case):
+                path = self.root / f"{case}.json"
+                path.write_text(json.dumps(envelope))
+                out = self.root / f"out-{case}"
+                with self.assertRaises(pod.PodError):
+                    pod.run(path, self.CAPSULE, out_dir=out)
+                self.assertFalse(out.exists(), f"{case}: a refused run created {out}")
+
+    def test_a_run_passes_fails_and_blocks_from_the_workers_exit(self):
+        passing = self.worker("pass.py", "import json,sys\n"
+                                         "env=json.load(sys.stdin)\n"
+                                         "print(json.dumps({'outcome': env['job']}))\n")
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "ok",
+                         worker=passing)
+        self.assertEqual((result["verdict"], result["exit"]), ("pass", 0))
+        self.assertEqual(result["mode"], "local-process")
+        self.assertTrue(result["isolation"]["not_enforced"])
+        self.assertIn("network egress control", " ".join(result["isolation"]["not_enforced"]))
+
+        failing = self.worker("fail.py", "print('verdict: pass')\nraise SystemExit(1)\n")
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "fail",
+                         worker=failing)
+        # The worker says it passed; the exit code says otherwise, and the pod believes neither
+        # the prose nor the worker: it reads the exit and records both facts.
+        self.assertEqual((result["verdict"], result["exit"]), ("fail", 1))
+
+        slow = self.worker("slow.py", "import time\ntime.sleep(30)\n")
+        quick = json.loads(json.dumps(self.env))
+        quick["budget"]["max_seconds"] = 0.5
+        quick_path = self.root / "quick.json"
+        quick_path.write_text(json.dumps(quick))
+        result = pod.run(quick_path, self.CAPSULE, out_dir=self.root / "blocked", worker=slow)
+        self.assertEqual(result["verdict"], "blocked")
+        self.assertIn("exceeded", result["reason"])
+
+    def test_output_over_the_cap_is_truncated_and_says_so(self):
+        loud = self.worker("loud.py", "import sys\nsys.stdout.write('x' * 5000)\n")
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "loud",
+                         worker=loud)
+        self.assertEqual(result["verdict"], "pass")
+        self.assertTrue(result["output"]["truncated"])
+        self.assertEqual(result["output"]["kept"], 1024)
+        self.assertEqual((self.root / "loud" / "stdout.bin").stat().st_size, 1024)
+
+    def test_secrets_are_references_and_the_room_is_scrubbed(self):
+        capsule = json.loads(self.capsule_bytes)
+        capsule["capabilities"]["secrets"] = ["oracle-key"]
+        capsule_path = self.root / "capsule.json"
+        capsule_path.write_text(json.dumps(capsule))
+        digest = envelopes.digest_bytes(capsule_path.read_bytes())
+        envelope = dict(self.env, capsule={"digest": digest})
+        envelope_path = self.root / "env.json"
+        envelope_path.write_text(json.dumps(envelope))
+        leak = self.worker("dump.py", "import os, sys, json\n"
+                                      "json.dump(dict(os.environ), sys.stdout)\n")
+        os.environ["REALM_TEST_CANARY"] = "must-not-reach-the-child"
+        try:
+            result = pod.run(envelope_path, capsule_path, out_dir=self.root / "dump",
+                             worker=leak)
+        finally:
+            os.environ.pop("REALM_TEST_CANARY", None)
+        self.assertEqual(result["verdict"], "pass")
+        seen = json.loads((self.root / "dump" / "stdout.bin").read_text())
+        self.assertNotIn("REALM_TEST_CANARY", seen)
+        self.assertEqual(seen["REALM_SECRET_REF_ORACLE_KEY"], "ref:oracle-key")
+        self.assertEqual(seen["REALM_JOB"], "7")
+        log = (self.root / "dump" / "pod.log").read_text().splitlines()
+        self.assertTrue(any('"start"' in line for line in log))
+        self.assertTrue(any('"finished"' in line for line in log))
 
 
 class ProjectTests(unittest.TestCase):

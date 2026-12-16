@@ -1,10 +1,11 @@
 """`realm` — the developer entry point over the pinned local workflow.
 
-Eight commands, one job each: scaffold a project, list the application patterns,
+Eleven commands, one job each: scaffold a project, list the application patterns,
 say what is missing, run the local node, assert on a real chain, replay a recorded
-failure, wait on a job, and check a capsule manifest before anyone runs it. `eval`
-adds the ninth: a rubric for your own project and a record behind every pass.
-Nothing here deploys, spends, or holds a key of yours.
+failure, wait on a job, check a capsule manifest before anyone runs it, build and
+check the envelope for one invocation, run that invocation in an isolated local
+process, and grade your own project against a rubric you wrote first. Nothing here
+deploys, spends, or holds a key of yours.
 """
 
 import argparse
@@ -20,6 +21,8 @@ import sys
 import time
 
 from . import VERSION, capsule, chain, evalharness, patterns, project, toolchain
+from . import envelope as envelopes
+from . import pod
 
 TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -467,6 +470,100 @@ def cmd_eval(args):
     return code
 
 
+def cmd_envelope(args):
+    try:
+        if args.envelope_command == "new":
+            capsule_path = pathlib.Path(args.capsule)
+            capsule_bytes = capsule_path.read_bytes()
+            manifest = json.loads(capsule_bytes)
+            deadline = args.deadline
+            if not deadline:
+                from datetime import datetime, timedelta, timezone
+                until = datetime.now(timezone.utc) + timedelta(minutes=args.minutes)
+                deadline = until.strftime("%Y-%m-%dT%H:%M:%SZ")
+            envelope = envelopes.new(
+                chain=args.chain, realm=args.realm, job=args.job,
+                capsule_digest=envelopes.digest_bytes(capsule_bytes),
+                input_digest=envelopes.file_digest(args.input),
+                requester=args.requester, action=args.action, grant=args.grant,
+                deadline=deadline, attempt=args.attempt,
+                budget_seconds=args.budget_seconds, budget_bytes=args.budget_bytes,
+                producer=args.producer, capsule=manifest,
+                capsule_digest_for_check=envelopes.digest_bytes(capsule_bytes),
+            )
+            target = pathlib.Path(args.out)
+            target.write_bytes(envelopes.canonical(envelope))
+            if args.json:
+                print(json.dumps({"ok": True, "out": str(target),
+                                  "digest": envelopes.envelope_digest(envelope),
+                                  "deadline": deadline}, indent=2))
+            else:
+                print(f"envelope  {target}")
+                print(f"digest    {envelopes.envelope_digest(envelope)}")
+                print(f"deadline  {deadline}")
+            return 0
+        if args.envelope_command == "validate":
+            envelope = envelopes.load(args.envelope)
+            capsule = None
+            capsule_digest = None
+            if args.capsule:
+                capsule_bytes = pathlib.Path(args.capsule).read_bytes()
+                capsule = json.loads(capsule_bytes)
+                capsule_digest = envelopes.digest_bytes(capsule_bytes)
+            problems = envelopes.validate(envelope, capsule=capsule,
+                                          capsule_digest=capsule_digest)
+            if args.binding:
+                problems += envelopes.validate_binding(args.envelope, args.binding, args.result)
+            if problems:
+                print("refused:", file=sys.stderr)
+                for problem in problems:
+                    print(f"  {problem}", file=sys.stderr)
+                return 2
+            print(f"ok        {envelopes.envelope_digest(envelope)}")
+            print("note      a valid envelope records what was asked, not that the grant is "
+                  "active or the result correct")
+            return 0
+        if args.envelope_command == "bind":
+            binding = envelopes.bind(args.envelope, args.result, args.producer,
+                                      args.evidence)
+            target = pathlib.Path(args.out)
+            target.write_text(json.dumps(binding, indent=2) + "\n")
+            print(f"binding   {target}")
+            print(f"envelope  {binding['envelope_digest']}")
+            print(f"result    {binding['result_digest']}")
+            return 0
+    except FileNotFoundError as error:
+        print(f"missing file: {error.filename}", file=sys.stderr)
+        return 2
+    except (envelopes.EnvelopeError, json.JSONDecodeError) as error:
+        print(str(error), file=sys.stderr)
+        return 2
+    print("unknown envelope command", file=sys.stderr)
+    return 2
+
+
+def cmd_pod(args):
+    try:
+        result = pod.run(args.envelope, args.capsule, out_dir=args.out,
+                         worker=args.worker, producer=args.producer)
+    except pod.PodError as error:
+        print(str(error), file=sys.stderr)
+        return 2
+    except FileNotFoundError as error:
+        print(f"missing file: {error.filename}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(f"pod       {result['mode']}")
+        print(f"envelope  {result['envelope_digest']}")
+        print(f"verdict   {result['verdict']} ({result['reason']})")
+        print(f"evidence  {result['evidence_digest']} · {result['duration_seconds']}s · "
+              f"{result['peak_rss_kb']} kB peak")
+        print(f"record    {pathlib.Path(args.out or 'podrun') / 'pod-result.json'}")
+    return {"pass": 0, "fail": 1, "blocked": 3}.get(result["verdict"], 1)
+
+
 # -------------------------------------------------------------------------------------- main
 
 def build_parser():
@@ -542,6 +639,54 @@ def build_parser():
     eval_run.add_argument("directory", nargs="?", default=".")
     eval_run.set_defaults(func=cmd_eval)
     evaluate.set_defaults(func=cmd_eval)
+
+    envelope_parser = commands.add_parser("envelope", help="build, check or bind a Job Envelope")
+    envelope_commands = envelope_parser.add_subparsers(dest="envelope_command", required=True)
+
+    envelope_new = envelope_commands.add_parser("new", help="write the envelope for one invocation")
+    envelope_new.add_argument("--capsule", required=True)
+    envelope_new.add_argument("--input", required=True, help="the input bytes this run was asked about")
+    envelope_new.add_argument("--job", required=True)
+    envelope_new.add_argument("--realm", required=True)
+    envelope_new.add_argument("--chain", default="local")
+    envelope_new.add_argument("--requester", required=True)
+    envelope_new.add_argument("--action", default="Fulfill")
+    envelope_new.add_argument("--grant", required=True, help="a reference to the grant, never the grant")
+    envelope_new.add_argument("--deadline", help="RFC 3339; defaults to now + --minutes")
+    envelope_new.add_argument("--minutes", type=int, default=60)
+    envelope_new.add_argument("--attempt", type=int, default=1)
+    envelope_new.add_argument("--budget-seconds", type=float, default=60.0)
+    envelope_new.add_argument("--budget-bytes", type=int, default=65536)
+    envelope_new.add_argument("--producer")
+    envelope_new.add_argument("--out", default="envelope.json")
+    envelope_new.add_argument("--json", action="store_true")
+    envelope_new.set_defaults(func=cmd_envelope)
+
+    envelope_validate = envelope_commands.add_parser("validate", help="check an envelope, optionally against its capsule")
+    envelope_validate.add_argument("envelope")
+    envelope_validate.add_argument("--capsule")
+    envelope_validate.add_argument("--binding", help="also check a binding against these bytes")
+    envelope_validate.add_argument("--result")
+    envelope_validate.set_defaults(func=cmd_envelope)
+
+    envelope_bind = envelope_commands.add_parser("bind", help="bind a result to the invocation that produced it")
+    envelope_bind.add_argument("envelope")
+    envelope_bind.add_argument("result")
+    envelope_bind.add_argument("--producer", required=True)
+    envelope_bind.add_argument("--evidence")
+    envelope_bind.add_argument("--out", default="binding.json")
+    envelope_bind.set_defaults(func=cmd_envelope)
+
+    pod_parser = commands.add_parser("pod", help="run one invocation in an isolated local process")
+    pod_commands = pod_parser.add_subparsers(dest="pod_command", required=True)
+    pod_run = pod_commands.add_parser("run", help="run the capsule's entry point under an envelope")
+    pod_run.add_argument("--envelope", required=True)
+    pod_run.add_argument("--capsule", required=True)
+    pod_run.add_argument("--out", default="podrun")
+    pod_run.add_argument("--worker", help="override the capsule's entry point")
+    pod_run.add_argument("--producer")
+    pod_run.add_argument("--json", action="store_true")
+    pod_run.set_defaults(func=cmd_pod)
 
     capsule_parser = commands.add_parser("capsule", help="check an Agent Capsule manifest")
     capsule_commands = capsule_parser.add_subparsers(dest="capsule_command", required=True)
