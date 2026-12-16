@@ -1,7 +1,7 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit
-# commit: 8fc34aad90e4d142a93e13ca6f30c1242d3ff685
+# commit: 7bc491ad3ec23b9972523f741dd280c555ea824a
 # exit: 0
-# seconds: 0.2
+# seconds: 0.1
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
@@ -48,6 +48,9 @@ test_unknown_capability_is_refused (test_toolkit.CapsuleTests.test_unknown_capab
 test_unpinned_runtime_is_refused (test_toolkit.CapsuleTests.test_unpinned_runtime_is_refused) ... ok
 test_case_lines_are_parsed (test_toolkit.CaseParsingTests.test_case_lines_are_parsed) ... ok
 test_no_cases_is_an_empty_list (test_toolkit.CaseParsingTests.test_no_cases_is_an_empty_list) ... ok
+test_every_pattern_supplies_answers_that_agree_with_its_clause (test_toolkit.PatternTests.test_every_pattern_supplies_answers_that_agree_with_its_clause) ... ok
+test_the_catalogue_covers_every_application_product_lists (test_toolkit.PatternTests.test_the_catalogue_covers_every_application_product_lists) ... ok
+test_the_starter_template_renders_clean_for_every_pattern (test_toolkit.PatternTests.test_the_starter_template_renders_clean_for_every_pattern) ... ok
 test_the_record_pin_is_the_setup_pin (test_toolkit.PinTests.test_the_record_pin_is_the_setup_pin) ... ok
 test_digests_change_with_the_file (test_toolkit.ProjectTests.test_digests_change_with_the_file) ... ok
 test_digests_skip_toolkit_state_and_git (test_toolkit.ProjectTests.test_digests_skip_toolkit_state_and_git) ... ok
@@ -65,6 +68,6 @@ test_an_outcome_that_differs_exits_one (test_toolkit.ReplayTests.test_an_outcome
 test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.059s
+Ran 64 tests in 0.060s
 
 OK
