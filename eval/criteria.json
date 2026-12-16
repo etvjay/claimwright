@@ -967,6 +967,19 @@
         "run": "./toolkit.sh project",
         "timeoutMs": 300000
       }
+    },
+    {
+      "id": "TK14",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "The runner's own rules have a read: a silent check cannot pass, a timed-out check leaves nothing running, and a malformed rubric is refused",
+      "observe": "eval/runner_contract.py driving run.py over throwaway criteria sets, with no chain and no network",
+      "threshold": "every case prints PASS, the timeout case reports its child no longer holding the port, and the run ends RUNNER 7/7 with exit 0",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh runner-contract \"# exit: 0\" \"RUNNER 7/7\" \"case silent-pass    PASS\" \"child still holding port\" \"a fail cannot be adjudicated\" \"exit 3, void True\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

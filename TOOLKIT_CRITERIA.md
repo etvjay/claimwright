@@ -119,3 +119,15 @@ checkable rather than asserted.
 - **G2.** `realm doctor --json` output is archived in the run's evidence with the
   build record, and the whole path is reproducible on a second clean directory
   without the operator's keybase, shell profile or environment variables.
+
+## H. The instrument
+
+- **H1.** (added 2026-12-16, when the evaluation runner became this repository's
+  own rather than a copied module) The runner's rules have a read of their own,
+  because every other verdict here is one it handed down: a check that prints
+  nothing cannot pass, exit 3 is blocked rather than failed, a timed-out check's
+  process group is killed so the port it started is free afterwards, a failing
+  health gate voids the run (exit 3, no results, no score), an adjudication moves
+  a blocked criterion and is refused on a fail, and a malformed rubric exits 2
+  instead of grading. `eval/runner_contract.py` exercises each of those cases and
+  prints `RUNNER 7/7`. No chain, no network, no Node.

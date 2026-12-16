@@ -31,7 +31,7 @@ import re
 import signal
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 EXIT_OK, EXIT_FAILED, EXIT_CONFIG, EXIT_VOID = 0, 1, 2, 3
@@ -461,7 +461,7 @@ def main(argv):
 
     json_path = Path(args.json_path).resolve() if args.json_path else base_dir / "report.json"
     md_path = Path(args.md_path).resolve() if args.md_path else json_path.parent / "report.md"
-    generated_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    generated_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     by_id = {criterion["id"]: criterion for criterion in criteria["criteria"]}
 
     def write(report):

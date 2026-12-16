@@ -6,7 +6,7 @@ from a file in eval/reads/ *and* that the file's header names the commit under
 test, so a read taken at another commit cannot pass.
 
 Usage:
-    python3 eval/collect.py             # fast stages: manifest, unit, realm, scheduler, gates, container-check
+    python3 eval/collect.py             # fast stages: manifest, unit, realm, scheduler, gates, runner-contract, container-check
     python3 eval/collect.py --rebuild   # also prove a clean clone reaches GATES 6/6
 
 The container gate's expensive half is not here: `eval/container/reproduce.sh` runs it
@@ -118,6 +118,10 @@ def main(argv):
     codes.append(run("scheduler-skip", [sys.executable, "scheduler.py", "--interval", "60",
                                         "--now", "1797334500", "--existing", "29955575"]))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
+    # The runner is the instrument every other verdict comes from, so its own rules are
+    # collected like any other read rather than taken on the runner's word.
+    codes.append(run("runner-contract", [sys.executable, os.path.join(EVAL, "runner_contract.py")],
+                     timeout=300))
     # Offline half of the container gate: the archived read must still be about the
     # toolkit in this tree. The expensive half is eval/container/reproduce.sh.
     codes.append(run("container-check", ["sh", os.path.join(EVAL, "container", "check.sh")]))

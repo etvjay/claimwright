@@ -11,7 +11,18 @@ cd eval
 python3 collect.py               # writes reads/*.txt and artefact.txt for HEAD
 python3 collect.py --rebuild     # also proves a clean clone reaches GATES 6/6
 python3 run.py --strict          # report.json and report.md beside the criteria
+python3 runner_contract.py       # the runner's own rules, seven cases, no chain needed
 ```
+
+## The instrument's own read
+
+Every verdict in `report.json` is a verdict `run.py` handed down, so its rules are tested the same
+way everything else here is: by a read. `runner_contract.py` builds throwaway criteria sets that
+reach the cases a passing run never does — a check that prints nothing, the exit 3 of a check that
+could not observe, a timeout whose child process is still holding a port, a failing health gate
+that voids the run, an adjudication that is applied to a blocked criterion and refused on a fail,
+and a malformed rubric. It prints one line per case and `RUNNER 7/7`; `collect.py` records it as
+`reads/runner-contract.txt`, and TK14 grades that read.
 
 ## The rule this enforces
 
