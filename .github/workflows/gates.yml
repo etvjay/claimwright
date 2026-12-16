@@ -56,8 +56,11 @@ jobs:
           path: .realm
           key: realm-home-${{ runner.os }}-${{ hashFiles('realm/toolchain.py', 'bin/realm') }}
 
+      # Provisioned through the module, not `realm doctor --provision`: doctor also reports whether
+      # the current directory is a realm project, and this repository is the toolkit rather than a
+      # project built with it, so doctor exits 1 here even when provisioning succeeded.
       - name: Provision the toolkit toolchain
-        run: bin/realm doctor --provision
+        run: python3 -c "import realm.toolchain as t; t.provision()"
 
       - name: Verify every gate
         run: python3 verify.py
