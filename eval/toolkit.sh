@@ -10,6 +10,19 @@ trap 'rm -rf "$scratch"' EXIT
 [ -x "$REALM" ] || { echo "missing CLI: $REALM"; exit 1; }
 which=${1:?usage: toolkit.sh starter|doctor|capsule}
 
+# starter and doctor need the toolchain the toolkit provisions. On a host without it the honest
+# verdict is `blocked`, not `fail`: the product is not what is missing. The runner maps exit 3 to
+# blocked, which is the same rule the health gate uses.
+case "$which" in
+starter|doctor)
+  home=${REALM_HOME:-$HOME/.realm}
+  if [ ! -d "$home/toolchain" ]; then
+    echo "no toolchain at $home/toolchain; run: bin/realm doctor --provision"
+    exit 3
+  fi
+  ;;
+esac
+
 case "$which" in
 starter)
   cd "$scratch"

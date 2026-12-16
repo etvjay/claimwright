@@ -1,6 +1,6 @@
 # realm-ai-lab: source-backed evidence jobs on a disposable Gno chain — evaluation report
 
-Generated 2026-12-16T01:54:22.400Z. 
+Generated 2026-12-16T01:55:04.900Z. 
 
 ## Artefact under test
 
@@ -214,11 +214,11 @@ chain: realm-ai-local
 ```
 gno test in gateway:
 --- PASS: TestFulfillerIsNamedAndRequired (0.00s)
-ok      . 	1.20s
+ok      . 	1.22s
 --- PASS: TestFulfillerIsNamedAndRequired
 gno test in live_gateway:
---- PASS: TestFulfillerIsNamedAndRequired (0.01s)
-ok      . 	1.15s
+--- PASS: TestFulfillerIsNamedAndRequired (0.00s)
+ok      . 	1.14s
 --- PASS: TestFulfillerIsNamedAndRequired
 ```
 
@@ -249,9 +249,9 @@ read reads/gates.txt from f871153e6f381e4989931e51d2a5f66216260633 (artefact 869
 CASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line
 CASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line
 gno test in evidence_gateway:
---- PASS: TestSourceCannotForgeAFieldLine (0.00s)
---- PASS: TestAuthorizationAndLifecycle (0.02s)
-ok      . 	1.29s
+--- PASS: TestSourceCannotForgeAFieldLine (0.01s)
+--- PASS: TestAuthorizationAndLifecycle (0.04s)
+ok      . 	1.34s
 --- PASS: TestSourceCannotForgeAFieldLine
 ```
 
@@ -681,7 +681,7 @@ tracked files matching a credential shape (scanner excluded): 0
 *Ran:* `./artefact.sh`
 
 ```
-recorded at commit f871153e6f381e4989931e51d2a5f66216260633; HEAD is f871153e6f381e4989931e51d2a5f66216260633
+recorded at commit f871153e6f381e4989931e51d2a5f66216260633; HEAD is fb154d4ac3275bac9bc0b5e7ba07233432e60058
 recomputed sha256(product tree, eval/ excluded) = 86939cd38690019fd9dbf361757b095bca0f589d63dad1c32ee959776c82fbc6
 recorded artefact_sha256                       = 86939cd38690019fd9dbf361757b095bca0f589d63dad1c32ee959776c82fbc6
 ```
@@ -786,7 +786,7 @@ ok: 2026-12-15-p1-fixes-and-eval.md 6294 bytes
 ok: 2026-12-15-reproducible-and-composition.md 4788 bytes
 ok: 2026-12-15-toolkit.md 12003 bytes
 ok: 2026-12-16-review-findings-closed.md 6095 bytes
-ok: 2026-12-16-wider-rubric.md 5291 bytes
+ok: 2026-12-16-wider-rubric.md 7457 bytes
 ok: gno-tooling.md 1290 bytes
 ok: parallel-gno-demand-brief.md 3097 bytes
 ok: parallel-gno-demand.md 23037 bytes
@@ -898,13 +898,13 @@ test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_e
 
 ```
 GATE format  PASS (exit 0, 0.04s)
-GATE lint    PASS (exit 0, 1.5s)
-GATE unit    PASS (exit 0, 1.27s)
-GATE chain   PASS (exit 0, 4.54s)
+GATE lint    PASS (exit 0, 1.64s)
+GATE unit    PASS (exit 0, 1.28s)
+GATE chain   PASS (exit 0, 4.48s)
 GATES 4/4
 GATE format  PASS (exit 0, 0.04s)
-GATE lint    PASS (exit 0, 1.81s)
-GATE unit    PASS (exit 0, 1.24s)
+GATE lint    PASS (exit 0, 1.6s)
+GATE unit    PASS (exit 0, 1.28s)
 GATE chain   PASS (exit 0, 4.55s)
 GATES 4/4
 two scaffolded projects, the second named service-agreement, each reached GATES 4/4
@@ -919,7 +919,7 @@ two scaffolded projects, the second named service-agreement, each reached GATES 
 ```
 ok   gno version     gno version: v1.8.1
 ok   port free       127.0.0.1:36658
-FAIL toolchain       not provisioned at /tmp/realm-toolkit-wKX3lV/empty-home/toolchain/gno-v1.8.1
+FAIL toolchain       not provisioned at /tmp/realm-toolkit-rnmb2B/empty-home/toolchain/gno-v1.8.1
 doctor: exit 0 with the toolchain, exit 3 without it
 ```
 
@@ -934,7 +934,7 @@ doctor: exit 0 with the toolchain, exit 3 without it
   "note": "a valid manifest is not an authorization: nothing was installed or run"
 {
   "ok": false,
-  "manifest": "/tmp/realm-toolkit-VValoR/tampered.json",
+  "manifest": "/tmp/realm-toolkit-nAaduU/tampered.json",
   "problems": [
     "a capsule may not hold transaction authority (capabilities.chain.transaction_authority=True)"
   ]
