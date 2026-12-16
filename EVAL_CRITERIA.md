@@ -1,6 +1,6 @@
 # Evaluation CLI criteria
 
-Written 2026-12-17, before the code.
+Written 2026-12-16, before the code.
 
 Scope: Realm Protocol is a builder toolkit, and PRODUCT.md's opening sentence promises that a
 builder can "test, review, and operate those applications with the same tools they used to build

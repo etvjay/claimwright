@@ -1,6 +1,6 @@
 # Job Envelope and Execution Pod criteria
 
-Written 2026-12-17, before the code.
+Written 2026-12-16, before the code.
 
 Scope: PRODUCT.md makes Agent Capsule, Job Envelope and Execution Pod three different primitives
 and says the Capsule tells you what *can* run, the Envelope what *this run* was asked and authorized

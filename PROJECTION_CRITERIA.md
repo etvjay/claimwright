@@ -1,6 +1,6 @@
 # JSON projection criteria
 
-Written 2026-12-17, before the code.
+Written 2026-12-16, before the code.
 
 Scope: PRODUCT.md Layer 1 asks for "a bounded, deterministic JSON selector inspired by Ritual JQ
 where independent recomputation from submitted bytes matters. Missing, null, invalid, and

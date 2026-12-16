@@ -1,6 +1,6 @@
 # Skills criteria
 
-Written 2026-12-17, before the skills.
+Written 2026-12-16, before the skills.
 
 Scope: PRODUCT.md's Layer 4 names twelve skills in four groups. Four exist
 (`agent-capsules`, `agent-permissions`, `keeper-scheduling`, `pod-operations`). The other eight
