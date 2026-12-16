@@ -1,0 +1,93 @@
+# command: sh eval/container/reproduce.sh
+# commit: 43a758dbb27ab637e293fc4098629b4413aab34f
+# exit: 0
+# seconds: 32
+# image: sha256:89345d1973e57f0675ff5f135c685c8c034230f1db40b8dfae36a2ea2c1a1115
+
+== environment
+container: yes
+kernel: Linux 7.3.0-10-generic x86_64
+python: Python 3.11.2
+git: git version 2.39.5
+user: root uid=0
+
+== clone
+head: 43a758dbb27ab637e293fc4098629b4413aab34f
+tracked changes in clone: 0
+toolchain in clone: absent
+realm home before provision: absent
+
+== doctor-before
+doctor-before exit: 3
+realm 0.1.0 doctor
+
+ok   python          3.11.2
+FAIL toolchain       not provisioned at /work/home/.realm/toolchain/gno-v1.8.1
+     run: realm doctor --provision
+FAIL project         no realm project here: run `realm init <dir>` or move inside one
+     run: realm init <dir>
+ok   port free       127.0.0.1:36658
+ok   chain identity  realm-local (disposable local node)
+
+this command broadcasts nothing and prints no key material
+
+== provision
+provision exit: 1
+fetch    gno_linux_amd64
+fetch    gnokey_linux_amd64
+fetch    gnodev_linux_amd64
+fetch    gnoland_linux_amd64
+fetch    gno-src at 296f29ac3a70
+toolchain ready at /work/home/.realm/toolchain/gno-v1.8.1
+ok   python          3.11.2
+ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92
+ok   gnokey_linux_amd64 196938766ca6123404c415a40537cce455af0715c8b54f15445866ea95e035f6
+ok   gnodev_linux_amd64 22f8c60290440c143e4c0e041f2ff733fa35db1cce85f7ea510a42d7a9db1d3f
+ok   gnoland_linux_amd64 38ca41d2b5f971d7a98fe834a9f4437ed3203c718e687868364c74e22a2a8d37
+ok   gno-src         296f29ac3a70e2110bdc84c0975aa43625b31132
+ok   gno version     gno version: v1.8.1
+ok   port free       127.0.0.1:36658
+ok   chain identity  realm-local (disposable local node)
+
+== init
+agreement init exit: 0
+service-agreement init exit: 0
+
+== test
+agreement test exit: 0
+GATE format  PASS (exit 0, 0.05s)
+GATE lint    PASS (exit 0, 1.58s)
+GATE unit    PASS (exit 0, 1.56s)
+GATE chain   PASS (exit 0, 4.69s)
+GATES 4/4
+agreement doctor exit: 0
+ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92
+ok   gno-src         296f29ac3a70e2110bdc84c0975aa43625b31132
+ok   gno version     gno version: v1.8.1
+ok   project         /work/agreement (gno.land/r/agreement/agreement)
+ok   keybase mode    /work/agreement/.realm/keybase 0o700
+service-agreement test exit: 0
+GATE format  PASS (exit 0, 0.05s)
+GATE lint    PASS (exit 0, 1.59s)
+GATE unit    PASS (exit 0, 1.62s)
+GATE chain   PASS (exit 0, 4.76s)
+GATES 4/4
+service-agreement doctor exit: 0
+ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92
+ok   gno-src         296f29ac3a70e2110bdc84c0975aa43625b31132
+ok   gno version     gno version: v1.8.1
+ok   project         /work/service-agreement (gno.land/r/service_agreement/service_agreement)
+ok   keybase mode    /work/service-agreement/.realm/keybase 0o700
+
+== cases
+build record: project agreement, package gno.land/r/agreement/agreement, commit ''
+step format: exit 0 ok True
+step lint: exit 0 ok True
+step unit: exit 0 ok True
+step chain: exit 0 ok True
+case request-opened PASS: requester opened a job naming the worker
+case acceptance PASS: {"worker": "submitted", "state": "accepted", "observed": "50"}
+case rejection PASS: {"refused": true, "reason": "unauthorized fulfiller", "state": "pending"}
+
+== verdict
+CONTAINER GATE PASS (two projects at GATES 4/4; acceptance and rejection recorded above)
