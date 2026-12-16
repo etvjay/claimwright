@@ -1,10 +1,10 @@
 # command: $REPO/.tools/gno_linux_amd64 test -root-dir $REPO/.tools/gno-src -v .
-# artefact: 340947b004dd74cad94eda5124da94a493d174090a711310325ba9356f0d1b6d
-# commit: cb3089367a6ef1ba8b2da711854ffa690c2d33d0
+# artefact: ee1385db4d70aa4a1433bd1976b2b0ec6138d6473aa9eb433b7fd476674f9efc
+# commit: 7649b11fd9fd489bba4130a4a27ebf5f699a8694
 # exit: 0
-# seconds: 1.5
+# seconds: 1.3
 === RUN   TestBalancesEqualTheJournalAfterEveryPosting
---- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
+--- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.01s)
 --- GAS:  1223679
 === RUN   TestDuplicateKeyIsRefused
 --- PASS: TestDuplicateKeyIsRefused (0.00s)
@@ -19,9 +19,9 @@
 --- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
 --- GAS:  1234752
 === RUN   TestRenderShowsTotalsAndOneAccountsJournal
---- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.01s)
 --- GAS:  6764248
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
 --- GAS:  740307
-ok      . 	1.43s
+ok      . 	1.31s

@@ -18,7 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # Full history, not the default shallow clone: the container-gate check cites an archived
+      # read by commit and refuses to pass when that commit is absent from the repository. A
+      # depth-1 clone made it fail with "the archived commit ... is not in this repository",
+      # which is the check working correctly on the wrong input.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
