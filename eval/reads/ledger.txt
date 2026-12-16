@@ -1,7 +1,7 @@
 # command: $REPO/.tools/gno_linux_amd64 test -root-dir $REPO/.tools/gno-src -v .
-# commit: 31c93f319f2becc97248b91111d163d73e458c85
+# commit: ee5df8524fa6233cc8608136d07701003029a582
 # exit: 0
-# seconds: 1.4
+# seconds: 2.2
 === RUN   TestBalancesEqualTheJournalAfterEveryPosting
 --- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
 --- GAS:  1223679
@@ -18,9 +18,9 @@
 --- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
 --- GAS:  1234752
 === RUN   TestRenderShowsTotalsAndOneAccountsJournal
---- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.01s)
 --- GAS:  6764248
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
 --- GAS:  740307
-ok      . 	1.39s
+ok      . 	2.16s

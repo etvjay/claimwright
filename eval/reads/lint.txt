@@ -1,4 +1,4 @@
 # command: $REPO/.tools/gno_linux_amd64 lint -root-dir $REPO/.tools/gno-src .
-# commit: 31c93f319f2becc97248b91111d163d73e458c85
+# commit: ee5df8524fa6233cc8608136d07701003029a582
 # exit: 0
-# seconds: 1.7
+# seconds: 2.3
