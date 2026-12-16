@@ -1,5 +1,6 @@
 # command: sh $REPO/eval/container/check.sh
-# commit: ee5df8524fa6233cc8608136d07701003029a582
+# artefact: df4d2d963ed1dd0cc5362a81f0a0108cdbafea5aa750c6cafb135db82f69b745
+# commit: c4770fd7d3928305dfea6d2607fd0badd59b3040
 # exit: 0
 # seconds: 0.0
 container gate current at 43a758dbb27ab637e293fc4098629b4413aab34f: two projects at GATES 4/4, one acceptance and one named rejection, toolkit unchanged since

@@ -36,7 +36,7 @@ lab, where the record is present.
 ## The rule this enforces
 
 A criterion may only pass if it carries the read that settled it. `read.sh` refuses a read
-collected at another commit, so a stale run cannot pass. `code.sh` prints the line it found
+collected for another artefact digest, so a stale run cannot pass. `code.sh` prints the line it found
 in the artefact. `absent.sh` prints the count that justifies a claim of absence. A check that
 throws, times out or exits 3 is `blocked`, never a pass, and a `fail` cannot be adjudicated:
 `adjudications.json` may only move `needs-human` or `blocked`, and only with a read and a
@@ -97,8 +97,12 @@ the mutated copy.
 ## The committed reads are one run, not a permanent pass
 
 `reads/`, `report.json`, `report.md` and `artefact.txt` in the repository are the record of the
-run named in the report. They are pinned to that commit on purpose: running `python3 run.py` at a
-later commit reports every collected read as stale until `python3 collect.py` is run again. A
-score is a measurement of a moment, and the harness is built so that it cannot quietly be
-carried forward.
+run named in the report. They are pinned to that run's **product tree digest** on purpose: a read
+is accepted only if its `# artefact:` line equals the digest the runner was given, and that digest
+covers every tracked blob outside `eval/`. A change to a graded file therefore reports every
+collected read as stale until `python3 collect.py` is run again — while a commit that only touches
+`eval/`, such as the commit that stores this report, leaves the reads valid. Before 2026-12-16 the
+guard was the commit sha, so the record commit always invalidated the record it carried. A score
+is still a measurement of a moment; what changed is that the moment is the product tree, not the
+commit that filed it.
 

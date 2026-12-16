@@ -45,12 +45,18 @@ def tree_digest():
     return hashlib.sha256("".join(line + "\n" for line in kept).encode()).hexdigest()
 
 
+DIGEST = None  # the product tree digest of the run, set by main() before any stage records
+
+
 def record(name, command, completed, started, extra=None):
     # The reads are published with the repository, so they name the checkout as $REPO
     # rather than the machine it happened to run on.
     shown = command.replace(ROOT, "$REPO")
     lines = [
         f"# command: {shown}",
+        # The guard is the digest, not the sha: a commit that only touches eval/ leaves it
+        # alone, so committing the report cannot invalidate the reads the report cites.
+        f"# artefact: {DIGEST}",
         f"# commit: {git('rev-parse', 'HEAD')}",
         f"# exit: {completed.returncode}",
         f"# seconds: {time.monotonic() - started:.1f}",
@@ -82,6 +88,8 @@ def main(argv):
 
     commit = git("rev-parse", "HEAD")
     digest = tree_digest()
+    global DIGEST
+    DIGEST = digest
     hashes = subprocess.run(["sha256sum", "evidence_gateway/evidence.gno",
                              "evidence_gateway/evidence_test.gno", "evidence_worker.py",
                              "test_evidence_worker.py", "run_evidence.py", "verify.py",
