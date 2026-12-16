@@ -941,6 +941,19 @@
         "run": "./toolkit.sh pod",
         "timeoutMs": 600000
       }
+    },
+    {
+      "id": "TK12",
+      "group": "toolkit",
+      "weight": 3,
+      "statement": "Every skill's examples run to their declared exit code, and the lines a skill quotes are lines its examples printed",
+      "observe": "each skills/*/examples/*.sh with its '# expect: N', then every fenced quote in that skill read against the captured output",
+      "threshold": "each script exits the code it declares, prints something, and no quoted line is absent from the run; the gate prints SKILLS n/n with zero disagreements",
+      "check": {
+        "kind": "sh",
+        "run": "./skills.sh",
+        "timeoutMs": 1200000
+      }
     }
   ]
 }

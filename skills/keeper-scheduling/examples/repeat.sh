@@ -1,4 +1,5 @@
 #!/bin/sh
+# expect: 1
 # The failing example: the same window, with no memory of what is already on chain.
 # The policy answers "request", so this keeper would open a second job for a window
 # that already has one. The script exits 1 because that answer is the failure.

@@ -1,4 +1,5 @@
 #!/bin/sh
+# expect: 0
 # The keeper remembers the windows it already requested: the policy says skip, so a
 # restart, a second keeper, or a retry cannot open the same job twice.
 set -e

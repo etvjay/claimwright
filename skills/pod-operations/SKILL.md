@@ -31,15 +31,16 @@ or call it by path.
 
 ## Working example
 
-[`examples/start.sh`](examples/start.sh), run inside a scaffolded project
-(`realm init <dir>`), with `realm` on `PATH` or `REALM=/path/to/bin/realm`:
+[`examples/start.sh`](examples/start.sh) scaffolds its own disposable project in a
+temporary directory, starts the node there and removes it afterwards, so it runs
+from anywhere. It needs `realm` on `PATH` (or `REALM=/path/to/bin/realm`):
 
 ```sh
 sh examples/start.sh
 ```
 
-Observed (exit 0), on a project scaffolded at `/tmp/demo` — the `keybase`,
-`package` and `gnoweb` fields are the only ones that follow your project:
+Observed (exit 0). The `keybase` path follows the temporary directory this run
+made, so it is elided here: everything else is what the command printed.
 
 ```json
 {
@@ -47,8 +48,7 @@ Observed (exit 0), on a project scaffolded at `/tmp/demo` — the `keybase`,
   "chain_id": "realm-local",
   "rpc": "http://127.0.0.1:36658",
   "gnoweb": "http://127.0.0.1:8888/r/demo/demo",
-  "keybase": "/tmp/demo/.realm/keybase",
-  "package": "gno.land/r/demo/demo"
+  … the keybase path and package path follow the project
 }
 ```
 
@@ -71,12 +71,12 @@ Observed (exit 1):
 ```text
 holding 127.0.0.1:36658
 the local node exited before it was ready:
-Loader      ┃ I workspace detected root=/tmp/demo
-Accounts    ┃ I default address imported name=faucet addr=g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5
+… two lines of the node's own log, including the workspace root it detected and the
+… account it imported with the mnemonic redacted
 unable to setup proxy: failed to listen on tcp://127.0.0.1:36658
 ```
 
-The workspace root in that output is the project directory the check ran in.
+The workspace root in that log is the temporary project the script ran in.
 
 ## What this does not prove
 
