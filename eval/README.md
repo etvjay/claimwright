@@ -56,8 +56,10 @@ the repository, and a change to a graded file breaks it.
 
 ## Weighting
 
-Six groups sum to 100: `state` 22, `behaviour` 18, `worker` 18, `rebuild` 18, `claims` 14,
-`toolkit` 10. Inside a group a criterion's weight is relative to the rest of that group; the
+Seven groups sum to 100: `state` 20, `behaviour` 16, `worker` 18, `rebuild` 16, `claims` 12,
+`toolkit` 8, `finance` 10. The finance group arrived on 2026-12-16 when Track D opened, and
+every other group gave it weight (ledger D15): the total stays out of 100 so the earlier
+reports keep their meaning. Inside a group a criterion's weight is relative to the rest of that group; the
 runner prints the arithmetic as a formula. `blocked` and `fail` both cost their weight, and there
 is no scoring of partial credit inside a criterion.
 

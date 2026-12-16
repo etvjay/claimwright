@@ -6,7 +6,7 @@ from a file in eval/reads/ *and* that the file's header names the commit under
 test, so a read taken at another commit cannot pass.
 
 Usage:
-    python3 eval/collect.py             # fast stages: manifest, unit, realm, scheduler, gates, runner-contract, container-check
+    python3 eval/collect.py             # fast stages: manifest, unit, realm, ledger, scheduler, gates, runner-contract, container-check
     python3 eval/collect.py --rebuild   # also prove a clean clone reaches GATES 6/6
 
 The container gate's expensive half is not here: `eval/container/reproduce.sh` runs it
@@ -114,6 +114,10 @@ def main(argv):
                               "test_toolkit"]))
     codes.append(run("realm", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
                      cwd=os.path.join(ROOT, "evidence_gateway")))
+    # The ledger is a second module, so its tests are named in their own read: the realm-test gate
+    # covers it, but a gate that prints PASS does not say which seven tests carried it.
+    codes.append(run("ledger", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
+                     cwd=os.path.join(ROOT, "finance_ledger")))
     codes.append(run("lint", [GNO, "lint", "-root-dir", SOURCE, "."],
                      cwd=os.path.join(ROOT, "evidence_gateway")))
     codes.append(run("scheduler", [sys.executable, "scheduler.py", "--interval", "60",

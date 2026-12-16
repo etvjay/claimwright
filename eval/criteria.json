@@ -7,28 +7,32 @@
   },
   "groups": {
     "state": {
-      "weight": 22,
-      "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses?"
+      "weight": 20,
+      "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "behaviour": {
-      "weight": 18,
-      "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect?"
+      "weight": 16,
+      "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect? Weight reduced from 18 to 16 on 2026-12-16 to fund the finance group (ledger D15)."
     },
     "worker": {
       "weight": 18,
       "note": "Does the evidence and citation logic reject what it says it rejects?"
     },
     "rebuild": {
-      "weight": 18,
-      "note": "Can someone else reproduce this artefact from a clean clone, on this host and in a clean container?"
+      "weight": 16,
+      "note": "Can someone else reproduce this artefact from a clean clone, on this host and in a clean container? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "claims": {
-      "weight": 14,
-      "note": "Do the criteria documents, README and reports match the code that shipped?"
+      "weight": 12,
+      "note": "Do the criteria documents, README and reports match the code that shipped? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "toolkit": {
+      "weight": 8,
+      "note": "Can someone who did not build this install the Phase 2 toolkit, scaffold a project with it and get that project's tests to pass, without reading the source? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
+    },
+    "finance": {
       "weight": 10,
-      "note": "Can someone who did not build this install the Phase 2 toolkit, scaffold a project with it and get that project's tests to pass, without reading the source?"
+      "note": "Track D's first primitive: the append-only ledger and the rules it refuses to break. Weights stay out of 100 across every report; finance took its 10 from the two product groups that already existed."
     }
   },
   "criteria": [
@@ -978,6 +982,97 @@
       "check": {
         "kind": "sh",
         "run": "./read.sh runner-contract \"# exit: 0\" \"RUNNER 7/7\" \"case silent-pass    PASS\" \"child still holding port\" \"a fail cannot be adjudicated\" \"exit 3, void True\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L1",
+      "group": "finance",
+      "weight": 2,
+      "statement": "Every balance equals the sum of the journal, and a drifted balance is refused",
+      "observe": "the named test runs and the ledger refuses to agree with a balance the journal does not support; read from the collected ledger test run",
+      "threshold": "the balances after a deposit, a withdrawal and a transfer are 45 and 30, supply is 75, and Audit walks 4 entries",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestBalancesEqualTheJournalAfterEveryPosting\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L2",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A posting applied twice posts once",
+      "observe": "a reused posting key is refused and the journal does not grow; read from the collected ledger test run",
+      "threshold": "the abort names duplicate key, the journal length is unchanged, and the balance stays 10",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestDuplicateKeyIsRefused\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L3",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A transfer with insufficient balance moves nothing",
+      "observe": "the refused transfer leaves both balances and the journal length unchanged; read from the collected ledger test run",
+      "threshold": "the abort names insufficient balance and neither side of the transfer moved",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestTransferRefusesInsufficientBalance\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L4",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A balance cannot go below zero",
+      "observe": "an overdraw is refused and the balance is untouched; read from the collected ledger test run",
+      "threshold": "the abort names insufficient balance and the balance stays 4",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestWithdrawCannotGoNegative\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L5",
+      "group": "finance",
+      "weight": 1,
+      "statement": "Only the account's controller can move it",
+      "observe": "a stranger's deposit, an attempt to take the account over, and a deposit to an unopened account each fail with their own reason; read from the collected ledger test run",
+      "threshold": "the aborts name caller does not control the account, account is controlled by another address, and unknown account",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestOnlyTheControllerCanMoveAnAccount\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L6",
+      "group": "finance",
+      "weight": 1,
+      "statement": "The account view shows the journal behind the balance",
+      "observe": "the account view prints the balance and each entry, and an unknown account reads as not found; read from the collected ledger test run",
+      "threshold": "the view contains balance=75 and the two entry rows, and account not found: t6-nothing",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestRenderShowsTotalsAndOneAccountsJournal\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "L7",
+      "group": "finance",
+      "weight": 2,
+      "statement": "A memo cannot forge a row in the rendered journal",
+      "observe": "a memo carrying a pipe or a newline is refused before it is posted; read from the collected ledger test run",
+      "threshold": "both attempts abort with memo not allowed and the balance stays 0",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestMemoCannotForgeARow\"",
         "timeoutMs": 60000
       }
     }

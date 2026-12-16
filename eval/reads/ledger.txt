@@ -1,0 +1,26 @@
+# command: $REPO/.tools/gno_linux_amd64 test -root-dir $REPO/.tools/gno-src -v .
+# commit: 31c93f319f2becc97248b91111d163d73e458c85
+# exit: 0
+# seconds: 1.4
+=== RUN   TestBalancesEqualTheJournalAfterEveryPosting
+--- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
+--- GAS:  1223679
+=== RUN   TestDuplicateKeyIsRefused
+--- PASS: TestDuplicateKeyIsRefused (0.00s)
+--- GAS:  874306
+=== RUN   TestTransferRefusesInsufficientBalance
+--- PASS: TestTransferRefusesInsufficientBalance (0.00s)
+--- GAS:  1020426
+=== RUN   TestWithdrawCannotGoNegative
+--- PASS: TestWithdrawCannotGoNegative (0.00s)
+--- GAS:  892757
+=== RUN   TestOnlyTheControllerCanMoveAnAccount
+--- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
+--- GAS:  1234752
+=== RUN   TestRenderShowsTotalsAndOneAccountsJournal
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
+--- GAS:  6764248
+=== RUN   TestMemoCannotForgeARow
+--- PASS: TestMemoCannotForgeARow (0.00s)
+--- GAS:  740307
+ok      . 	1.39s

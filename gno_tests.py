@@ -14,7 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 TOOLS = pathlib.Path(os.environ.get("REALM_LAB_TOOLS", str(ROOT / ".tools")))
 GNO = TOOLS / "gno_linux_amd64"
 SOURCE = TOOLS / "gno-src"
-PACKAGES = ("evidence_gateway", "gateway", "live_gateway", "inference", "phase0_crossing")
+PACKAGES = ("evidence_gateway", "gateway", "live_gateway", "inference", "phase0_crossing",
+            "finance_ledger")
 
 
 def main():

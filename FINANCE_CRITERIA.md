@@ -108,6 +108,13 @@ rule. The defect is logged in the publication record so the next slice does not 
 
 Sections B–F are not implemented yet. When each section lands, it enters the rubric the same way
 the toolkit did: a `finance` group in `eval/criteria.json`, a gate in `verify.py` whose count
-updates `REBUILD_CRITERIA.md` RB3 by dated amendment, and one collected read per item. Section A
-is implemented and read by named `gno test` runs, but it is not in the rubric yet — that is the
-first thing to fix, so the ledger cannot drift while the rest of the track is built on it.
+updates `REBUILD_CRITERIA.md` RB3 by dated amendment, and one collected read per item. Section A is
+implemented, read by named `gno test` runs, and now graded: a `finance` group of seven criteria
+(L1–L7) reads `eval/reads/ledger.txt`, which `collect.py` records from `gno test -v` in
+`finance_ledger/`. `gno_tests.py` also runs that module inside the existing `realm-test` gate, so
+the gate count a reader was given does not change.
+
+**Dated amendment, 2026-12-16 (ledger D15).** Adding a seventh group means re-weighting six that
+already summed to 100: state 22→20, behaviour 18→16, rebuild 18→16, claims 14→12, toolkit 10→8,
+finance 10. The total stays out of 100, so `100.00` in an earlier report still means the same
+thing; what changes is how much of it each group can earn.
