@@ -1,11 +1,11 @@
 # command: /root/gno/realm-ai-lab/.tools/gno_linux_amd64 test -root-dir /root/gno/realm-ai-lab/.tools/gno-src -v .
-# commit: 41ade2a7d73c07528fdfbecc1610ace5c2dec658
+# commit: 7f3d772d987b0b55aa1615d084d2fa205ce4b7aa
 # exit: 0
-# seconds: 1.4
+# seconds: 1.5
 === RUN   TestSourceCannotForgeAFieldLine
---- PASS: TestSourceCannotForgeAFieldLine (0.01s)
+--- PASS: TestSourceCannotForgeAFieldLine (0.00s)
 --- GAS:  5378530
 === RUN   TestAuthorizationAndLifecycle
 --- PASS: TestAuthorizationAndLifecycle (0.02s)
 --- GAS:  66991853
-ok      . 	1.35s
+ok      . 	1.42s

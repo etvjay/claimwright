@@ -1,7 +1,7 @@
 # command: python3 setup.py (clean clone)
-# commit: 41ade2a7d73c07528fdfbecc1610ace5c2dec658
+# commit: 7f3d772d987b0b55aa1615d084d2fa205ce4b7aa
 # exit: 0
-# seconds: 5.0
+# seconds: 4.1
 fetch    gno_linux_amd64
 fetch    gnokey_linux_amd64
 fetch    gnodev_linux_amd64
@@ -9,4 +9,4 @@ fetch    gnoland_linux_amd64
 fetch    gno-src at 296f29ac3a70
 ok       gno version: v1.8.1
 ok       gnokey version: v1.8.1
-toolchain ready at /tmp/realm-ai-eval-47ln_nug/clone/.tools
+toolchain ready at /tmp/realm-ai-eval-97zxbsie/clone/.tools

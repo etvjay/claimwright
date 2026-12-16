@@ -1,5 +1,5 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit
-# commit: 41ade2a7d73c07528fdfbecc1610ace5c2dec658
+# commit: 7f3d772d987b0b55aa1615d084d2fa205ce4b7aa
 # exit: 0
 # seconds: 0.5
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
@@ -79,6 +79,6 @@ test_an_outcome_that_differs_exits_one (test_toolkit.ReplayTests.test_an_outcome
 test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok
 
 ----------------------------------------------------------------------
-Ran 75 tests in 0.406s
+Ran 75 tests in 0.410s
 
 OK
