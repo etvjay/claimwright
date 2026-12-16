@@ -17,6 +17,10 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      # The toolkit and everything it scaffolds reads its toolchain from here. One variable, set
+      # once, so no step can silently fall back to an empty ~/.realm.
+      REALM_HOME: ${{ github.workspace }}/.realm
     steps:
       # Full history, not the default shallow clone: the container-gate check cites an archived
       # read by commit and refuses to pass when that commit is absent from the repository. A
@@ -40,6 +44,20 @@ jobs:
 
       - name: Provision the pinned toolchain
         run: python3 setup.py
+
+      # Two toolchains, and they are different things: setup.py provisions the lab's copy under
+      # .tools/ for verify.py and the harness, while bin/realm provisions its own under
+      # $REALM_HOME for anything it scaffolds. Without this step the toolkit criteria block with
+      # "no toolchain at /home/runner/.realm/toolchain", which is the CLI being honest about a
+      # machine that has not provisioned it.
+      - name: Cache the toolkit toolchain
+        uses: actions/cache@v4
+        with:
+          path: .realm
+          key: realm-home-${{ runner.os }}-${{ hashFiles('realm/toolchain.py', 'bin/realm') }}
+
+      - name: Provision the toolkit toolchain
+        run: bin/realm doctor --provision
 
       - name: Verify every gate
         run: python3 verify.py
