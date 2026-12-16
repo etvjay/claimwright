@@ -1,6 +1,6 @@
 {
   "product": "realm-ai-lab: source-backed evidence jobs on a disposable Gno chain",
-  "source": "Derived from CRITERIA.md, EVIDENCE_CRITERIA.md, LIVE_CHAIN_CRITERIA.md, AUTH_CRITERIA.md, COMPOSE_CRITERIA.md, ADAPTER_CRITERIA.md and CITATION_CRITERIA.md, each committed before the code it governs. Statements restate what those documents require; the observations and thresholds are how this runner reads them.",
+  "source": "Derived from CRITERIA.md, EVIDENCE_CRITERIA.md, LIVE_CHAIN_CRITERIA.md, AUTH_CRITERIA.md, COMPOSE_CRITERIA.md, ADAPTER_CRITERIA.md and CITATION_CRITERIA.md, each committed before the code it governs. Statements restate what those documents require; the observations and thresholds are how this runner reads them. The 2026-12-16 regression block (ST14-ST17, BE10, WK12-WK15, RB7, CL9) was written after the fixes it pins, against reports/2026-12-15-eval-and-review.md: 16 defects passed the earlier 47 criteria and scored 100.00 twice. That block earns no credit for work already done; it exists so the same defect cannot come back without the score falling, and each statement names the artifact that would fail if it did.",
   "health": {
     "run": "python3 ../setup.py --check",
     "timeoutMs": 120000
@@ -636,6 +636,149 @@
       "check": {
         "kind": "sh",
         "run": "./claims.sh prepare-feed",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "ST14",
+      "group": "state",
+      "weight": 3,
+      "statement": "A fixture realm refuses a fulfillment from any account but the one the request named",
+      "observe": "gno test in gateway/ and live_gateway/, naming the test the package carries",
+      "threshold": "both packages pass TestFulfillerIsNamedAndRequired, which asserts the relay refusal, the outsider refusal and the named worker settling",
+      "check": {
+        "kind": "sh",
+        "run": "./pkgtest.sh gateway TestFulfillerIsNamedAndRequired && ./pkgtest.sh live_gateway TestFulfillerIsNamedAndRequired",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST15",
+      "group": "state",
+      "weight": 2,
+      "statement": "A reading realm gets the source digest the criteria promised, not a citation count alone",
+      "observe": "the realm-reads-result battery case and the Status struct",
+      "threshold": "the case prints PASS naming the source digest and Status carries a SourceDigest field assigned from the job",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE realm-reads-result PASS\" \"source digest\" && ./code.sh ../evidence_gateway/evidence.gno \"SourceDigest  string\" \"SourceDigest:  firstDigest(\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST16",
+      "group": "state",
+      "weight": 2,
+      "statement": "A source cannot break out of its field and forge a render line",
+      "observe": "the source-newline case in the battery and the realm's own predicate test",
+      "threshold": "the chain refuses the source with state unchanged, and the package test pins the predicate, the panic and lastID",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE source-newline-rejected PASS\" \"forging a render line\" && ./pkgtest.sh evidence_gateway TestSourceCannotForgeAFieldLine",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "ST17",
+      "group": "state",
+      "weight": 2,
+      "statement": "Two scheduler ticks open two windows, create two jobs at distinct ids, and both jobs settle",
+      "observe": "the two-windows-two-jobs case in the battery",
+      "threshold": "the case prints PASS with distinct window keys, distinct ids and an increased request count",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh gates \"# exit: 0\" \"CASE two-windows-two-jobs PASS\" \"second\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "BE10",
+      "group": "behaviour",
+      "weight": 2,
+      "statement": "A pasted list of existing window keys is read as the windows it names, so a restart skips them",
+      "observe": "the scheduler test in the unit run",
+      "threshold": "test_a_pasted_key_list_is_trimmed appears and the suite exits 0, and the shipped parser strips each key",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_a_pasted_key_list_is_trimmed\" && ./code.sh ../scheduler.py \"key.strip()\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK12",
+      "group": "worker",
+      "weight": 3,
+      "statement": "A quote belongs to the source it cites, not to the concatenation of all sources",
+      "observe": "the anchoring test in the unit run and the assertion it makes",
+      "threshold": "test_a_quote_belongs_to_the_source_it_cites appears, the suite exits 0, and the test asserts the crossed citation is invalid_model_answer",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_a_quote_belongs_to_the_source_it_cites\" && ./code.sh ../test_evidence_worker.py \"assertEqual(crossed[\\\"outcome\\\"], \\\"invalid_model_answer\\\")\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK13",
+      "group": "worker",
+      "weight": 2,
+      "statement": "The threshold that decides, the threshold the clause states and the threshold the model reads are one number",
+      "observe": "the threshold test in the unit run and the shipped constant",
+      "threshold": "test_one_threshold_reaches_the_clause_the_prompt_and_the_decision appears, the suite exits 0, and the prompt is built from THRESHOLD",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_one_threshold_reaches_the_clause_the_prompt_and_the_decision\" && ./code.sh ../evidence_worker.py \"THRESHOLD = Decimal(\\\"5.5\\\")\" \"str(THRESHOLD) + \\\" or greater\\\"\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK14",
+      "group": "worker",
+      "weight": 2,
+      "statement": "A realm that renders a model other than the worker's own is refused rather than recorded",
+      "observe": "the model test in the unit run and the check it drives",
+      "threshold": "test_a_realm_that_renders_another_model_is_refused appears, the suite exits 0, and parse_render raises on an unexpected model",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_a_realm_that_renders_another_model_is_refused\" && ./code.sh ../evidence_worker.py \"unexpected model\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "WK15",
+      "group": "worker",
+      "weight": 2,
+      "statement": "The worker can be pointed at a named job instead of only the newest one",
+      "observe": "the job-target test in the unit run and the shipped parser",
+      "threshold": "test_the_worker_can_be_pointed_at_a_named_job appears, the suite exits 0, and --id without a value is refused",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_the_worker_can_be_pointed_at_a_named_job\" && ./code.sh ../evidence_worker.py \"--id needs a value\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RB7",
+      "group": "rebuild",
+      "weight": 2,
+      "statement": "A toolchain checkout interrupted before its first commit is recoverable, not fatal",
+      "observe": "the recovery tests in the unit run and the shipped helper",
+      "threshold": "both setup tests appear, the suite exits 0, and source_head returns None instead of raising",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_no_repository_is_none\" \"test_a_repository_without_head_is_none_not_an_exception\" && ./code.sh ../setup.py \"return None\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL9",
+      "group": "claims",
+      "weight": 2,
+      "statement": "No criteria clause is amended after the code without a date and an explanation",
+      "observe": "every *_CRITERIA.md read for amendment markers",
+      "threshold": "each amendment carries a date and at least 80 characters, and the run reports the count with zero underspecified",
+      "check": {
+        "kind": "sh",
+        "run": "python3 amendments.py",
         "timeoutMs": 60000
       }
     }

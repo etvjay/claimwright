@@ -175,6 +175,17 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(submissions[0][3], worker.digest(prompt.encode()))
 
 
+class JobTargetTests(unittest.TestCase):
+    def test_the_worker_can_be_pointed_at_a_named_job(self):
+        # A restarted keeper can leave two jobs pending. Without --id the worker reads the
+        # newest, so the older job would wait for its deadline.
+        value, rest = worker.parse_request_id(["--fixture", "a", "b", "--id", "7"])
+        self.assertEqual((value, rest), ("7", ["--fixture", "a", "b"]))
+        self.assertEqual(worker.parse_request_id(["--live", "a", "b"]), ("", ["--live", "a", "b"]))
+        with self.assertRaises(worker.EvidenceError):
+            worker.parse_request_id(["--id"])
+
+
 class AnchoringTests(unittest.TestCase):
     def test_a_quote_belongs_to_the_source_it_cites(self):
         # "mag": 2.6 appears in S2 only. A check against the concatenation of both
