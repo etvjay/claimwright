@@ -508,9 +508,9 @@
       "id": "RB6",
       "group": "rebuild",
       "weight": 2,
-      "statement": "The score names the bytes it graded and the name still resolves",
+      "statement": "The score names the bytes it graded and the name still resolves for the tree under test",
       "observe": "the artefact record and a recomputed digest of the git tree",
-      "threshold": "the recorded commit is HEAD and the recomputed tree digest is identical",
+      "threshold": "the recomputed product tree digest of HEAD equals the digest the report records; the commit is printed for orientation and is not required to be HEAD, because the record commit moves it after the run",
       "check": {
         "kind": "sh",
         "run": "./artefact.sh",

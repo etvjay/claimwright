@@ -41,8 +41,13 @@ CL9 asks for. Each line quotes the statement and the threshold the run applies.
 ## RB6 — The score names the bytes it graded and the name still resolves
 
 - **Observe:** the artefact record and a recomputed digest of the git tree.
-- **Threshold:** the recorded commit is HEAD and the recomputed tree digest is identical.
+- **Threshold:** the recomputed product tree digest of HEAD equals the digest the report records.
+  The commit is printed for orientation and is not required to be HEAD.
 - **Check:** `./artefact.sh`.
+- **Amendment, 2026-12-16:** the threshold used to require "the recorded commit is HEAD". That
+  cannot hold by construction once the report is committed, since the record commit moves HEAD
+  after the run — the check never enforced it, so the prose was a promise the harness did not keep.
+  The digest is the name that resolves; the commit is now printed as orientation only.
 
 ## RB7 — A toolchain checkout interrupted before its first commit is recoverable, not fatal
 

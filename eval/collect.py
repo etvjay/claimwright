@@ -14,13 +14,14 @@ and rewrites `reads/container-gate.txt`; `container-check` only verifies that ar
 still names this toolkit.
 """
 
-import hashlib
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+
+from treedigest import tree_digest as product_digest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVAL = os.path.join(ROOT, "eval")
@@ -37,12 +38,8 @@ def git(*args):
 
 
 def tree_digest():
-    """The digest of the graded artefact: git's own listing of every tracked blob."""
-    listing = subprocess.run(["git", "-C", ROOT, "ls-tree", "-r", "HEAD"],
-                             capture_output=True, text=True, check=True).stdout
-    kept = [line for line in listing.splitlines()
-            if not line.split("\t", 1)[-1].startswith("eval/")]
-    return hashlib.sha256("".join(line + "\n" for line in kept).encode()).hexdigest()
+    """The digest of the graded artefact, defined once in treedigest.py for all three callers."""
+    return product_digest()
 
 
 DIGEST = None  # the product tree digest of the run, set by main() before any stage records
