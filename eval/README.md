@@ -1,14 +1,16 @@
 # Evaluation harness
 
-Grades this lab against the criteria documents committed alongside it. The runner is
-`crew-systems/eval-starter/run.mjs`, copied here unmodified: Node standard library only, no
-install step.
+Grades this lab against the criteria documents committed alongside it. The runner is `run.py`,
+this repository's own: Python standard library only, no install step, and no Node. It was written
+after the same job was done by a copied module from a private, unlicensed repository — a copy whose
+provenance could not travel with a public release. The report schema is unchanged; `tool` now reads
+`realm-eval`.
 
 ```sh
 cd eval
 python3 collect.py               # writes reads/*.txt and artefact.txt for HEAD
 python3 collect.py --rebuild     # also proves a clean clone reaches GATES 6/6
-node run.mjs --strict            # report.json and report.md beside the criteria
+python3 run.py --strict          # report.json and report.md beside the criteria
 ```
 
 ## The rule this enforces
@@ -73,7 +75,7 @@ the mutated copy.
 ## The committed reads are one run, not a permanent pass
 
 `reads/`, `report.json`, `report.md` and `artefact.txt` in the repository are the record of the
-run named in the report. They are pinned to that commit on purpose: running `node run.mjs` at a
+run named in the report. They are pinned to that commit on purpose: running `python3 run.py` at a
 later commit reports every collected read as stale until `python3 collect.py` is run again. A
 score is a measurement of a moment, and the harness is built so that it cannot quietly be
 carried forward.
