@@ -1,7 +1,7 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit
-# commit: f871153e6f381e4989931e51d2a5f66216260633
+# commit: 8fc34aad90e4d142a93e13ca6f30c1242d3ff685
 # exit: 0
-# seconds: 0.1
+# seconds: 0.2
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
