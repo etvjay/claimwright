@@ -86,3 +86,41 @@ reports keep their meaning. J18 is graded by the criteria that already exist: if
 changes behaviour, they fail without anyone editing them. J1–J17 and J19–J20 are new criteria over
 the registry's own read; the refusing cases are graded by their message, not by the absence of a
 crash.
+
+## Amendment, 2026-12-17: what the spike changed
+
+Nothing here was built; this records what was learned before it is, because two of the paragraphs
+above are now wrong.
+
+**J1 is amended.** A package cannot read `cur`: realm context is minted by a realm, and a function
+outside one cannot call `cur.Previous()`. So the registry takes the requester as an argument, and
+the obligation moves to the calling realm — establish it from `cur`, never from a caller-supplied
+argument. J6's authority still holds, and the check now happens in the realm that passes it.
+
+**The state machine works as a package.** A spike (`p/`-style package holding a `Registry` value in
+a realm variable) showed both things that mattered: state written in one transaction is read back in
+the next, and a refusal keeps its exact message across the boundary, so `revive`-based assertions
+survive. It also settled an ordering question the criteria left open: authority is checked before
+state, so the same refusal comes back whether the job is pending, accepted or canceled, and a
+stranger learns nothing by probing. J16 is that decision, and it is graded.
+
+**Delivery is blocked on module layout, not on design.** Importing the registry into
+`evidence_gateway` requires it to resolve locally, and v1.8.1 resolves local modules only through a
+`gnowork.toml`. A workspace at the repository root makes `gnodev` detect that root and walk into the
+vendored gno source under `.tools/`, where it panics on example packages before the node is ready:
+with the workspace file the chain gates fail, without it they pass. A nested package inside the
+evidence module hits the other side of the same limit — `gno test` resolves one directory, and the
+import is not resolved locally at all, so it goes to the network and fails.
+
+Two ways forward, both infrastructure rather than product:
+
+- **Move the toolchain out of the repository** (the default `$REALM_HOME`, not `.tools/`) and keep
+  the workspace. Cleanest reuse: one registry, many realms. Touches `setup.py`, `verify.py`, the CI
+  cache and the rebuild stage.
+- **Keep the registry inside the consuming module** and check for drift where a second realm adopts
+  it. No workspace, no toolchain move, and reuse becomes copy-plus-verification, which is honest but
+  is not what J20 claims.
+
+Until one is chosen, `evidence_gateway` is untouched and all 80 criteria still pass, which is the
+one thing the milestone could not afford to break.
+
