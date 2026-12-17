@@ -1,0 +1,40 @@
+# command: sh $REPO/eval/skills.sh
+# artefact: c466d9e686e9ea7e0bcbe7fe19a9b614d93a5c6a4a5ffa126323694788a3abef
+# commit: 7ac22a16162cd35d5774e6fe261675131e668d29
+# exit: 0
+# seconds: 37.0
+agent-capsules/drifted-runtime.sh: exit 1 as expected
+agent-capsules/validate.sh: exit 0 as expected
+agent-capsules: examples and quotes agree
+agent-permissions/authority-refused.sh: exit 1 as expected
+agent-permissions/authority-removed.sh: exit 0 as expected
+agent-permissions: examples and quotes agree
+authorized-relay/allowlisted-feed.sh: exit 0 as expected
+authorized-relay/unlisted-source.sh: exit 1 as expected
+authorized-relay: examples and quotes agree
+json-projection/found.sh: exit 0 as expected
+json-projection/null-is-not-missing.sh: exit 1 as expected
+json-projection: examples and quotes agree
+keeper-scheduling/repeat.sh: exit 1 as expected
+keeper-scheduling/skip.sh: exit 0 as expected
+keeper-scheduling: examples and quotes agree
+long-running-jobs/late-result-refused.sh: exit 1 as expected
+long-running-jobs/missed-window.sh: exit 0 as expected
+long-running-jobs/resume-after-kill.sh: exit 0 as expected
+long-running-jobs: examples and quotes agree
+pod-operations/busy-port.sh: exit 1 as expected
+pod-operations/start.sh: exit 0 as expected
+pod-operations: examples and quotes agree
+realm-composition/realm-is-refused.sh: exit 1 as expected
+realm-composition/user-opens-a-job.sh: exit 0 as expected
+realm-composition: examples and quotes agree
+realm-eval/earns-a-point.sh: exit 0 as expected
+realm-eval/silent-check.sh: exit 1 as expected
+realm-eval: examples and quotes agree
+realm-jobs/authority-removed.sh: exit 1 as expected
+realm-jobs/authorized-fulfiller.sh: exit 0 as expected
+realm-jobs: examples and quotes agree
+typed-decisions/golden-vectors.sh: exit 0 as expected
+typed-decisions/out-of-range-refused.sh: exit 1 as expected
+typed-decisions: examples and quotes agree
+SKILLS 11/11
