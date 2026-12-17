@@ -1,0 +1,49 @@
+{
+  "capsule": 1,
+  "purpose": "Demonstrate the scoped tool broker: one call allowed, one refused and recorded.",
+  "entry": "demo_worker.py",
+  "runtime": {
+    "release": "v1.0.0",
+    "source_commit": "0000000000000000000000000000000000000000"
+  },
+  "capabilities": {
+    "chain": {
+      "query": [
+        "vm/qrender"
+      ],
+      "transaction": [
+        "Fulfill"
+      ],
+      "transaction_authority": false
+    },
+    "network": false,
+    "model": false,
+    "filesystem": {
+      "read": [
+        "./fixtures"
+      ]
+    },
+    "secrets": [],
+    "tools": [
+      "text:upper"
+    ]
+  },
+  "schemas": {
+    "input": {
+      "text": "string"
+    },
+    "output": {
+      "summary": "object"
+    }
+  },
+  "fixtures": {
+    "accept": "fixtures/accept.json",
+    "reject": "fixtures/reject.json"
+  },
+  "evaluation": {
+    "checks": [
+      "the permitted call succeeds",
+      "the unlisted call is refused"
+    ]
+  }
+}

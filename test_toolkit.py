@@ -7,6 +7,7 @@ that the parts that can be checked offline are checked offline.
 
 import contextlib
 import io
+import shutil
 import subprocess
 import json
 import re
@@ -15,7 +16,7 @@ import pathlib
 import tempfile
 import unittest
 
-from realm import capsule, chain, cli, envelope as envelopes, evalharness, pod, project
+from realm import capsule, chain, cli, envelope as envelopes, evalharness, pod, project, tools
 from realm import projection, toolchain
 
 STARTER = pathlib.Path(__file__).resolve().parent / "realm" / "templates" / "agreement"
@@ -83,6 +84,18 @@ class CapsuleTests(unittest.TestCase):
                 manifest["capabilities"]["model"] = {**policy, **override}
                 problems = capsule.validate(manifest)
                 self.assertTrue(any(needle in problem for problem in problems), (needle, problems))
+
+    def test_a_tool_grant_must_name_a_registered_tool(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["tools"] = ["text:upper"]
+        self.assertEqual(capsule.validate(manifest), [])
+        for grant, needle in ((["chain:transfer"], "not a tool in the broker's registry"),
+                              (["text:*"], "never patterns"),
+                              ("text:upper", "must be a list of tool names")):
+            with self.subTest(grant=grant):
+                manifest["capabilities"]["tools"] = grant
+                problems = capsule.validate(manifest)
+                self.assertTrue(any(needle in problem for problem in problems), (grant, problems))
 
     def test_a_complete_model_policy_validates(self):
         manifest = starter_manifest()
@@ -515,6 +528,78 @@ class EnvelopePodTests(unittest.TestCase):
         problems = envelopes.validate_binding(envelope_path, binding_path, result,
                                               capsule_path=capsule_path)
         self.assertTrue(any("citations" in problem for problem in problems), problems)
+
+    def test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call(self):
+        demo = pathlib.Path(__file__).resolve().parent / "examples" / "mcp"
+        capsule_path = demo / "capsule.json"
+        manifest = json.loads(capsule_path.read_text())
+        capsule_bytes = capsule_path.read_bytes()
+        envelope = envelopes.new(
+            chain="local", realm="gno.land/r/me/app", job="7",
+            capsule_digest=envelopes.digest_bytes(capsule_bytes),
+            input_digest=envelopes.file_digest(self.INPUT),
+            requester="g1requester", action="Fulfill", grant="grant-abc",
+            deadline="2099-01-01T00:00:00Z", attempt=1,
+            budget_seconds=10.0, budget_bytes=4096, capsule=manifest,
+            capsule_digest_for_check=envelopes.digest_bytes(capsule_bytes),
+        )
+        envelope_path = self.root / "demo-envelope.json"
+        envelope_path.write_bytes(envelopes.canonical(envelope))
+        result = pod.run(envelope_path, capsule_path, out_dir=self.root / "demo")
+        self.assertEqual(result["verdict"], "pass")
+        # The denial is a value the run reports, not a crash it hides.
+        self.assertEqual(result["tools"]["allowed"], 1)
+        self.assertEqual(result["tools"]["denied"], 1)
+        self.assertEqual(result["tools"]["denials"][0]["tool"], "fixture:read")
+        self.assertIn("not named in capabilities.tools",
+                      result["tools"]["denials"][0]["rule"])
+        self.assertEqual(result["tools"]["policy_digest"],
+                         tools.policy_from_manifest(manifest)["digest"])
+        shown = json.loads((self.root / "demo" / "mcp-demo.json").read_text())
+        self.assertEqual(shown["tools_listed"], ["text:upper"])
+        self.assertTrue(shown["permitted"])
+
+    @unittest.skipUnless(shutil.which("docker"), "docker is not installed on this host")
+    def test_container_mode_enforces_what_it_says_and_claims_nothing_more(self):
+        npm = self.worker("npm.py", "print('ok')\n")
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "container",
+                         worker=npm, mode=pod.CONTAINER_MODE)
+        self.assertEqual(result["verdict"], "pass", result["reason"])
+        self.assertEqual(result["mode"], "container")
+        self.assertIn("ok", (self.root / "container" / "stdout.bin").read_text())
+        lists = result["isolation"]
+        self.assertEqual(lists["enforced"], pod.ENFORCED_CONTAINER)
+        self.assertEqual(lists["not_enforced"], pod.NOT_ENFORCED_CONTAINER)
+        self.assertNotEqual(lists["enforced"], pod.ENFORCED)
+        self.assertIn("attestation", " ".join(lists["not_enforced"]))
+        self.assertIn("read-only", " ".join(lists["enforced"]))
+
+    @unittest.skipUnless(shutil.which("docker"), "docker is not installed on this host")
+    def test_container_mode_stops_a_write_and_a_connection(self):
+        cases = {
+            "write": "open('/etc/realm-probe','w').write('x')\n",
+            "connect": "import socket\n"
+                       "s=socket.socket()\ns.settimeout(3)\n"
+                       "s.connect(('1.1.1.1',80))\nprint('connected')\n",
+        }
+        for name, body in cases.items():
+            with self.subTest(case=name):
+                worker = self.worker(f"{name}.py", body)
+                result = pod.run(self.envelope_path, self.CAPSULE,
+                                 out_dir=self.root / f"deny-{name}", worker=worker,
+                                 mode=pod.CONTAINER_MODE)
+                # Each attempt fails inside the container, and the reason names the control that
+                # stopped it: that is the enforcement observed, not described.
+                self.assertEqual(result["verdict"], "fail", (name, result["reason"]))
+                errors = (self.root / f"deny-{name}" / "stderr.bin").read_text()
+                expected = "Read-only file system" if name == "write" else "Network is unreachable"
+                self.assertIn(expected, errors, errors[-400:])
+
+    def test_an_unknown_mode_is_refused(self):
+        with self.assertRaises(pod.PodError) as caught:
+            pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "nope",
+                    mode="vm")
+        self.assertIn("unknown mode", str(caught.exception))
 
     def test_a_binding_from_the_wrong_capsule_is_refused(self):
         _, capsule_path, envelope_path = self.policy_envelope()

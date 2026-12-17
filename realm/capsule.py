@@ -13,7 +13,7 @@ SCHEMA = 1
 REQUIRED = ("capsule", "purpose", "entry", "runtime", "capabilities", "schemas",
             "fixtures", "evaluation")
 RUNTIME_REQUIRED = ("release", "source_commit")
-CAPABILITIES = ("chain", "network", "model", "filesystem", "secrets")
+CAPABILITIES = ("chain", "network", "model", "filesystem", "secrets", "tools")
 # Authority over value is not a capability a capsule may hold by default: the realm's
 # deterministic rule settles, and a named person approves. A manifest that asks for it
 # is refused before anything runs.
@@ -69,6 +69,26 @@ def policy_digest(manifest) -> str | None:
         return None
     canonical = json.dumps(model, sort_keys=True, separators=(",", ":")).encode()
     return "sha256:" + hashlib.sha256(canonical).hexdigest()
+
+
+def _tool_grants(tools):
+    """Check the tool grants: names from the broker's registry, and nothing wider than a name."""
+    if tools is None:
+        return []
+    from . import tools as broker
+    if not isinstance(tools, list):
+        return ["capabilities.tools must be a list of tool names, not a single name or a pattern"]
+    problems = []
+    for name in tools:
+        if not isinstance(name, str):
+            problems.append(f"capabilities.tools names a non-string tool: {name!r}")
+        elif any(mark in name for mark in ("*", "?", ":")) and name not in broker.REGISTRY:
+            problems.append(f"capabilities.tools names {name!r}, which is not a tool in the "
+                            f"broker's registry: grants are exact names, never patterns")
+        elif name not in broker.REGISTRY:
+            problems.append(f"capabilities.tools names {name!r}, which is not a tool in the "
+                            f"broker's registry")
+    return problems
 
 
 def _model_policy(model):
@@ -141,6 +161,7 @@ def validate(manifest):
         problems.append("capabilities must be an object")
     if isinstance(capabilities, dict):
         problems.extend(_model_policy(capabilities.get("model")))
+        problems.extend(_tool_grants(capabilities.get("tools")))
     fields = dict(_walk(manifest))
     for path, why in FORBIDDEN:
         if fields.get(path):

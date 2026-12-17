@@ -1499,6 +1499,58 @@
         "run": "./read.sh unit \"test_an_ai_result_without_citations_cannot_bind\" \"test_a_binding_whose_citations_were_edited_is_refused\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "RA5",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "A scoped MCP server runs a tool the capsule names and refuses one it does not, and the refusal reaches the pod result with the rule that produced it",
+      "observe": "the demo capsule calls text:upper (permitted) and fixture:read (not named); pod-result.json carries both outcomes",
+      "threshold": "the run passes, tools.allowed is 1, tools.denied is 1, and the denial names fixture:read and 'not named in capabilities.tools'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RA6",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "Discovery shows only what is permitted: tools/list returns the granted tools and nothing else",
+      "observe": "the demo's mcp-demo.json records tools_listed while the broker's registry holds two tools",
+      "threshold": "tools_listed is exactly [text:upper], so the client cannot enumerate what it may not call",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RA7",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "Container mode exists as a second pod mode with its own enforced and not-enforced lists, and they differ from the local mode's",
+      "observe": "the container test runs a worker under --mode container and reads the isolation block and mode field",
+      "threshold": "mode is container, the two lists are the container ones, and attestation appears in not_enforced",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_container_mode_enforces_what_it_says_and_claims_nothing_more\"",
+        "timeoutMs": 180000
+      }
+    },
+    {
+      "id": "RA8",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "The container stops a write outside its output mount and a network connection, and the worker's own stderr names the control that stopped it",
+      "observe": "two workers attempt /etc write and an outbound connect under --mode container",
+      "threshold": "both runs fail, stderr carries 'Read-only file system' for the first and 'Network is unreachable' for the second, and an unknown mode is refused before anything runs",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_container_mode_stops_a_write_and_a_connection\" \"test_an_unknown_mode_is_refused\"",
+        "timeoutMs": 180000
+      }
     }
   ]
 }

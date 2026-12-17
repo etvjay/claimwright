@@ -573,6 +573,7 @@ def cmd_envelope(args):
 def cmd_pod(args):
     try:
         result = pod.run(args.envelope, args.capsule, out_dir=args.out,
+                         mode=getattr(args, "mode", pod.MODE),
                          worker=args.worker, producer=args.producer)
     except pod.PodError as error:
         print(str(error), file=sys.stderr)
@@ -588,8 +589,14 @@ def cmd_pod(args):
         print(f"verdict   {result['verdict']} ({result['reason']})")
         print(f"evidence  {result['evidence_digest']} · {result['duration_seconds']}s · "
               f"{result['peak_rss_kb']} kB peak")
+        for denial in result.get("tools", {}).get("denials", []):
+            print(f"denied    {denial['tool']} — {denial['rule']}")
+        for layer in result["isolation"]["not_enforced"]:
+            print(f"not enforced  {layer}")
         print(f"record    {pathlib.Path(args.out or 'podrun') / 'pod-result.json'}")
-    return {"pass": 0, "fail": 1, "blocked": 3}.get(result["verdict"], 1)
+    # A refusal is its own exit code, the same one a worker uses to refuse: a script that treats
+    # "1" as "retry" must not retry a refusal.
+    return {"pass": 0, "fail": 1, "blocked": 3, "refused": 3}.get(result["verdict"], 1)
 
 
 # -------------------------------------------------------------------------------------- main
@@ -721,6 +728,8 @@ def build_parser():
     pod_run.add_argument("--out", default="podrun")
     pod_run.add_argument("--worker", help="override the capsule's entry point")
     pod_run.add_argument("--producer")
+    pod_run.add_argument("--mode", default=pod.MODE, choices=pod.MODES,
+                         help="local-process (default) or container")
     pod_run.add_argument("--json", action="store_true")
     pod_run.set_defaults(func=cmd_pod)
 

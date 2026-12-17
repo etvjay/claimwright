@@ -1,0 +1,11 @@
+{
+  "tools_listed": [
+    "text:upper"
+  ],
+  "permitted": true,
+  "denied": {
+    "tool": "fixture:read",
+    "rule": "not named in capabilities.tools",
+    "code": -32001
+  }
+}

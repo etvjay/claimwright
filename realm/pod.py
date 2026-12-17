@@ -20,18 +20,44 @@ from pathlib import Path
 
 from . import capsule as capsules
 from . import envelope as envelopes
+from . import tools as broker
 
 MODE = "local-process"
+CONTAINER_MODE = "container"
+MODES = (MODE, CONTAINER_MODE)
+# A tag, not a digest: pinning the image by digest is what a claim of reproducibility would need,
+# and this mode does not make that claim. The `not_enforced` list says so in the result.
+CONTAINER_IMAGE = "python:3.12-slim"
 ENFORCED = [
     "capsule digest, permitted action and deadline checked before the process starts",
     "child environment scrubbed to an allowlist; secrets supplied as references only",
+    "tool calls through the broker filtered to the capsule's capabilities.tools and logged",
     "wall-clock and output limits enforced on the child",
 ]
 NOT_ENFORCED = [
     "filesystem sandboxing: the child can read anything this user can read",
     "network egress control: the pod does not stand between the child and the network",
+    "an in-process tool call that bypasses the broker: the worker can import anything",
     "kernel isolation, containers or a TEE",
     "attestation of any kind",
+]
+# The container mode's own lists. It enforces more than the local one and still claims nothing about
+# attestation, the image digest, or the kernel it shares.
+ENFORCED_CONTAINER = [
+    "a read-only container root: the worker cannot write outside its output mount",
+    "no network namespace at all (`--network none`)",
+    "memory and pid limits on the container, plus the wall-clock and output limits",
+    "only three mounts: the output directory (rw), the entry point (ro), the capsule (ro)",
+    "the same environment allowlist as the local mode; secrets still references only",
+    "tool calls through the broker filtered to the capsule's capabilities.tools and logged",
+]
+NOT_ENFORCED_CONTAINER = [
+    f"image pinning by digest: the image is the tag {CONTAINER_IMAGE}, which can move",
+    "a hardened seccomp or AppArmor profile: the container runs the default one",
+    "kernel isolation beyond namespaces: the container shares this host's kernel",
+    "attestation of any kind: nothing measures the image or the host",
+    "protection from a kernel-level exploit escaping the container",
+    "an in-process tool call that bypasses the broker: the worker can import anything",
 ]
 ENV_KEEP = ("PATH", "LANG", "LC_ALL", "TZ")
 # A worker that exits with this code refused. A failure may be retried; a refusal may not, because
@@ -65,7 +91,7 @@ def preflight(envelope_path, capsule_path, now: datetime | None = None):
 
 
 def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
-        now: datetime | None = None):
+        now: datetime | None = None, mode: str = MODE):
     envelope, manifest, digest, problems = preflight(envelope_path, capsule_path, now)
     if problems:
         raise PodError("refusing to run:\n  " + "\n  ".join(problems))
@@ -76,6 +102,8 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
     if not entry.is_file():
         raise PodError(f"the capsule's entry point {entry} does not exist")
 
+    if mode not in MODES:
+        raise PodError(f"unknown mode {mode!r}: the pod runs in {', '.join(MODES)}")
     out = Path(out_dir or "podrun")
     out.mkdir(parents=True, exist_ok=True)
     earlier = out / "pod-result.json"
@@ -92,11 +120,13 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
     budget = envelope["budget"]
     limit_seconds = float(budget["max_seconds"])
     limit_bytes = int(budget["max_output_bytes"])
-    child_env = environment(envelope, manifest, digest, capsule_dir)
+    tool_policy = broker.policy_from_manifest(manifest)
+    (out / "tool-policy.json").write_text(json.dumps(tool_policy, indent=2) + "\n")
+    child_env = environment(envelope, manifest, digest, capsule_dir, out=out)
     log_path = out / "pod.log"
 
     _log(log_path, "start", envelope_digest=envelopes.envelope_digest(envelope),
-         capsule_digest=digest, entry=str(entry), cwd=str(out), mode=MODE,
+         capsule_digest=digest, entry=str(entry), cwd=str(out), mode=mode,
          env=[k for k in sorted(child_env) if k.startswith("REALM_")],
          limits={"max_seconds": limit_seconds, "max_output_bytes": limit_bytes})
 
@@ -104,9 +134,9 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
     rss_before = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     timed_out = False
     try:
-        completed = subprocess.run([sys.executable, str(entry)],
-                                   input=envelopes.canonical(envelope),
-                                   cwd=str(out), env=child_env,
+        argv, run_cwd, run_env = _invocation(mode, entry, out, capsule_dir, child_env)
+        completed = subprocess.run(argv, input=envelopes.canonical(envelope),
+                                   cwd=str(run_cwd), env=run_env,
                                    capture_output=True, timeout=limit_seconds)
         code, body, errors = completed.returncode, completed.stdout, completed.stderr
     except subprocess.TimeoutExpired as expiry:
@@ -138,7 +168,7 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
 
     result = {
         "protocol": "realm-pod-result/1",
-        "mode": MODE,
+        "mode": mode,
         "envelope_digest": envelopes.envelope_digest(envelope),
         "capsule_digest": digest,
         "producer": producer or envelope.get("producer"),
@@ -156,15 +186,52 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
         "output": {"bytes": len(body), "kept": len(kept_body), "truncated": truncated},
         "checks": {"preflight": "passed", "limits": {"max_seconds": limit_seconds,
                                                      "max_output_bytes": limit_bytes}},
-        "isolation": {"mode": MODE, "enforced": ENFORCED, "not_enforced": NOT_ENFORCED},
+        "isolation": {"mode": mode,
+                      "enforced": ENFORCED if mode == MODE else ENFORCED_CONTAINER,
+                      "not_enforced": NOT_ENFORCED if mode == MODE else NOT_ENFORCED_CONTAINER},
         # Named so a reader can tell two runs under different ceilings apart without the manifest.
         "policy": _policy_block(manifest),
+        # The broker's log, summarised: what was called, what was refused, and the policy that
+        # decided it. A denial a reader cannot find is a denial that did not happen.
+        "tools": broker.summarise(broker.load_log(out / "tools.jsonl")),
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     (out / "pod-result.json").write_text(json.dumps(result, indent=2) + "\n")
     _log(log_path, "finished", verdict=verdict, exit=code, duration_seconds=round(duration, 4),
          peak_rss_kb=peak_rss, truncated=truncated, evidence_digest=result["evidence_digest"])
     return result
+
+
+def _invocation(mode, entry, out, capsule_dir, child_env):
+    """The argv, working directory and environment for whichever mode was asked for."""
+    if mode == MODE:
+        return [sys.executable, str(entry)], out, child_env
+    mounts = ["-v", f"{Path(out).resolve()}:/work",
+              "-v", f"{Path(entry).resolve()}:/entry.py:ro",
+              "-v", f"{Path(capsule_dir).resolve()}:/capsule:ro"]
+    argv = ["docker", "run", "--rm", "-i", "--network", "none", "--read-only",
+            "--tmpfs", "/tmp", "--memory", "256m", "--pids-limit", "64",
+            *mounts, "-w", "/work"]
+    for name, value in sorted(child_env.items()):
+        if name.startswith("REALM_"):
+            argv += ["-e", f"{name}={value}"]
+    # The paths the child sees are the mount points, not the host's.
+    for name in ("REALM_PROJECT", "REALM_TOOL_POLICY", "REALM_TOOL_LOG"):
+        if name in child_env:
+            argv += ["-e", f"{name}={_in_container(name, child_env[name], out, capsule_dir)}"]
+    argv += [CONTAINER_IMAGE, "python", "/entry.py"]
+    return argv, out, {"PATH": child_env.get("PATH", "/usr/local/bin:/usr/bin:/bin")}
+
+
+def _in_container(name, value, out, capsule_dir):
+    path = Path(value).resolve()
+    for host, mounted in ((Path(capsule_dir).resolve(), "/capsule"),
+                          (Path(out).resolve(), "/work")):
+        try:
+            return mounted + "/" + str(path.relative_to(host))
+        except ValueError:
+            continue
+    return value
 
 
 def _policy_block(manifest):
@@ -179,7 +246,7 @@ def _policy_block(manifest):
             "on_refusal": model.get("on_refusal")}
 
 
-def environment(envelope, manifest, capsule_digest, capsule_dir) -> dict:
+def environment(envelope, manifest, capsule_digest, capsule_dir, out=None) -> dict:
     """The child's environment: an allowlist, the invocation, and references only."""
     child = {name: os.environ[name] for name in ENV_KEEP if name in os.environ}
     child.update({
@@ -191,6 +258,11 @@ def environment(envelope, manifest, capsule_digest, capsule_dir) -> dict:
         "REALM_ACTION": str(envelope.get("action", "")),
         "REALM_PROJECT": str(capsule_dir),
     })
+    if out is not None:
+        child.update({
+            "REALM_TOOL_POLICY": str(Path(out).resolve() / "tool-policy.json"),
+            "REALM_TOOL_LOG": str(Path(out).resolve() / "tools.jsonl"),
+        })
     declared = ((manifest.get("capabilities") or {}).get("secrets") or [])
     for name in declared:
         # A reference, never a value: the pod has no secret store and does not pretend to.
