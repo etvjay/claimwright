@@ -1,6 +1,6 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit test_longjob test_keeper
-# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
-# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
+# artefact: fe567a54f766bab47b307a3ae599a9f319f0e551459fee77b56996bab39b0910
+# commit: d95e8b09acd28a1f96013571c16ab19672a46618
 # exit: 0
 # seconds: 5.4
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
@@ -143,6 +143,6 @@ test_missed_windows_are_the_gaps_before_now (test_keeper.WindowTests.test_missed
 test_since_after_now_is_refused (test_keeper.WindowTests.test_since_after_now_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 138 tests in 5.286s
+Ran 138 tests in 5.302s
 
 OK

@@ -1,11 +1,11 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
-# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
+# artefact: fe567a54f766bab47b307a3ae599a9f319f0e551459fee77b56996bab39b0910
+# commit: d95e8b09acd28a1f96013571c16ab19672a46618
 # exit: 0
-# seconds: 1.7
+# seconds: 2.0
 === RUN   TestFinanceBattery
 FINANCE 6/6
---- PASS: TestFinanceBattery (0.01s)
+--- PASS: TestFinanceBattery (0.02s)
 --- GAS:  4691069
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
@@ -35,7 +35,7 @@ FINANCE 6/6
 --- PASS: TestDuplicateKeyIsRefused (0.00s)
 --- GAS:  878490
 === RUN   TestTransferRefusesInsufficientBalance
---- PASS: TestTransferRefusesInsufficientBalance (0.00s)
+--- PASS: TestTransferRefusesInsufficientBalance (0.01s)
 --- GAS:  1025090
 === RUN   TestWithdrawCannotGoNegative
 --- PASS: TestWithdrawCannotGoNegative (0.00s)
@@ -44,7 +44,7 @@ FINANCE 6/6
 --- PASS: TestOnlyTheControllerCanMoveAnAccount (0.01s)
 --- GAS:  1240248
 === RUN   TestRenderShowsTotalsAndOneAccountsJournal
---- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.01s)
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.03s)
 --- GAS:  10285762
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
@@ -56,28 +56,28 @@ FINANCE 6/6
 --- PASS: TestP2StrangerCannotRequestAPayout (0.00s)
 --- GAS:  540964
 === RUN   TestP3RequestRecordsWhatWasPromised
---- PASS: TestP3RequestRecordsWhatWasPromised (0.00s)
+--- PASS: TestP3RequestRecordsWhatWasPromised (0.01s)
 --- GAS:  656364
 === RUN   TestP4RepeatReturnsTheSameJobAndCreatesOne
---- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne (0.00s)
+--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne (0.02s)
 --- GAS:  686118
 === RUN   TestP5ReusedKeyForADifferentAmountIsRefused
---- PASS: TestP5ReusedKeyForADifferentAmountIsRefused (0.00s)
+--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused (0.01s)
 --- GAS:  742430
 === RUN   TestP6BadAmountOrPayeeIsRefused
 --- PASS: TestP6BadAmountOrPayeeIsRefused (0.00s)
 --- GAS:  625406
 === RUN   TestP7OnlyThePayeeSettles
---- PASS: TestP7OnlyThePayeeSettles (0.00s)
+--- PASS: TestP7OnlyThePayeeSettles (0.01s)
 --- GAS:  875946
 === RUN   TestP8SettlementPostsOnePairAndPays
---- PASS: TestP8SettlementPostsOnePairAndPays (0.00s)
+--- PASS: TestP8SettlementPostsOnePairAndPays (0.01s)
 --- GAS:  1160012
 === RUN   TestP9DoubleSubmissionSettlesOnce
---- PASS: TestP9DoubleSubmissionSettlesOnce (0.01s)
+--- PASS: TestP9DoubleSubmissionSettlesOnce (0.03s)
 --- GAS:  1249618
 === RUN   TestP10LatePaymentIsExpiredNotPaid
---- PASS: TestP10LatePaymentIsExpiredNotPaid (0.00s)
+--- PASS: TestP10LatePaymentIsExpiredNotPaid (0.03s)
 --- GAS:  1377568
 === RUN   TestP11InsufficientBalanceIsRefused
 --- PASS: TestP11InsufficientBalanceIsRefused (0.00s)
@@ -87,10 +87,10 @@ FINANCE 6/6
 --- GAS:  881534
 === RUN   TestP13ReconciliationCountsEachSettlementOnce
 reconcile payments=12 paid=4 legs=8 unpaired=0
---- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.05s)
 --- GAS:  9188705
 === RUN   TestP14LegsCarryThePaymentKeyAndBalance
---- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.00s)
+--- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.01s)
 --- GAS:  1249901
 === RUN   TestP15OnlyThePayerCancelsAPromise
 --- PASS: TestP15OnlyThePayerCancelsAPromise (0.00s)
@@ -120,9 +120,9 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
 === RUN   TestT9ACapsuleProposesAndAPersonApproves
---- PASS: TestT9ACapsuleProposesAndAPersonApproves (0.00s)
+--- PASS: TestT9ACapsuleProposesAndAPersonApproves (0.01s)
 --- GAS:  2203985
 === RUN   TestT10ACapsuleProposalRefusesWhatItCannotMean
 --- PASS: TestT10ACapsuleProposalRefusesWhatItCannotMean (0.00s)
 --- GAS:  4326883
-ok      . 	1.63s
+ok      . 	1.93s

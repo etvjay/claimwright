@@ -1,11 +1,12 @@
 # command: /usr/bin/python3 $REPO/eval/deploy.py
-# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
-# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
+# artefact: fe567a54f766bab47b307a3ae599a9f319f0e551459fee77b56996bab39b0910
+# commit: d95e8b09acd28a1f96013571c16ab19672a46618
 # exit: 0
 # seconds: 7.2
 CASE plan PASS: order approvals -> disputes -> evidence -> grants -> schedule -> agreement, estimate 3654000ugnot
 CASE dry-run PASS: no transactions, 6 commands printed, stage kept
+CASE libs PASS: one step; the realm imports gno.land/p/g14x56uhrzmnqhvx5hd3y460jjcyfacv0wmg6nwg/... which a republication reuses
 CASE no-key PASS: a mainnet broadcast needs REALM_MAINNET_OK=1 in the environment; the deploy path is exercised on the testnet f
 CASE broadcast PASS: heights 5, 7, 9, 11, 13, 15 -> approvals, disputes, evidence, grants, schedule, agreement
 CASE render PASS: the deployed realm answered height: 0 data: id=0 state= clause=Accept the report if the measured value is at most 100. accepted=
-DEPLOY 5/5
+DEPLOY 6/6

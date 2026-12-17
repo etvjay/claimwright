@@ -1,8 +1,8 @@
 # command: sh $REPO/demo/run.sh
-# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
-# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
+# artefact: fe567a54f766bab47b307a3ae599a9f319f0e551459fee77b56996bab39b0910
+# commit: d95e8b09acd28a1f96013571c16ab19672a46618
 # exit: 0
-# seconds: 30.5
+# seconds: 30.7
 
 ===== 1. the environment this runs in
 realm 0.1.0
@@ -29,14 +29,14 @@ tests
 worker.py
 
 ===== 3. request, worker, accepted result, one rejected case: the project's own four gates
-GATE format  PASS (exit 0, 0.06s)
-GATE lint    PASS (exit 0, 1.7s)
+GATE format  PASS (exit 0, 0.05s)
+GATE lint    PASS (exit 0, 1.66s)
 GATE unit    PASS (exit 0, 1.46s)
-GATE chain   PASS (exit 0, 4.87s)
+GATE chain   PASS (exit 0, 4.75s)
 GATES 4/4
 
 ===== 4. the same primitives on the evidence battery, one case at a time
-CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1556qny67qrja8qq033kqda4vqwfmh4zq4ygmrf", "deadline_height": "35"}
+CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1m87zyjydmasl6dux7mgrre6y3fytcxu2ptr5ew", "deadline_height": "35"}
 CASE authorized-fulfillment-accepted PASS: {"id": "1", "state": "fulfilled", "mode": "fixture", "independent": "review", "model_decision": "review", "accepted": "1"}
 CASE duplicate-rejected PASS: duplicate left accepted state unchanged
 CASE late-result-rejected PASS: result submitted after deadline_height was rejected
@@ -46,12 +46,12 @@ CASES 26/26
 
 ===== 5. a rejected case leaves a bundle you can replay
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.73s)
-GATE unit    PASS (exit 0, 1.45s)
-GATE chain   FAIL (exit 1, 4.27s)
-replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T215205Z-chain.json
+GATE lint    PASS (exit 0, 1.78s)
+GATE unit    PASS (exit 0, 1.53s)
+GATE chain   FAIL (exit 1, 4.24s)
+replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T223605Z-chain.json
 GATES 3/4
-bundle: 20261217T215205Z-chain.json
+bundle: 20261217T223605Z-chain.json
   command: ['/usr/bin/python3', '/tmp/realm-demo/broken/tests/chain.py']
   exit: 1
   name: chain
@@ -60,6 +60,6 @@ bundle: 20261217T215205Z-chain.json
 CASE acceptance FAIL: {"worker": null, "state": "pending", "observed": "0"}
 CASE rejection PASS: {"refused": true, "reason": "unauthorized fulfiller", "state": "pending"}
 CASES 2/3
-  seconds: 4.27
+  seconds: 4.24
   source: 19 field(s)
   toolchain: 4 field(s)

@@ -1,12 +1,12 @@
 # command: /usr/bin/python3 $REPO/eval/onyx.py
-# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
-# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
+# artefact: fe567a54f766bab47b307a3ae599a9f319f0e551459fee77b56996bab39b0910
+# commit: d95e8b09acd28a1f96013571c16ab19672a46618
 # exit: 0
 # seconds: 0.0
-CHECK record PASS: onyx-1 gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement in 3 transactions: 1931594, 1931607, 1931615
-CHECK page PASS: the page names the package paths and every transaction hash
+CHECK record PASS: onyx-1 gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2 in 2 transactions: 1934074, 1934084, with 5 libraries referenced
+CHECK page PASS: the page names the package, the libraries and every transaction hash
 CHECK caveat PASS: the page no longer says it is undeployed
 CHECK readme PASS: the README names the deployed package path
-CHECK job PASS: job 2 was opened by g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff, accepted at observed 42 and closed at height 1932173
+CHECK job PASS: job 1 ran six transactions from 3 keys: the delegate reported, the countersignature decided, the contest closed as 'dismissed'
 CHECK refusal PASS: an address that was not the named fulfiller was refused on chain with "unauthorized fulfiller"
 ONYX 6/6
