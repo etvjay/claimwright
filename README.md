@@ -133,7 +133,7 @@ literal line from a collected read: [eval/README.md](eval/README.md) explains th
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
 clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 135 of the 136
-criteria — the 100.00 the report records in the lab and the 128-pass/1-blocked a hosted runner
+criteria — the 100.00 the report records in the lab and the 135-pass/1-blocked a hosted runner
 reads differ by exactly that one criterion, not by a rounding. CI runs the same sequence on a
 hosted runner for every push. To reproduce a grade, from the repository root:
 
