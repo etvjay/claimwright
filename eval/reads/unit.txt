@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit test_longjob test_keeper
-# artefact: 5bcc70fe8bf4b0845965e551ad21401de708d255eb6d9ab67835cdb9627e72da
-# commit: 647a79e8b0e00a5cc520c39f1afec404eaa9c1a2
+# artefact: bb9a7a26aaeef10fc0e91aa81c85190388c46ac4189b95bd03a5891398ce323c
+# commit: e6f421f527995b8ea4f83d34a827f6cce525c0e3
 # exit: 0
-# seconds: 1.9
+# seconds: 3.1
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
@@ -68,6 +68,8 @@ test_a_well_formed_envelope_validates_against_its_capsule (test_toolkit.Envelope
 test_an_action_the_capsule_does_not_permit_is_refused (test_toolkit.EnvelopePodTests.test_an_action_the_capsule_does_not_permit_is_refused) ... ok
 test_an_ai_result_without_citations_cannot_bind (test_toolkit.EnvelopePodTests.test_an_ai_result_without_citations_cannot_bind) ... ok
 test_an_unknown_mode_is_refused (test_toolkit.EnvelopePodTests.test_an_unknown_mode_is_refused) ... ok
+test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close (test_toolkit.EnvelopePodTests.test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close) ... ok
+test_broker_only_mode_removes_the_network_and_process_doors (test_toolkit.EnvelopePodTests.test_broker_only_mode_removes_the_network_and_process_doors) ... ok
 test_container_mode_enforces_what_it_says_and_claims_nothing_more (test_toolkit.EnvelopePodTests.test_container_mode_enforces_what_it_says_and_claims_nothing_more) ... ok
 test_container_mode_stops_a_write_and_a_connection (test_toolkit.EnvelopePodTests.test_container_mode_stops_a_write_and_a_connection) ... ok
 test_each_defect_is_refused_by_name (test_toolkit.EnvelopePodTests.test_each_defect_is_refused_by_name) ... ok
@@ -133,6 +135,6 @@ test_missed_windows_are_the_gaps_before_now (test_keeper.WindowTests.test_missed
 test_since_after_now_is_refused (test_keeper.WindowTests.test_since_after_now_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 128 tests in 1.849s
+Ran 130 tests in 2.984s
 
 OK
