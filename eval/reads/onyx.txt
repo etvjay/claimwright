@@ -1,10 +1,12 @@
 # command: /usr/bin/python3 $REPO/eval/onyx.py
-# artefact: f31c3ce511e06976cbbd98a9d9b0fbf055e84233f999e6b86e983feae87819ce
-# commit: dbf11c0a085473036c934f298d6428841ac42686
+# artefact: 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9
+# commit: a748797ff8fc856d717fa58247cd1c7d6087233d
 # exit: 0
 # seconds: 0.0
 CHECK record PASS: onyx-1 gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement in 3 transactions: 1931594, 1931607, 1931615
 CHECK page PASS: the page names the package paths and every transaction hash
 CHECK caveat PASS: the page no longer says it is undeployed
 CHECK readme PASS: the README names the deployed package path
-ONYX 4/4
+CHECK job PASS: job 2 was opened by g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff, accepted at observed 42 and closed at height 1932173
+CHECK refusal PASS: an address that was not the named fulfiller was refused on chain with "unauthorized fulfiller"
+ONYX 6/6
