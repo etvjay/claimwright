@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""The product tree digest: sha256 over git's own listing of every tracked path outside eval/.
+"""The product tree digest: sha256 over git's own listing of every tracked path outside eval/ and docs/.
+
+docs/ is the published copy of the page, written from the report. Counting it would make the page
+move the digest that the page reports, so republishing would invalidate the read that published it.
 
 One implementation, three callers: `collect.py` stamps it into every read, `read.sh` recomputes it
 to decide whether a read belongs to the tree under test, and `artefact.sh` prints it beside the
@@ -26,7 +29,7 @@ def tree_digest(root=ROOT):
     listing = subprocess.run(["git", "-C", root, "ls-tree", "-r", "HEAD"],
                              capture_output=True, text=True, check=True).stdout
     kept = [line for line in listing.splitlines()
-            if not line.split("\t", 1)[-1].startswith("eval/")]
+            if not line.split("\t", 1)[-1].startswith(("eval/", "docs/"))]
     return hashlib.sha256("".join(line + "\n" for line in kept).encode()).hexdigest()
 
 
