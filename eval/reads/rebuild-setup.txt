@@ -1,6 +1,6 @@
 # command: python3 setup.py (clean clone)
-# artefact: 9d15e7387f550a0bcefdf074241e8fe113d3e4dca8c0316a9b848161249d413a
-# commit: b0c1553f5d5c1d43e6d641ee396cdecea2d593dd
+# artefact: 59b500b3d939170f2256fed14f8ee5270c00eb1fc09c9d4f4fba141eef8fb1e6
+# commit: 46578a4a64965149fe321869c95f1d3addc16a3b
 # exit: 0
 # seconds: 0.2
 ok       gno_linux_amd64
