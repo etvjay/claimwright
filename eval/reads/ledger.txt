@@ -1,11 +1,11 @@
 # command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
-# artefact: bb9a7a26aaeef10fc0e91aa81c85190388c46ac4189b95bd03a5891398ce323c
-# commit: e6f421f527995b8ea4f83d34a827f6cce525c0e3
+# artefact: 1a3d92075682e10fc87138f6b6b45edf4eb8cc9f46e03c66065eb64d94268a82
+# commit: bd03c08f804a3c2db2a99faf160c1f4229603c18
 # exit: 0
-# seconds: 1.6
+# seconds: 1.7
 === RUN   TestFinanceBattery
 FINANCE 6/6
---- PASS: TestFinanceBattery (0.01s)
+--- PASS: TestFinanceBattery (0.03s)
 --- GAS:  4686429
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
@@ -14,7 +14,7 @@ FINANCE 6/6
 --- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.00s)
 --- GAS:  1957280
 === RUN   TestE3ReleaseOnFulfilledEvidencePaysOnce
---- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.00s)
+--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.01s)
 --- GAS:  4747176
 === RUN   TestE4StrangerCannotDispute
 --- PASS: TestE4StrangerCannotDispute (0.00s)
@@ -41,10 +41,10 @@ FINANCE 6/6
 --- PASS: TestWithdrawCannotGoNegative (0.00s)
 --- GAS:  896941
 === RUN   TestOnlyTheControllerCanMoveAnAccount
---- PASS: TestOnlyTheControllerCanMoveAnAccount (0.01s)
+--- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
 --- GAS:  1240248
 === RUN   TestRenderShowsTotalsAndOneAccountsJournal
---- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.01s)
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
 --- GAS:  10285762
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
@@ -87,7 +87,7 @@ FINANCE 6/6
 --- GAS:  881534
 === RUN   TestP13ReconciliationCountsEachSettlementOnce
 reconcile payments=12 paid=4 legs=8 unpaired=0
---- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.00s)
 --- GAS:  9188705
 === RUN   TestP14LegsCarryThePaymentKeyAndBalance
 --- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.00s)
@@ -119,4 +119,4 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.57s
+ok      . 	1.63s
