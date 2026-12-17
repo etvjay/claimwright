@@ -30,6 +30,14 @@ COMMIT_PIN = re.compile(r"^[0-9a-f]{40}$")
 # report names the real problem once instead of twice.
 FORBIDDEN_CAPABILITIES = ("custody",)
 SECRET_KEYS = re.compile(r"(secret|mnemonic|seed|password|private_key|api_key)", re.I)
+# A capsule that asks for a model asks for a policy, not a capability. The four numbers and the
+# refusal behaviour are the whole difference between "this may call a model" and "this may spend
+# what it likes on whatever it likes".
+MODEL_PROVIDER_CLASSES = ("openrouter", "local", "fixture")
+MODEL_FIELDS = ("provider_class", "model", "max_tokens", "max_price_per_million", "on_refusal")
+MODEL_NAME = re.compile(r"^[a-z0-9-]+/[A-Za-z0-9._-]+$")
+MAX_TOKENS_CEILING = 20000
+ON_REFUSAL = ("record", "stop")
 
 
 class CapsuleError(Exception):
@@ -47,6 +55,45 @@ def _walk(value, prefix=""):
             joined = f"{prefix}.{key}" if prefix else key
             yield joined, item
             yield from _walk(item, joined)
+
+
+def _model_policy(model):
+    """Check a capsule's model policy, or refuse the bare capability.
+
+    `"model": false` means no model and needs no policy. `"model": true` is refused because it
+    asks for a capability with no limit: the fields below are what make a violation detectable at
+    validate time rather than at the first expensive request.
+    """
+    if not model:
+        return []
+    if not isinstance(model, dict):
+        return ["capabilities.model must be a policy object when a capsule asks for a model"]
+    problems = []
+    for field in MODEL_FIELDS:
+        if field not in model:
+            problems.append(f"missing capabilities.model.{field}")
+    provider = model.get("provider_class")
+    if provider is not None and provider not in MODEL_PROVIDER_CLASSES:
+        problems.append(f"capabilities.model.provider_class is not one of "
+                        f"{', '.join(MODEL_PROVIDER_CLASSES)}: {provider!r}")
+    name = model.get("model")
+    if name is not None and not MODEL_NAME.match(str(name)):
+        problems.append(f"capabilities.model.model is not a provider/model name: {name!r}")
+    tokens = model.get("max_tokens")
+    if tokens is not None:
+        if not isinstance(tokens, int) or isinstance(tokens, bool) or tokens < 1 \
+                or tokens > MAX_TOKENS_CEILING:
+            problems.append(f"capabilities.model.max_tokens must be a whole number between 1 and "
+                            f"{MAX_TOKENS_CEILING}: {tokens!r}")
+    price = model.get("max_price_per_million")
+    if price is not None:
+        if not isinstance(price, (int, float)) or isinstance(price, bool) or price <= 0:
+            problems.append(f"capabilities.model.max_price_per_million must be positive: {price!r}")
+    behaviour = model.get("on_refusal")
+    if behaviour is not None and behaviour not in ON_REFUSAL:
+        problems.append(f"capabilities.model.on_refusal must be one of "
+                        f"{', '.join(ON_REFUSAL)}: {behaviour!r}")
+    return problems
 
 
 def validate(manifest):
@@ -78,6 +125,8 @@ def validate(manifest):
                 problems.append(f"capabilities.{name} is not an allowed capability")
     elif "capabilities" in manifest:
         problems.append("capabilities must be an object")
+    if isinstance(capabilities, dict):
+        problems.extend(_model_policy(capabilities.get("model")))
     fields = dict(_walk(manifest))
     for path, why in FORBIDDEN:
         if fields.get(path):

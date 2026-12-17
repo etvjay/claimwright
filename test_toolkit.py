@@ -51,6 +51,46 @@ class CapsuleTests(unittest.TestCase):
         problems = capsule.validate(manifest)
         self.assertTrue(any("plaintext" in problem for problem in problems), problems)
 
+    def test_a_bare_model_capability_is_refused(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["model"] = True
+        problems = capsule.validate(manifest)
+        self.assertTrue(any("policy object" in problem for problem in problems), problems)
+
+    def test_a_model_policy_missing_its_limits_is_refused(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["model"] = {"provider_class": "openrouter",
+                                             "model": "openai/gpt-4.1-nano"}
+        problems = capsule.validate(manifest)
+        for field in ("max_tokens", "max_price_per_million", "on_refusal"):
+            self.assertTrue(any(f"capabilities.model.{field}" in problem for problem in problems),
+                            (field, problems))
+
+    def test_model_policy_values_outside_the_limits_are_refused(self):
+        cases = [
+            ({"provider_class": "anyone"}, "provider_class"),
+            ({"model": "gpt-4.1-nano"}, "provider/model"),
+            ({"max_tokens": 0}, "max_tokens"),
+            ({"max_tokens": 100000}, "max_tokens"),
+            ({"max_price_per_million": 0}, "max_price_per_million"),
+            ({"on_refusal": "retry-forever"}, "on_refusal"),
+        ]
+        policy = {"provider_class": "openrouter", "model": "openai/gpt-4.1-nano",
+                  "max_tokens": 512, "max_price_per_million": 2.5, "on_refusal": "record"}
+        for override, needle in cases:
+            with self.subTest(override=override):
+                manifest = starter_manifest()
+                manifest["capabilities"]["model"] = {**policy, **override}
+                problems = capsule.validate(manifest)
+                self.assertTrue(any(needle in problem for problem in problems), (needle, problems))
+
+    def test_a_complete_model_policy_validates(self):
+        manifest = starter_manifest()
+        manifest["capabilities"]["model"] = {"provider_class": "openrouter",
+                                             "model": "openai/gpt-4.1-nano", "max_tokens": 512,
+                                             "max_price_per_million": 2.5, "on_refusal": "stop"}
+        self.assertEqual(capsule.validate(manifest), [])
+
     def test_unknown_capability_is_refused(self):
         manifest = starter_manifest()
         manifest["capabilities"]["mining"] = True
