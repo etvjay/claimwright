@@ -413,6 +413,91 @@ class EnvelopePodTests(unittest.TestCase):
                     pod.run(path, self.CAPSULE, out_dir=out)
                 self.assertFalse(out.exists(), f"{case}: a refused run created {out}")
 
+    def policy_envelope(self):
+        """A capsule that asks for a model, and an envelope that names it."""
+        manifest = dict(self.capsule)
+        manifest["capabilities"] = dict(self.capsule["capabilities"],
+                                        model={"provider_class": "openrouter",
+                                               "model": "openai/gpt-4.1-nano",
+                                               "max_tokens": 512,
+                                               "max_price_per_million": 2.5,
+                                               "on_refusal": "stop"})
+        capsule_path = self.root / "capsule-policy.json"
+        capsule_bytes = json.dumps(manifest).encode()
+        capsule_path.write_bytes(capsule_bytes)
+        self.assertEqual(capsule.validate(manifest), [])
+        envelope = envelopes.new(
+            chain="local", realm="gno.land/r/me/app", job="7",
+            capsule_digest=envelopes.digest_bytes(capsule_bytes),
+            input_digest=envelopes.file_digest(self.INPUT),
+            requester="g1requester", action="Fulfill", grant="grant-abc",
+            deadline="2099-01-01T00:00:00Z", attempt=1,
+            budget_seconds=5.0, budget_bytes=1024, capsule=manifest,
+            capsule_digest_for_check=envelopes.digest_bytes(capsule_bytes),
+        )
+        envelope_path = self.root / "envelope-policy.json"
+        envelope_path.write_bytes(envelopes.canonical(envelope))
+        return manifest, capsule_path, envelope_path
+
+    def test_the_result_names_the_policy_it_ran_under(self):
+        manifest, capsule_path, envelope_path = self.policy_envelope()
+        result = pod.run(envelope_path, capsule_path, out_dir=self.root / "policy",
+                         worker=self.worker("ok.py", "print('ok')\n"))
+        self.assertEqual(result["verdict"], "pass")
+        self.assertEqual(result["policy"]["digest"], capsule.policy_digest(manifest))
+        self.assertEqual(result["policy"]["provider_class"], "openrouter")
+        self.assertEqual(result["policy"]["max_tokens"], 512)
+        self.assertEqual(result["policy"]["on_refusal"], "stop")
+
+    def test_a_capsule_that_asks_for_no_model_has_no_policy(self):
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "nomodel",
+                         worker=self.worker("ok2.py", "print('ok')\n"))
+        self.assertIsNone(result["policy"])
+
+    def test_a_refusal_is_terminal_for_the_envelope(self):
+        refusing = self.worker("refuse.py", "raise SystemExit(3)\n")
+        out = self.root / "refused"
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=out, worker=refusing)
+        self.assertEqual((result["verdict"], result["terminal"]), ("refused", True))
+        self.assertIn("refusal", result["reason"])
+        # The retry is the place a refusal becomes a decision, so the retry is what the pod refuses.
+        with self.assertRaises(pod.PodError) as caught:
+            pod.run(self.envelope_path, self.CAPSULE, out_dir=out,
+                    worker=self.worker("ok3.py", "print('ok')\n"))
+        self.assertIn("terminal", str(caught.exception))
+        self.assertIn(result["envelope_digest"], str(caught.exception))
+
+    def test_a_binding_names_the_input_and_the_policy(self):
+        _, capsule_path, envelope_path = self.policy_envelope()
+        result = self.root / "result.json"
+        result.write_text('{"outcome": "submitted"}\n')
+        binding = envelopes.bind(envelope_path, result, "worker-01", capsule_path=capsule_path)
+        envelope = envelopes.load(envelope_path)
+        self.assertEqual(binding["input_digest"], envelope["input"]["digest"])
+        self.assertEqual(binding["policy_digest"],
+                         capsule.policy_digest(json.loads(capsule_path.read_text())))
+        binding_path = self.root / "binding.json"
+        binding_path.write_text(json.dumps(binding))
+        self.assertEqual(envelopes.validate_binding(envelope_path, binding_path, result,
+                                                    capsule_path=capsule_path), [])
+        # A binding that names a policy the capsule does not carry is a claim about limits
+        # nobody agreed to.
+        tampered = dict(binding, policy_digest="sha256:" + "0" * 64)
+        binding_path.write_text(json.dumps(tampered))
+        problems = envelopes.validate_binding(envelope_path, binding_path, result,
+                                              capsule_path=capsule_path)
+        self.assertTrue(any("policy" in problem for problem in problems), problems)
+
+    def test_a_binding_from_the_wrong_capsule_is_refused(self):
+        _, capsule_path, envelope_path = self.policy_envelope()
+        result = self.root / "result2.json"
+        result.write_text('{"outcome": "submitted"}\n')
+        other = self.root / "other-capsule.json"
+        other.write_text(json.dumps(dict(self.capsule, purpose="a different purpose entirely")))
+        with self.assertRaises(envelopes.EnvelopeError) as caught:
+            envelopes.bind(envelope_path, result, "worker-01", capsule_path=other)
+        self.assertIn("not the one this envelope names", str(caught.exception))
+
     def test_a_run_passes_fails_and_blocks_from_the_workers_exit(self):
         passing = self.worker("pass.py", "import json,sys\n"
                                          "env=json.load(sys.stdin)\n"

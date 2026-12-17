@@ -98,3 +98,15 @@ honest if the program it names makes no network call. The capability list is a
 review surface, and a person still has to read the code behind it.
 
 Nothing is deployed, audited, or run in a TEE. No manifest here moves value.
+
+### A model is a policy, not a capability
+
+`capabilities.model` is not a boolean. A capsule that asks for a model names five things:
+`provider_class` (one of `openrouter`, `local`, `fixture`), `model` as `provider/model`,
+`max_tokens` between 1 and 20000, a positive `max_price_per_million`, and `on_refusal`
+(`record` or `stop`). `"model": false` still means no model. `"model": true` is refused by name,
+because an unbounded model call is the one limit a capsule cannot honestly claim to hold.
+
+Validate-time refusal is the whole point: the violation is caught before anything runs, not at the
+first expensive request. The policy's digest travels with the result, so a reader can tell which
+ceilings produced it without holding the manifest.

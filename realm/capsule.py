@@ -5,6 +5,7 @@ well-formed and asks for nothing outside the allowlist; it does not authorize
 anything, install anything, or move value.
 """
 
+import hashlib
 import json
 import re
 
@@ -55,6 +56,19 @@ def _walk(value, prefix=""):
             joined = f"{prefix}.{key}" if prefix else key
             yield joined, item
             yield from _walk(item, joined)
+
+
+def policy_digest(manifest) -> str | None:
+    """A digest of the model policy, or None when the capsule asks for no model.
+
+    A result can then name the limits it was produced inside, and a reader can tell two runs
+    under different ceilings apart without holding either manifest.
+    """
+    model = ((manifest or {}).get("capabilities") or {}).get("model")
+    if not model:
+        return None
+    canonical = json.dumps(model, sort_keys=True, separators=(",", ":")).encode()
+    return "sha256:" + hashlib.sha256(canonical).hexdigest()
 
 
 def _model_policy(model):

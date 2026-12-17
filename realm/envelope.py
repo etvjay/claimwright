@@ -162,7 +162,8 @@ def expired(envelope: dict, now: datetime | None = None) -> bool:
     return when <= now
 
 
-def bind(envelope_path, result_path, producer: str, evidence_path=None) -> dict:
+def bind(envelope_path, result_path, producer: str, evidence_path=None,
+         capsule_path=None) -> dict:
     envelope_path, result_path = Path(envelope_path), Path(result_path)
     envelope = load(envelope_path)
     problems = validate(envelope)
@@ -175,16 +176,37 @@ def bind(envelope_path, result_path, producer: str, evidence_path=None) -> dict:
         "protocol": "realm-binding/1",
         "envelope_digest": envelope_digest(envelope),
         "result_digest": file_digest(result_path),
+        "input_digest": (envelope.get("input") or {}).get("digest"),
         "producer": producer,
         "job": envelope.get("job"),
         "action": envelope.get("action"),
     }
+    if capsule_path is not None:
+        binding["policy_digest"] = _policy_from_capsule(envelope, capsule_path)
     if evidence_path is not None:
         binding["evidence_digest"] = file_digest(evidence_path)
     return binding
 
 
-def validate_binding(envelope_path, binding_path, result_path=None) -> list[str]:
+def _policy_from_capsule(envelope, capsule_path):
+    """The model policy of the capsule this envelope names, or a refusal.
+
+    The capsule is an argument rather than a lookup because a binding made against the wrong
+    manifest would name limits nobody agreed to, which is worse than no binding at all.
+    """
+    from . import capsule as capsules
+    path = Path(capsule_path)
+    raw = path.read_bytes()
+    named = (envelope.get("capsule") or {}).get("digest")
+    actual = digest_bytes(raw)
+    if named and named != actual:
+        raise EnvelopeError(f"the capsule at {path} is not the one this envelope names "
+                            f"({actual}, envelope names {named})")
+    return capsules.policy_digest(json.loads(raw))
+
+
+def validate_binding(envelope_path, binding_path, result_path=None,
+                     capsule_path=None) -> list[str]:
     envelope = load(envelope_path)
     try:
         binding = json.loads(Path(binding_path).read_text())
@@ -199,11 +221,19 @@ def validate_binding(envelope_path, binding_path, result_path=None) -> list[str]
                         f"the file is {current}")
     if not isinstance(binding.get("producer"), str) or not binding.get("producer", "").strip():
         problems.append("binding has no producer")
+    if not binding.get("input_digest"):
+        problems.append("binding names no input digest: a result that cannot name its input "
+                        "cannot be checked against it")
     if result_path is not None:
         actual = file_digest(result_path)
         if binding.get("result_digest") != actual:
             problems.append(f"binding names result {binding.get('result_digest')}, "
                             f"the file is {actual}")
+    if capsule_path is not None and "policy_digest" in binding:
+        expected = _policy_from_capsule(envelope, capsule_path)
+        if binding.get("policy_digest") != expected:
+            problems.append(f"binding names policy {binding.get('policy_digest')}, "
+                            f"the capsule's policy is {expected}")
     return problems
 
 

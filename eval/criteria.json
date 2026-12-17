@@ -1456,6 +1456,32 @@
         "run": "./read.sh unit \"test_a_complete_model_policy_validates\" \"test_model_policy_values_outside_the_limits_are_refused\" \"test_a_bare_model_capability_is_refused\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "TK16",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "A refusal is terminal: the pod records it as the outcome, and refuses to run the same envelope a second time rather than let the retry become the decision",
+      "observe": "the refusal test runs a worker that exits 3, reads verdict=refused and terminal=true, then runs again and is refused",
+      "threshold": "both halves pass in the unit read, and the second refusal names the envelope and the word terminal",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_a_refusal_is_terminal_for_the_envelope\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "TK17",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "Every result binds to its envelope with a producer, the input digest it read, and the policy digest it ran under",
+      "observe": "the binding tests bind a result to an envelope whose capsule carries a model policy, then tamper with the policy digest",
+      "threshold": "the honest binding validates, the tampered one is refused, and a binding made from another capsule is refused at the source",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_a_binding_names_the_input_and_the_policy\" \"test_a_binding_from_the_wrong_capsule_is_refused\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

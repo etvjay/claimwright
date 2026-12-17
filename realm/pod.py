@@ -18,6 +18,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import capsule as capsules
 from . import envelope as envelopes
 
 MODE = "local-process"
@@ -33,6 +34,9 @@ NOT_ENFORCED = [
     "attestation of any kind",
 ]
 ENV_KEEP = ("PATH", "LANG", "LC_ALL", "TZ")
+# A worker that exits with this code refused. A failure may be retried; a refusal may not, because
+# the retry is where a refusal quietly becomes a decision.
+REFUSAL_EXIT = 3
 
 
 class PodError(Exception):
@@ -74,6 +78,17 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
 
     out = Path(out_dir or "podrun")
     out.mkdir(parents=True, exist_ok=True)
+    earlier = out / "pod-result.json"
+    if earlier.is_file():
+        try:
+            recorded = json.loads(earlier.read_text())
+        except (OSError, json.JSONDecodeError):
+            recorded = {}
+        if isinstance(recorded, dict) and recorded.get("verdict") == "refused":
+            raise PodError(
+                f"envelope {recorded.get('envelope_digest')} was refused at "
+                f"{recorded.get('generated_at_utc')} ({recorded.get('reason')}); "
+                f"a refusal is terminal — submit a new attempt, not this envelope again")
     budget = envelope["budget"]
     limit_seconds = float(budget["max_seconds"])
     limit_bytes = int(budget["max_output_bytes"])
@@ -111,6 +126,9 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
     if timed_out:
         verdict = "blocked"
         reason = f"the worker exceeded {limit_seconds:g}s and was stopped"
+    elif code == REFUSAL_EXIT:
+        verdict = "refused"
+        reason = "the worker reported a refusal"
     elif code != 0:
         verdict = "fail"
         reason = f"the worker exited {code}"
@@ -131,6 +149,7 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
         "exit": code,
         "verdict": verdict,
         "reason": reason,
+        "terminal": verdict == "refused",
         "evidence_digest": envelopes.digest_bytes(kept_body),
         "duration_seconds": round(duration, 4),
         "peak_rss_kb": peak_rss,
@@ -138,12 +157,26 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
         "checks": {"preflight": "passed", "limits": {"max_seconds": limit_seconds,
                                                      "max_output_bytes": limit_bytes}},
         "isolation": {"mode": MODE, "enforced": ENFORCED, "not_enforced": NOT_ENFORCED},
+        # Named so a reader can tell two runs under different ceilings apart without the manifest.
+        "policy": _policy_block(manifest),
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     (out / "pod-result.json").write_text(json.dumps(result, indent=2) + "\n")
     _log(log_path, "finished", verdict=verdict, exit=code, duration_seconds=round(duration, 4),
          peak_rss_kb=peak_rss, truncated=truncated, evidence_digest=result["evidence_digest"])
     return result
+
+
+def _policy_block(manifest):
+    model = ((manifest or {}).get("capabilities") or {}).get("model")
+    if not isinstance(model, dict):
+        return None
+    return {"digest": capsules.policy_digest(manifest),
+            "provider_class": model.get("provider_class"),
+            "model": model.get("model"),
+            "max_tokens": model.get("max_tokens"),
+            "max_price_per_million": model.get("max_price_per_million"),
+            "on_refusal": model.get("on_refusal")}
 
 
 def environment(envelope, manifest, capsule_digest, capsule_dir) -> dict:
