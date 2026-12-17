@@ -1,11 +1,11 @@
 # command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
-# artefact: 939bdabc7fd81713473cb9d78dc823065e31385c22e472cbeaa141abda00183a
-# commit: 744593b03cc0b641f105ef4ff601ea5334f8bbcd
+# artefact: d415eee6f93b572ad09858b97e3f89d9eebeacbfd3a9c3e023a9de1d39453ef0
+# commit: 7255722eb168d2bad465625fe252deb170a6150b
 # exit: 0
 # seconds: 1.6
 === RUN   TestFinanceBattery
 FINANCE 6/6
---- PASS: TestFinanceBattery (0.03s)
+--- PASS: TestFinanceBattery (0.01s)
 --- GAS:  4686429
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
@@ -87,25 +87,25 @@ FINANCE 6/6
 --- GAS:  881534
 === RUN   TestP13ReconciliationCountsEachSettlementOnce
 reconcile payments=12 paid=4 legs=8 unpaired=0
---- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.00s)
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
 --- GAS:  9188705
 === RUN   TestP14LegsCarryThePaymentKeyAndBalance
---- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.00s)
+--- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.01s)
 --- GAS:  1249901
 === RUN   TestP15OnlyThePayerCancelsAPromise
 --- PASS: TestP15OnlyThePayerCancelsAPromise (0.00s)
 --- GAS:  1079883
 === RUN   TestT1BudgetRefusesBeforeApprovalIsSought
---- PASS: TestT1BudgetRefusesBeforeApprovalIsSought (0.00s)
+--- PASS: TestT1BudgetRefusesBeforeApprovalIsSought (0.01s)
 --- GAS:  827526
 === RUN   TestT2OnlyAnApproverApproves
 --- PASS: TestT2OnlyAnApproverApproves (0.00s)
 --- GAS:  903789
 === RUN   TestT3ApprovedProposalSettlesOnce
---- PASS: TestT3ApprovedProposalSettlesOnce (0.00s)
+--- PASS: TestT3ApprovedProposalSettlesOnce (0.01s)
 --- GAS:  1022653
 === RUN   TestT4RevokedApprovalCannotSettle
---- PASS: TestT4RevokedApprovalCannotSettle (0.00s)
+--- PASS: TestT4RevokedApprovalCannotSettle (0.01s)
 --- GAS:  1004175
 === RUN   TestT5ASettlementNeedsAnApprovalFirst
 --- PASS: TestT5ASettlementNeedsAnApprovalFirst (0.00s)
@@ -114,9 +114,9 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 --- PASS: TestT6ProposeRefusesWhatItCannotMean (0.00s)
 --- GAS:  1004951
 === RUN   TestT7PauseStopsWritesAndSaysSo
---- PASS: TestT7PauseStopsWritesAndSaysSo (0.00s)
+--- PASS: TestT7PauseStopsWritesAndSaysSo (0.01s)
 --- GAS:  991873
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.56s
+ok      . 	1.59s
