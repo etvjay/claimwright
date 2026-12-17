@@ -1,8 +1,8 @@
 # command: sh eval/container/reproduce.sh
-# commit: 7255722eb168d2bad465625fe252deb170a6150b
-# exit: 0
-# seconds: 24
-# image: sha256:4aff51220e4e6b754566056ea3055c022ba5c73d714c5e46a4851eac1cde28e2
+# commit: 43e3ea918b1f530a2b7dc8cf1bb24fa915c1d3df
+# exit: 1
+# seconds: 11
+# image: sha256:7c754a9b50edd92ddac539484442fbe5f0cf0e388a7b862c82745c5a12771cc7
 
 == environment
 container: yes
@@ -12,7 +12,7 @@ git: git version 2.39.5
 user: root uid=0
 
 == clone
-head: 7255722eb168d2bad465625fe252deb170a6150b
+head: 43e3ea918b1f530a2b7dc8cf1bb24fa915c1d3df
 tracked changes in clone: 0
 toolchain in clone: absent
 realm home before provision: absent
@@ -54,24 +54,20 @@ agreement init exit: 0
 service-agreement init exit: 0
 
 == test
-agreement test exit: 0
+agreement test exit: 1
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.58s)
-GATE unit    PASS (exit 0, 1.4s)
-GATE chain   PASS (exit 0, 4.65s)
-GATES 4/4
+GATE lint    FAIL (exit 1, 1.13s)
+GATES 1/4
 agreement doctor exit: 0
 ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92
 ok   gno-src         296f29ac3a70e2110bdc84c0975aa43625b31132
 ok   gno version     gno version: v1.8.1
 ok   project         /work/agreement (gno.land/r/agreement/agreement)
 ok   keybase mode    /work/agreement/.realm/keybase 0o700
-service-agreement test exit: 0
+service-agreement test exit: 1
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.64s)
-GATE unit    PASS (exit 0, 1.29s)
-GATE chain   PASS (exit 0, 4.52s)
-GATES 4/4
+GATE lint    FAIL (exit 1, 1.1s)
+GATES 1/4
 service-agreement doctor exit: 0
 ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92
 ok   gno-src         296f29ac3a70e2110bdc84c0975aa43625b31132
@@ -82,12 +78,9 @@ ok   keybase mode    /work/service-agreement/.realm/keybase 0o700
 == cases
 build record: project agreement, package gno.land/r/agreement/agreement, commit ''
 step format: exit 0 ok True
-step lint: exit 0 ok True
-step unit: exit 0 ok True
-step chain: exit 0 ok True
-case request-opened PASS: requester opened a job naming the worker
-case acceptance PASS: {"worker": "submitted", "state": "accepted", "observed": "50"}
-case rejection PASS: {"refused": true, "reason": "unauthorized fulfiller", "state": "pending"}
+step lint: exit 1 ok False
+step unit: exit None ok False
+step chain: exit None ok False
 
 == verdict
-CONTAINER GATE PASS (two projects at GATES 4/4; acceptance and rejection recorded above)
+CONTAINER GATE FAIL
