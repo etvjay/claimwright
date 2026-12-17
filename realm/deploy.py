@@ -222,7 +222,11 @@ def run(root, net_name, key="requester", libs=None, broadcast=False, timeout=90.
     if not keybase.exists():
         raise DeployError(f"{root} has no keybase at {keybase}")
     address = address_of(keybase, key)
-    libs = libs or declared_libraries(root)
+    # None means "whatever the project's workspace names"; an empty list means "publish none",
+    # which is what a second publish under the same address needs: the libraries are already on
+    # chain at that namespace, and a package there cannot be replaced.
+    if libs is None:
+        libs = declared_libraries(root)
 
     # Every account owns gno.land/r/<address> and nothing else without registering a name, so
     # that is where a deploy goes unless the caller says the declared path is already theirs.

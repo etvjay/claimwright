@@ -1003,10 +1003,10 @@
       "weight": 1,
       "statement": "A scaffolded project deploys to a chain that already exists: the libraries its realm imports, then the realm, each followed by a read that the chain answers for the package",
       "observe": "eval/deploy.py scaffolds a project, plans the deploy, checks that a plan signs nothing, checks that the mainnet path refuses without REALM_MAINNET_OK, then broadcasts three addpkg transactions to a local node and reads the deployed realm's own view",
-      "threshold": "the read shows plan, dry-run, no-key, broadcast and render PASS and DEPLOY 5/5, and the refusal names REALM_MAINNET_OK",
+      "threshold": "the read shows plan, dry-run, libs, no-key, broadcast and render PASS and DEPLOY 6/6, and the refusal names REALM_MAINNET_OK",
       "check": {
         "kind": "sh",
-        "run": "./read.sh deploy \"CASE plan PASS\" \"CASE dry-run PASS\" \"CASE no-key PASS\" \"CASE broadcast PASS\" \"CASE render PASS\" \"DEPLOY 5/5\" \"REALM_MAINNET_OK\"",
+        "run": "./read.sh deploy \"CASE plan PASS\" \"CASE dry-run PASS\" \"CASE no-key PASS\" \"CASE broadcast PASS\" \"CASE libs PASS\" \"CASE render PASS\" \"DEPLOY 6/6\" \"REALM_MAINNET_OK\"",
         "timeoutMs": 60000
       }
     },
@@ -1704,8 +1704,8 @@
       "group": "claims",
       "weight": 1,
       "statement": "The deployment the page claims is the deployment that exists: the chain, the package paths, the heights, the transaction hashes and the jobs run on it come from the broadcast and are committed as a record anyone can look up",
-      "observe": "eval/deployments.json holds what `realm deploy` returned on onyx-1 and the jobs opened there, and eval/onyx.py checks the page and the README against it",
-      "threshold": "the read shows ONYX 6/6: three transactions on onyx-1 with heights and hashes; a job opened by an address that is not the deployer's, accepted and closed at a named height; a close attempted from a different address refused with \"unauthorized fulfiller\"; the page naming the package paths, every hash and the requesting address; no remaining 'not deployed' caveat; the README naming the path",
+      "observe": "eval/deployments.json read against the page by eval/onyx.py: the transactions and their heights and hashes, the five libraries with a height or a written reason it was not captured, and the job that ran the three authorities",
+      "threshold": "the read shows ONYX 6/6: every recorded transaction carries a height and a hash, every library is timed or says why it is not, one job ran six transactions from three keys through delegation, countersignature and contest, the first instance's unauthorized-close refusal is still recorded, and the page names the package, the libraries and every hash",
       "check": {
         "kind": "sh",
         "run": "./read.sh onyx \"CHECK record PASS\" \"CHECK page PASS\" \"CHECK caveat PASS\" \"CHECK readme PASS\" \"CHECK job PASS\" \"CHECK refusal PASS\" \"ONYX 6/6\"",

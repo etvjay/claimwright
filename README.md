@@ -96,19 +96,31 @@ libraries it now ships and the tests that go with them, not a change in the rate
 balance first, funds nothing itself on a public network, and refuses with the faucet URL when the
 balance is short.
 
-The agreement template is deployed the same way on the current testnet, `onyx-1`:
-[`gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement`](https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement),
-in three transactions recorded with their heights and hashes in
-[`eval/deployments.json`](eval/deployments.json). That instance predates the delegation,
-countersignature and contest states described below: a Gno package cannot be upgraded, so the
-chain keeps the pattern as it was when it was published, and the page says which states the
-instance it links to actually has.
+The agreement template is deployed the same way on the current testnet, `onyx-1`, twice. The current
+instance is
+[`gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2`](https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2),
+published in two `addpkg` transactions (heights 1934074 and 1934084, for `grants` and the realm) that
+reference the four libraries already under the same address: a Gno package cannot be replaced, so a
+second publish passes `--libs` with what still needs adding, and the staged realm's imports point at
+the libraries that exist. [`eval/deployments.json`](eval/deployments.json) is the record. Two of
+those libraries were created by a run that stopped at `evidence` before it could write a record, so
+the record says "height not captured" and names the reason rather than a number it does not have.
 
-Two jobs have run on it, both opened by `g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff` — an address
-that is not the deployer's — and closed by the fulfiller each named. One of them also records what
-the realm did when an address that was not the named fulfiller tried to close it: it panicked with
-`unauthorized fulfiller` and the job stayed where it was. It is still a scaffolded template instance
-rather than a product with users, and nothing from this repository is on mainnet.
+One job has run on that instance through all three authorities and three keys: `g10u86px…` opened it
+and later contested it, `g1tj5x0…` was the named fulfiller and delegated, `g17p6n3…` reported as the
+delegate, the countersignature decided, and the named adjudicator dismissed the contest. Heights
+1934110 to 1934115; the realm reads back `state=accepted`, `report=executed 1/1`,
+`contest=resolved dismissed`.
+
+The first instance,
+[`…/agreement`](https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement),
+is still on chain in three transactions (heights 1931594/1931607/1931615) and still answers its own
+view. It predates the delegation, countersignature and contest states, and the page says so. Two jobs
+ran on it, both opened by `g17p6n3…`, an address that is not the deployer's, and closed by the
+fulfiller each named. One of them also records what the realm did when an address that was not the
+named fulfiller tried to close it: it panicked with `unauthorized fulfiller` and the job stayed where
+it was. Both are scaffolded template instances rather than products with users, and nothing from this
+repository is on mainnet.
 
 ## Read the report without cloning
 

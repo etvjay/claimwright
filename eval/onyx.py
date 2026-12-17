@@ -22,26 +22,38 @@ def check(name, ok, detail):
     print(f"CHECK {name} {'PASS' if ok else 'FAIL'}: {detail}")
 
 
+def job_on_page(job, page):
+    """Every step the record carries is also named by the page, so the page cannot summarise a run
+    the record does not have."""
+    return all(str(step.get("height")) in page for step in (job.get("steps") or []))
+
+
 def main():
     record = json.loads((EVAL / "deployments.json").read_text())
     page = (EVAL.parent / "docs" / "index.html").read_text()
     readme = (EVAL.parent / "README.md").read_text()
 
     transactions = record.get("transactions") or []
-    complete = (len(transactions) == 3
+    libraries = record.get("libraries") or []
+    complete = (bool(transactions)
                 and all(t.get("height") and re.fullmatch(r"[A-Za-z0-9+/=]{40,}", str(t.get("hash", "")))
                         for t in transactions)
-                and all(t.get("deployed") for t in transactions))
+                and all(t.get("deployed") for t in transactions)
+                # A library whose height was not captured is acceptable only with the reason written
+                # beside it; the record says null rather than a number it does not have.
+                and all(lib.get("height") or (lib.get("note") or "").strip() for lib in libraries))
     check("record", complete,
           f"{record.get('chainid')} {record.get('package')} in "
           f"{len(transactions)} transactions: "
-          + ", ".join(str(t.get("height")) for t in transactions))
+          + ", ".join(str(t.get("height")) for t in transactions)
+          + f", with {len(libraries)} libraries referenced")
 
-    paths = [t["pkgpath"] for t in transactions]
-    on_page = record["package"] in page and all(t["pkgpath"] in page for t in transactions)
+    on_page = (record["package"] in page
+               and all(t["pkgpath"] in page for t in transactions)
+               and all(lib["pkgpath"] in page for lib in libraries))
     hashes = all(t["hash"].replace("+", "\\+") in page or t["hash"] in page for t in transactions)
     check("page", on_page and hashes,
-          "the page names the package paths and every transaction hash" if on_page and hashes
+          "the page names the package, the libraries and every transaction hash" if on_page and hashes
           else "the page and the record disagree about what is deployed")
 
     stated = ("not deployed" not in page.lower().split("what this page does not claim")[-1][:400])
@@ -55,18 +67,25 @@ def main():
 
     signer = next(iter(record.get("signer", {}).values()), "")
     jobs = record.get("jobs") or []
-    strangers = [job for job in jobs if job.get("requester") and job["requester"] != signer]
-    accepted = [job for job in strangers if job.get("state") == "accepted"]
-    # Prefer the job whose close was also captured, so the line names a height a reader can check.
-    accepted.sort(key=lambda job: (job.get("closed") or {}).get("height") is None)
-    check("job", bool(accepted),
-          f"job {accepted[0]['id']} was opened by {accepted[0]['requester']}, accepted at observed "
-          f"{accepted[0]['observed']} and closed at height {accepted[0]['closed']['height']}"
-          if accepted else "no job on chain was opened by an address other than the deployer's")
+    # The job this instance has run: six steps, every one with a height and a hash, and more than one
+    # key acting. A single-key job would not show that delegation means anything.
+    acting = [{step.get("by")} for job in jobs for step in (job.get("steps") or [])]
+    keys = set().union(*acting) if acting else set()
+    steps_ok = [job for job in jobs
+                if len(job.get("steps") or []) == 6
+                and all(step.get("height") and step.get("hash") for step in job["steps"])
+                and job.get("state") == "accepted"
+                and job.get("report", "").startswith("executed")
+                and job.get("contest", "").startswith("resolved")]
+    check("job", bool(steps_ok) and len(keys) >= 3 and job_on_page(steps_ok[0], page) if steps_ok else False,
+          (f"job {steps_ok[0]['id']} ran six transactions from {len(keys)} keys: the delegate reported, "
+           f"the countersignature decided, the contest closed as "
+           f"'{steps_ok[0]['contest'].split(' ', 1)[-1]}'")
+          if steps_ok else "no job on chain shows all three authorities running")
 
-    refusals = [job for job in jobs if job.get("refused")]
+    refusals = [job for job in ((record.get("previous") or {}).get("jobs") or []) if job.get("refused")]
     named = refusals and refusals[0]["refused"]["reason"] == "unauthorized fulfiller"
-    on_page_too = all(job["requester"] in page for job in accepted)
+    on_page_too = refusals and refusals[0]["requester"] in page
     check("refusal", bool(named) and on_page_too,
           "an address that was not the named fulfiller was refused on chain with "
           f"\"{refusals[0]['refused']['reason']}\"" if named and on_page_too

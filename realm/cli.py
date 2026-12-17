@@ -169,7 +169,9 @@ def cmd_deploy(args):
         if root is None:
             print("no project here; run from a `realm init` directory or pass --dir", file=sys.stderr)
             return 2
-        libs = [name.strip() for name in args.libs.split(",") if name.strip()] if args.libs else None
+        # None when the flag is absent (use the workspace), [] when it is present and empty
+        # (publish no libraries, because they are already on chain under this namespace).
+        libs = None if args.libs is None else [n.strip() for n in args.libs.split(",") if n.strip()]
         result = deploy.run(root, args.network, key=args.key, libs=libs,
                             broadcast=args.broadcast, timeout=args.timeout, keep=args.keep,
                             as_declared=args.as_declared)
@@ -726,7 +728,8 @@ def build_parser():
     publish.add_argument("--dir")
     publish.add_argument("--network", choices=sorted(deploy.NETWORKS), default="onyx")
     publish.add_argument("--key", default="requester")
-    publish.add_argument("--libs", help="comma-separated libraries (default: the two the realm imports)")
+    publish.add_argument("--libs", help="comma-separated libraries to publish; the default is the project's "
+                                         "workspace, and an empty string publishes none (they are already on chain)")
     publish.add_argument("--broadcast", action="store_true",
                          help="send the transactions; without it the plan and its price are printed")
     publish.add_argument("--as-declared", action="store_true",

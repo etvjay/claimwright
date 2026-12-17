@@ -52,30 +52,68 @@ def deployment():
         return None, ""
     record = json.loads(path.read_text())
     transactions = record.get("transactions") or []
-    if record.get("chainid") != "onyx-1" or len(transactions) != 3:
-        fail(f"{path} does not describe three transactions on onyx-1: {record.get('chainid')}")
+    if record.get("chainid") != "onyx-1" or not transactions:
+        fail(f"{path} does not describe a deployment on onyx-1: {record.get('chainid')}")
     heights = ", ".join(str(t["height"]) for t in transactions)
     paths = "".join(f'<li><code>{html.escape(t["pkgpath"])}</code> &middot; height '
                     f'<code>{t["height"]}</code> &middot; tx <code>{html.escape(t["hash"])}</code></li>'
                     for t in transactions)
+    libraries = record.get("libraries") or []
+    library_rows = "".join(
+        f'<li><code>{html.escape(lib["pkgpath"])}</code> &middot; '
+        + (f'height <code>{lib["height"]}</code>' if lib.get("height") else "height not captured")
+        + f' &mdash; {html.escape(lib.get("note", ""))}</li>'
+        for lib in libraries)
     link = f'{record["gnoweb"]}/{record["package"]}'
     jobs = record.get("jobs") or []
     body = f"""
 <h2>What is deployed</h2>
-<p>On the testnet <code>{record["chainid"]}</code>, in three <code>addpkg</code> transactions at
-heights {heights} &mdash; published by <code>realm deploy</code> from a project scaffolded from the
-agreement pattern. It is a template instance, not a product with users, and nothing here is on
-mainnet.</p>
-<p>It was published before the pattern gained its delegation, countersignature and contest states. A
-Gno package cannot be upgraded, so the chain keeps the pattern exactly as it was published: the realm
-below does not have those three entry points, and the code in this repository does.</p>
+<p>On the testnet <code>{record["chainid"]}</code>, in {len(transactions)} <code>addpkg</code>
+transactions at heights {heights} &mdash; published by <code>realm deploy</code> from a project
+scaffolded from the agreement pattern. It carries the delegation, countersignature and contest
+states. It is a template instance, not a product with users, and nothing here is on mainnet.</p>
+<p>The libraries it imports were published under the same address earlier, and a Gno package cannot
+be replaced, so this instance references them rather than re-adding them:</p>
+<ul>{library_rows}</ul>
 <ul>{paths}</ul>
 <p><a class="quiet" href="{link}">Open the realm on the testnet</a> &mdash; the chain's own view,
 rendered by the chain's own gnoweb, not by this page.</p>
 """
     if jobs:
-        body += "<h2>A second address has used it</h2>" + "".join(job_html(job) for job in jobs)
+        body += steps_html(jobs[0])
+    previous = record.get("previous") or {}
+    if previous.get("transactions"):
+        old = "".join(f'<li><code>{html.escape(t["pkgpath"])}</code> &middot; height '
+                      f'<code>{t["height"]}</code></li>' for t in previous["transactions"])
+        body += (f'<h2>The first instance</h2>'
+                 f'<p><code>{html.escape(previous["package"])}</code> was published before the pattern '
+                 f'gained those states, in {len(previous["transactions"])} transactions:</p>'
+                 f'<ul>{old}</ul>'
+                 f'<p>It is still on chain and still answers its own view; a package cannot be '
+                 f'upgraded, so it does not have <code>Delegate</code>, <code>ApproveReport</code> or '
+                 f'<code>Contest</code>. The jobs below ran on that instance.</p>')
+        body += "".join(job_html(job) for job in (previous.get("jobs") or []))
     return record, body
+
+
+def steps_html(job):
+    """The one job this instance has run, as the transactions that ran it. Every height and hash
+    came from the client that signed the call; the states were read back from the chain."""
+    rows = "".join(
+        f'<li><code>{html.escape(step["func"])}</code> by <code>{step["by"]}</code> &middot; height '
+        f'<code>{step["height"]}</code> &middot; tx <code>{html.escape(step["hash"] or "")}</code></li>'
+        for step in job.get("steps") or [])
+    return f"""
+<h2>The three authorities, exercised on chain</h2>
+<p>One job was opened by <code>{job["requester"]}</code> naming <code>{job["fulfiller"]}</code>, and
+then run through all three authorities by three different keys. It stands at
+<b>{html.escape(job["state"])}</b> with <code>observed={job["observed"]}</code>,
+<code>stands={html.escape(job["stands"])}</code>, <code>report={html.escape(job["report"])}</code> and
+<code>contest={html.escape(job["contest"])}</code>, which is what the realm reads back:</p>
+<ul>{rows}</ul>
+<p>The delegate reported and did not decide; the countersignature decided; the contest was dismissed
+and the decision stands. Every hash above can be looked up on the chain this page names.</p>
+"""
 
 
 def job_html(job):

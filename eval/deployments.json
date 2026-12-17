@@ -3,90 +3,208 @@
   "chainid": "onyx-1",
   "remote": "https://rpc.onyx.testnets.gno.land:443",
   "gnoweb": "https://onyx.testnets.gno.land",
-  "package": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
+  "package": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2",
   "signer": {
     "requester": "g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr"
   },
-  "what": "a project scaffolded from the agreement pattern, published by `realm deploy` - a template instance, not a product with users",
-  "estimate_ugnot": 1200100,
-  "steps": [
+  "what": "the agreement pattern as of v1.2, carrying the delegation, countersignature and contest states; a template instance, not a product with users",
+  "estimate_ugnot": 2116700,
+  "transactions": [
     {
-      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence",
-      "files": 2,
-      "bytes": 2473
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/grants",
+      "height": 1934074,
+      "hash": "ykpT/HSC/egkvS+IUh17ZaQNAmm7WKfF0AmsZ5koFBY=",
+      "deployed": true
     },
     {
-      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule",
-      "files": 2,
-      "bytes": 2965
-    },
-    {
-      "pkgpath": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
-      "files": 2,
-      "bytes": 5813
+      "pkgpath": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2",
+      "height": 1934084,
+      "hash": "rP0It75buUKqYXX7KUg774uhnEbYr2kl7sCPVXZzAIo=",
+      "deployed": true
     }
   ],
-  "transactions": [
+  "libraries": [
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/approvals",
+      "height": null,
+      "note": "created by the run that stopped at evidence before it could record; the package answers on chain, the height was not captured"
+    },
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/disputes",
+      "height": null,
+      "note": "created by the same stopping run; answers on chain, height not captured"
+    },
     {
       "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence",
       "height": 1931594,
-      "hash": "TbwnF9bFhBcTTi2xRgp5ksly+Vxj4Zc1hRcJXXWFsVU=",
-      "deployed": true
+      "note": "published with the first instance; the bytes are identical"
+    },
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/grants",
+      "height": 1934074,
+      "note": "published with this instance"
     },
     {
       "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule",
       "height": 1931607,
-      "hash": "YD72OT+9yqSFun2zyIr2qcO6/oRWoIPsicN36jRCsUE=",
-      "deployed": true
-    },
-    {
-      "pkgpath": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
-      "height": 1931615,
-      "hash": "64np9G8uryCYvXbMHTgQGsk5ld/66GJZTbE429g1Cns=",
-      "deployed": true
+      "note": "published with the first instance; the bytes are identical"
     }
   ],
   "jobs": [
     {
       "id": 1,
-      "key": "onyx-first",
-      "requester": "g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff",
+      "key": "window-authorities-1",
+      "requester": "g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr",
       "fulfiller": "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
-      "deadline_height": 2032160,
+      "delegate": "g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff",
+      "adjudicator": "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
       "state": "accepted",
       "observed": 42,
-      "opened": {
-        "height": 1932160,
-        "hash": "2sbdWItRjGYPbaeOQIfutqPtltu1yS63ua3vpS8RgAg="
-      },
-      "closed": {
-        "height": null,
-        "hash": null
-      },
-      "note": "the first request from an address that is not the deployer's; that fulfils close is on chain but the client was not printing its hash when it ran"
-    },
-    {
-      "id": 2,
-      "key": "onyx-second",
-      "requester": "g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff",
-      "fulfiller": "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
-      "deadline_height": 2032172,
-      "state": "accepted",
-      "observed": 42,
-      "opened": {
-        "height": 1932172,
-        "hash": "2T0glUL9uRxa9yDEoAJbxMKpFrMqtHWdoUhBrfEh3k4="
-      },
-      "refused": {
-        "by": "g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr",
-        "reason": "unauthorized fulfiller",
-        "height": 0
-      },
-      "closed": {
-        "height": 1932173,
-        "hash": "FrlbPgXqCX+b7nccylL7LqShRU42frIVNXtmm/Ia6wc="
-      }
+      "stands": "accepted",
+      "report": "executed 1/1",
+      "contest": "resolved dismissed",
+      "steps": [
+        {
+          "by": "requester",
+          "func": "Request",
+          "args": [
+            "window-authorities-1",
+            "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
+            "500"
+          ],
+          "height": 1934110,
+          "hash": "PLTw2PEefbaqH8D66ETcD/iMhL2ga8UKHb8rIFTWrVM=",
+          "ok": true
+        },
+        {
+          "by": "worker",
+          "func": "Delegate",
+          "args": [
+            "1",
+            "g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff",
+            "200",
+            "g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr",
+            "1"
+          ],
+          "height": 1934111,
+          "hash": "4sw29K7YhKxIFh5DfL7Dgjrn4YiZy1iiq7ObiptBWn8=",
+          "ok": true
+        },
+        {
+          "by": "outsider",
+          "func": "Fulfill",
+          "args": [
+            "1",
+            "42",
+            "reported by the delegate"
+          ],
+          "height": 1934112,
+          "hash": "KUQVZUCpwKet0IIpPu+5vdUEDB/V+G6nBslJRe7KnK0=",
+          "ok": true
+        },
+        {
+          "by": "requester",
+          "func": "ApproveReport",
+          "args": [
+            "1"
+          ],
+          "height": 1934113,
+          "hash": "rBLASP3Zh9ZtbsgMcEoW72MnepzHQpjN0P7wAOJHlws=",
+          "ok": true
+        },
+        {
+          "by": "requester",
+          "func": "Contest",
+          "args": [
+            "1",
+            "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
+            "sha256:592fa44c4f6d514be714daba8e3c9eb7c141b5d3b46f7a33f04163211478103c",
+            "100"
+          ],
+          "height": 1934114,
+          "hash": "SNoi125gG2c52DW+X+RwA5HjmvOmZPvmiDNle1Bug08=",
+          "ok": true
+        },
+        {
+          "by": "worker",
+          "func": "Resolve",
+          "args": [
+            "1",
+            "dismissed"
+          ],
+          "height": 1934115,
+          "hash": "m6eKmbqMo5PiUb5UfuTx2Apy2ES1e2OpGIMfgUuefEU=",
+          "ok": true
+        }
+      ]
     }
   ],
-  "note": "heights and hashes are what the deploying client printed at the time; a null is a line it was not capturing, not a transaction that did not happen. The realm's own view is the authority: gnoweb renders the same state for anyone."
+  "previous": {
+    "package": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
+    "what": "a project scaffolded from the agreement pattern, published by `realm deploy` - a template instance, not a product with users",
+    "transactions": [
+      {
+        "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence",
+        "height": 1931594,
+        "hash": "TbwnF9bFhBcTTi2xRgp5ksly+Vxj4Zc1hRcJXXWFsVU=",
+        "deployed": true
+      },
+      {
+        "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule",
+        "height": 1931607,
+        "hash": "YD72OT+9yqSFun2zyIr2qcO6/oRWoIPsicN36jRCsUE=",
+        "deployed": true
+      },
+      {
+        "pkgpath": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
+        "height": 1931615,
+        "hash": "64np9G8uryCYvXbMHTgQGsk5ld/66GJZTbE429g1Cns=",
+        "deployed": true
+      }
+    ],
+    "jobs": [
+      {
+        "id": 1,
+        "key": "onyx-first",
+        "requester": "g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff",
+        "fulfiller": "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
+        "deadline_height": 2032160,
+        "state": "accepted",
+        "observed": 42,
+        "opened": {
+          "height": 1932160,
+          "hash": "2sbdWItRjGYPbaeOQIfutqPtltu1yS63ua3vpS8RgAg="
+        },
+        "closed": {
+          "height": null,
+          "hash": null
+        },
+        "note": "the first request from an address that is not the deployer's; that fulfils close is on chain but the client was not printing its hash when it ran"
+      },
+      {
+        "id": 2,
+        "key": "onyx-second",
+        "requester": "g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff",
+        "fulfiller": "g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr",
+        "deadline_height": 2032172,
+        "state": "accepted",
+        "observed": 42,
+        "opened": {
+          "height": 1932172,
+          "hash": "2T0glUL9uRxa9yDEoAJbxMKpFrMqtHWdoUhBrfEh3k4="
+        },
+        "refused": {
+          "by": "g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr",
+          "reason": "unauthorized fulfiller",
+          "height": 0
+        },
+        "closed": {
+          "height": 1932173,
+          "hash": "FrlbPgXqCX+b7nccylL7LqShRU42frIVNXtmm/Ia6wc="
+        }
+      }
+    ],
+    "note": "heights and hashes are what the deploying client printed at the time; a null is a line it was not capturing, not a transaction that did not happen. The realm's own view is the authority: gnoweb renders the same state for anyone."
+  },
+  "note": "Transaction heights are captured where the client printed them. The two libraries created by the run that stopped early are on chain and answer a file read, but their height was not printed before the run refused, so the record says null rather than a number."
 }

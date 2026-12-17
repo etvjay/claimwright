@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Rehearse a deploy on a local chain, and check the rules that stop a wrong one.
 
-Five cases, each a read rather than an assertion about intent:
+Six cases, each a read rather than an assertion about intent:
 
   plan      a scaffolded project plans one package per library it names, in dependency
             order, with a price
   dry-run   a plan signs nothing: no transaction, no record, and the stage survives so the
             commands it printed can be run
+  libs      `--libs ""` plans the realm alone, with its imports pointing at the namespace
+            that already carries the libraries: a package cannot be replaced, so a second
+            publish under one address must reference rather than re-add them
   no-key    the mainnet path refuses to broadcast without the environment saying so
   broadcast one `addpkg` transaction per package on a local node, each followed by a read
             that the chain answers for the package
   render    the deployed realm answers its own view, so the rewritten imports resolved
 
 Usage:
-    python3 eval/deploy.py          # prints CASE lines and DEPLOY n/5
+    python3 eval/deploy.py          # prints CASE lines and DEPLOY n/6
 """
 
 import pathlib
@@ -60,6 +63,15 @@ def main():
         case("dry-run", plan["transactions"] == [] and "commands" in plan
              and pathlib.Path(plan["stage"]).is_dir(),
              f"no transactions, {len(plan['commands'])} commands printed, stage kept")
+
+        only_realm = deploy.run(project, "dev", libs=[])
+        staged = pathlib.Path(only_realm["stage"]) / "r" / "agreement"
+        source = next(staged.glob("*.gno")).read_text()
+        namespace = only_realm["namespace"]
+        case("libs", [step["name"] for step in only_realm["steps"]] == ["agreement"]
+             and f"gno.land/p/{namespace}/evidence" in source
+             and f"gno.land/p/{namespace}/disputes" in source,
+             f"one step; the realm imports gno.land/p/{namespace}/... which a republication reuses")
 
         try:
             deploy.run(project, "mainnet", broadcast=True, timeout=1)
