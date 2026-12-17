@@ -50,22 +50,22 @@
 <div class="banner">Unaudited &middot; disposable local chain only &middot; no users yet</div>
 <div class="wrap">
 <header>
-  <div class="kicker">Realm Protocol &middot; v0.1.0</div>
+  <div class="kicker">Realm Protocol &middot; v1.2.1</div>
   <h1>CI for claims.</h1>
   <p class="lede">A criterion passes only with a <b>read</b>, and the read is pinned to a digest
   recomputed from the artefact at read time. A verdict cannot outlive the thing it graded &mdash; and
   &ldquo;could not obtain evidence&rdquo; is <b>blocked</b>, never <b>failed</b>.</p>
   <div class="proof">
-    <div><div class="big">52/89</div><div class="cap">reads that went stale when one graded line moved. With no graded change: 0.</div></div>
-    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 136 of 136 criteria, each carrying its read.</div></div>
-    <div><div class="big">99.52</div><div class="cap">a clone of the same tree on a hosted runner that never saw this machine: 88 pass, 1 blocked, 252&nbsp;s.</div></div>
+    <div><div class="big">109/137</div><div class="cap">criteria that went stale when one graded line moved, and the grade fell to 18.09. With no graded change: 0.</div></div>
+    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 137 of 137 criteria, each carrying its read.</div></div>
+    <div><div class="big">0</div><div class="cap">failures in that grade. The one criterion that does not pass is <b>blocked</b> by design: it reads this lab's own record, which a clone does not ship.</div></div>
   </div>
   <p class="acts"><a class="cta" href="#run">Run it in four minutes</a>
      <a class="quiet" href="https://github.com/etvjay/realm-protocol">Read the criteria and the code</a></p>
 </header>
 
 <h2>What the arithmetic is</h2>
-<p>Eight groups, weighted to 100. Each point came from a criterion that could only pass by producing a
+<p>Ten groups, weighted to 100. Each point came from a criterion that could only pass by producing a
 read; the digest above each read is the tree it was collected from.</p>
 <table>
   <thead><tr><th>Group</th><th class="n">Weight</th><th class="n">Earned</th></tr></thead>
@@ -121,8 +121,8 @@ realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
    <a class="quiet" href="https://github.com/etvjay/realm-protocol/blob/master/demo/demo.mp4">or watch the demo run</a></p>
 
 <footer>
-  Generated from <code>eval/report.json</code> at commit <code>d95e8b0</code>,
-  tree <code>fe567a54f766bab47b307a3ae599a9f319f0e551459fee77b56996bab39b0910</code>, report written 2026-12-17T22:38:27.296Z.
+  Generated from <code>eval/report.json</code> at commit <code>f556999</code>,
+  tree <code>425fe8e89ffb45ebb3a864cdfc5c8d01c4dbec9b47cfa64bcab4d164bc1a0294</code>, report written 2026-12-17T23:14:17.639Z.
   No number here is typed by hand; rebuild with <code>python3 eval/site.py</code> after collecting.
 </footer>
 </div>

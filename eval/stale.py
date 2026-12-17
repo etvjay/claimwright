@@ -66,6 +66,14 @@ def measure():
         # The reads this tree was graded with, not whatever the last commit happened to carry.
         shutil.copytree(os.path.join(REPO, "eval", "reads"),
                         os.path.join(clone, "eval", "reads"), dirs_exist_ok=True)
+        # The guard's own read is left out of the clone. A criterion that grades this measurement
+        # cannot also be part of the baseline it grades: on the first collection its read does not
+        # exist yet, and on every later one it names an older tree. The clone grades CL13 as a
+        # missing read, which is a fail rather than a stale read, and the numbers the README quotes
+        # (the read-dependent count and the score after the move) do not depend on it.
+        own = os.path.join(clone, "eval", "reads", "stale.txt")
+        if os.path.exists(own):
+            os.remove(own)
         shutil.copy2(os.path.join(REPO, "eval", "artefact.txt"),
                      os.path.join(clone, "eval", "artefact.txt"))
 

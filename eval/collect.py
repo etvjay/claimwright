@@ -195,11 +195,6 @@ def main(argv):
     # Offline half of the container gate: the archived read must still be about the
     # toolkit in this tree. The expensive half is eval/container/reproduce.sh.
     codes.append(run("container-check", ["sh", os.path.join(EVAL, "container", "check.sh")]))
-    # The README's claim about the guard is about the harness, so it is measured here: a clone is
-    # graded, one graded line is appended and committed, and it is graded again. Deliberately last:
-    # the clone is graded with the reads this run has just written, because reads from another
-    # commit would measure the reads rather than the guard.
-    codes.append(run("stale", [sys.executable, os.path.join(EVAL, "stale.py")], timeout=1800))
 
     if "--rebuild" in argv:
         scratch = tempfile.mkdtemp(prefix="realm-ai-eval-")
@@ -218,6 +213,13 @@ def main(argv):
             codes.append(setup.returncode or gates.returncode)
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
+
+    # The README's claim about the guard is about the harness, so it is measured here: a clone is
+    # graded, one graded line is appended and committed, and it is graded again. Deliberately after
+    # every other read, including the rebuild: the clone is graded with the reads this run wrote,
+    # and a read from another commit would measure the reads rather than the guard.
+    if "--rebuild" in argv:
+        codes.append(run("stale", [sys.executable, os.path.join(EVAL, "stale.py")], timeout=1800))
 
     print("collect: " + ("ok" if not any(codes) else f"{sum(c != 0 for c in codes)} stage(s) nonzero"))
     return 0 if not any(codes) else 1
