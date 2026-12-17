@@ -1724,6 +1724,97 @@
         "run": "./read.sh recording \"CHECK video PASS\" \"CHECK frames PASS\" \"CHECK poster PASS\" \"CHECK linked PASS\" \"RECORDING 4/4\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "RJ19",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A named fulfiller may delegate the act without giving the decision away, and a delegate's report does not decide",
+      "observe": "the pattern's delegated report moves the job to `reported`, leaves the standing-acceptance counter alone, and a second report from the delegate is refused as not pending; a revoked or expired grant is refused with the height that stopped it",
+      "threshold": "TestDelegationReportsWithoutDeciding and TestDelegationRefusals pass in a scaffolded project's own test run",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_delegation_reports_without_deciding\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RJ20",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A delegated report becomes the decision only when the named countersigners reach the threshold, and consent can be withdrawn before that",
+      "observe": "the counter reads pending 1/2 below the threshold, refuses a second approval from the same address and an outsider, returns to 0/2 after a withdrawal, and lands the decision on the second approval",
+      "threshold": "TestApprovalsThresholdAndWithdrawal passes, and the job reads accepted only after the threshold",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_a_delegated_report_needs_the_countersigners\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "RJ21",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A decision can be contested once, before a named adjudicator and inside a window, and the three endings are distinguished",
+      "observe": "dismissed restores the decision and the standing acceptance, upheld reads overturned and leaves the acceptance spent, and a deadline nobody met reads undecided rather than rejected",
+      "threshold": "TestDisputeRestoresOrOverturns and TestDisputeTimeoutIsUndecided pass, including the closed-window and out-of-time refusals",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_a_contest_restores_overturns_or_times_out\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "LB8",
+      "group": "libs",
+      "weight": 1,
+      "statement": "The three shared authorities are shipped to a scaffolded project and named by its workspace, so a build outside this repository resolves them",
+      "observe": "the template carries grants, approvals and disputes (source and module file each), its gnowork names all five libraries, and git carries every file",
+      "threshold": "the tracked read shows TRACKED 13/13 and TEMPLATES 20/20",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh tracked \"TRACKED 13/13\" \"TEMPLATES 20/20\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FB6",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A capsule can propose a payment, the proposal records the manifest and the envelope, and it still needs a person to approve and the payer to settle",
+      "observe": "ProposeFromCapsule records two digests, lands in proposed, moves no balance, and refuses to be approved by a stranger before the approver and the payer act",
+      "threshold": "TestT9ACapsuleProposesAndAPersonApproves passes with ProposalDigests reading both digests before and after settlement",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestT9ACapsuleProposesAndAPersonApproves\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "FB7",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A capsule proposal refuses a malformed digest and a replayed envelope, and a proposal without a capsule says so rather than pretending",
+      "observe": "a digest that is not sha256: and 64 hex characters is refused by name, one envelope proposes one payment, and ProposalDigests answers none for a plain proposal",
+      "threshold": "TestT10ACapsuleProposalRefusesWhatItCannotMean passes",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestT10ACapsuleProposalRefusesWhatItCannotMean\"",
+        "timeoutMs": 120000
+      }
+    },
+    {
+      "id": "CL12",
+      "group": "claims",
+      "weight": 1,
+      "statement": "realm verify prints the three digests and says which the chain records and which it cannot check",
+      "observe": "the manifest digest is the digest of the capsule bytes, the policy digest is the model policy's, the envelope digest is the canonical envelope's, and the report names the policy as not recorded on chain",
+      "threshold": "VerifyTests passes, including the envelope-from-another-manifest refusal and the no-model capsule reading a null policy",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"# exit: 0\" \"test_the_three_digests_and_what_each_binds\"",
+        "timeoutMs": 120000
+      }
     }
   ]
 }

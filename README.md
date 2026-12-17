@@ -14,8 +14,9 @@ file turns **52 of 89 reads stale** and the score falls from 100.00 to 27.76; wi
 it stales none. On a hosted runner that had never seen this machine, a clone provisions, gates and
 grades itself at **99.52/100** in 252 seconds.
 
-Working name, v0.1.0, local only. Nothing here is deployed, audited, or running in a TEE, and there
-are no users yet. The limits are stated where each capability appears, and in [TRUST.md](TRUST.md).
+Working name, v0.1.0. The pattern is published on the Gno testnet and nothing here is on mainnet,
+audited, or running in a TEE, and there are no users yet. The limits are stated where each capability
+appears, and in [TRUST.md](TRUST.md).
 
 ## Two minutes from clone to a passing test
 
@@ -39,7 +40,7 @@ prove: [TRUST.md](TRUST.md). Skills with runnable examples: [`skills/`](skills/)
 ## What the toolkit has
 
 `bin/realm` is Python 3.10+ with no third-party packages, and wraps the pinned toolchain and a
-project directory. Thirteen commands:
+project directory. Fourteen commands:
 
 | Command | What it does |
 | --- | --- |
@@ -51,6 +52,7 @@ project directory. Thirteen commands:
 | `realm replay [bundle]` | re-run a recorded failure, refusing when the sources changed |
 | `realm job await --id <n>` | watch a job to a terminal state without sending a transaction |
 | `realm capsule validate <manifest>` | check an Agent Capsule manifest against the schema and the allowlist |
+| `realm verify --capsule <manifest> [--envelope <file>]` | print the three digests that name a capsule, a run and the policy it ran under, and say which of them the chain records |
 | `realm project <file> --path <path>` | select one value out of JSON bytes: closed path language, bounded input, and the input digest in every answer |
 | `realm envelope new\|validate\|bind` | build the canonical envelope for one invocation, check it against the capsule, and bind a result back to it |
 | `realm pod run` | run that invocation once in an isolated local process, with the limits enforced and the isolation recorded |
@@ -74,8 +76,10 @@ check in this repository can watch it — the claim is the one thing here you ve
 
 ## Publishing it, if you decide to
 
-`realm deploy` publishes the two libraries the realm imports and then the realm itself, one `addpkg`
-transaction each, signed by the keybase `realm init` made. Without `--broadcast` it prints the plan,
+`realm deploy` publishes each library the project's workspace names and then the realm itself, one
+`addpkg` transaction each, signed by the keybase `realm init` made. The list comes from the
+project's own `gnowork.toml`: a second list in the command would drift the moment the template
+gained a library. Without `--broadcast` it prints the plan,
 the byte count and the price, and signs nothing; the staged directories stay, so the commands it
 prints can be run as they are.
 
@@ -85,15 +89,20 @@ be registered on chain first — `--as-declared` opts in to a name you have alre
 `--network mainnet` refuses to broadcast unless `REALM_MAINNET_OK=1` is in the environment: the
 testnet is where this path is exercised, and mainnet stays a decision rather than a flag.
 
-A deploy costs gas plus a storage deposit of 100 ugnot per byte. The agreement pattern is about
-11 KB, so the plan reads roughly 1.2 GNOT, almost all of it deposit. The command reads the signer's
+A deploy costs gas plus a storage deposit of 100 ugnot per byte. The agreement pattern is now six
+packages and about 33 KB, so the plan reads 3.654 GNOT, almost all of it deposit. The same plan
+deployed when the pattern carried two libraries read 1.2 GNOT; the difference is the three
+libraries it now ships and the tests that go with them, not a change in the rate card. The command reads the signer's
 balance first, funds nothing itself on a public network, and refuses with the faucet URL when the
 balance is short.
 
 The agreement template is deployed the same way on the current testnet, `onyx-1`:
 [`gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement`](https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement),
 in three transactions recorded with their heights and hashes in
-[`eval/deployments.json`](eval/deployments.json).
+[`eval/deployments.json`](eval/deployments.json). That instance predates the delegation,
+countersignature and contest states described below: a Gno package cannot be upgraded, so the
+chain keeps the pattern as it was when it was published, and the page says which states the
+instance it links to actually has.
 
 Two jobs have run on it, both opened by `g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff` — an address
 that is not the deployer's — and closed by the fulfiller each named. One of them also records what
@@ -116,14 +125,14 @@ reads `0.00` until it earns more, and a criterion with no check scores nothing h
 confidently anyone asserts it. That is deliberate: an evaluation that can be satisfied without
 doing the work is decoration.
 
-This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 129
+This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 136
 criteria in 10 weighted groups, every one written before the code and every one settled by a
 literal line from a collected read: [eval/README.md](eval/README.md) explains the rule and
 [`eval/report.md`](eval/report.md) is the current report. The runner is
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 128 of the 129
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 135 of the 136
 criteria — the 100.00 the report records in the lab and the 128-pass/1-blocked a hosted runner
 reads differ by exactly that one criterion, not by a rounding. CI runs the same sequence on a
 hosted runner for every push. To reproduce a grade, from the repository root:
@@ -160,6 +169,21 @@ A present signature, digest or quote does not prove the thing a reader might wan
 the pinned bytes contained that text, not that the text supports the decision, or that the source
 is true, current or complete; and the worker that checks it is unauthenticated. Each capability
 below says which of these it does and does not prove.
+
+The agreement pattern answers three authorisation questions rather than one, and each answer is a
+library with its own refusals: who may act in the fulfiller's place (`libs/grants` — a scope with an
+expiry and a revocation), how many named countersigners a delegated report needs (`libs/approvals` —
+n-of-m, and consent can be withdrawn until the threshold is met), and what happens when either party
+says the decision was wrong (`libs/disputes` — one adjudicator, a deadline, and `undecided` as its
+own outcome rather than a silent rejection). The named fulfiller still decides alone in one
+transaction, so nothing already written about this pattern changed meaning.
+
+None of the three is attestation. A grant says the granter's key authorised the subject; it cannot
+say the subject ran the code it claims to be. A countersignature says a key agreed; it cannot say the
+key's owner read the report. `finance_ledger` lets a capsule propose a payment by recording the
+manifest digest and the envelope digest, and the realm cannot verify either: what it can do is refuse
+a replay of one envelope and keep the signer as the accountable party. `realm verify` prints those
+two beside the model-policy digest the chain deliberately does not record, and says which is which.
 
 ## The lab this came out of
 

@@ -66,6 +66,9 @@ def deployment():
 heights {heights} &mdash; published by <code>realm deploy</code> from a project scaffolded from the
 agreement pattern. It is a template instance, not a product with users, and nothing here is on
 mainnet.</p>
+<p>It was published before the pattern gained its delegation, countersignature and contest states. A
+Gno package cannot be upgraded, so the chain keeps the pattern exactly as it was published: the realm
+below does not have those three entry points, and the code in this repository does.</p>
 <ul>{paths}</ul>
 <p><a class="quiet" href="{link}">Open the realm on the testnet</a> &mdash; the chain's own view,
 rendered by the chain's own gnoweb, not by this page.</p>

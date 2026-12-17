@@ -5,6 +5,9 @@ gnowork = "0.1"
 // resolve gno.land/p/realm-ai-lab/* from.
 use (
 	"./"
+	"./libs/approvals"
+	"./libs/disputes"
 	"./libs/evidence"
+	"./libs/grants"
 	"./libs/schedule"
 )

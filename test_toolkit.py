@@ -973,5 +973,119 @@ class PinTests(unittest.TestCase):
             self.assertEqual(summary["binaries"][name], toolchain.BINARIES[name])
 
 
+class VerifyTests(unittest.TestCase):
+    """`realm verify` is the off-chain half of a capsule proposal: it prints the three digests and
+    says which of them the chain records. The chain records the manifest and the envelope and cannot
+    verify either; the policy is printed here precisely because the realm does not assert it."""
+
+    CAPSULE = STARTER / "capsule.json"
+    INPUT = STARTER / "fixtures" / "accept.json"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+        manifest = json.loads(self.CAPSULE.read_bytes())
+        manifest["capabilities"]["model"] = {
+            "provider_class": "fixture", "model": "fixture/echo", "max_tokens": 256,
+            "max_price_per_million": 0, "on_refusal": "stop",
+        }
+        self.manifest = manifest
+        self.manifest_bytes = json.dumps(manifest, indent=2).encode()
+        self.manifest_path = self.root / "capsule.json"
+        self.manifest_path.write_bytes(self.manifest_bytes)
+        self.env = envelopes.new(
+            chain="local", realm="gno.land/r/me/app", job="7",
+            capsule_digest=envelopes.digest_bytes(self.manifest_bytes),
+            input_digest=envelopes.file_digest(self.INPUT),
+            requester="g1requester", action="Fulfill", grant="grant-abc",
+            deadline="2099-01-01T00:00:00Z", capsule=self.manifest,
+            capsule_digest_for_check=envelopes.digest_bytes(self.manifest_bytes),
+        )
+        self.envelope_path = self.root / "envelope.json"
+        self.envelope_path.write_bytes(envelopes.canonical(self.env))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def verify(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = cli.main(["verify", *args])
+        return code, json.loads(out.getvalue())
+
+    def test_the_three_digests_and_what_each_binds(self):
+        code, report = self.verify("--capsule", str(self.manifest_path))
+        self.assertEqual(code, 0)
+        self.assertEqual(report["digests"]["manifest"],
+                         envelopes.digest_bytes(self.manifest_bytes))
+        self.assertEqual(report["digests"]["policy"], capsule.policy_digest(self.manifest))
+        self.assertIsNone(report["digests"]["envelope"])
+        self.assertEqual(report["recorded_on_chain"], ["manifest", "envelope"])
+        self.assertEqual(report["not_recorded_on_chain"], ["policy"])
+
+    def test_the_envelope_is_checked_against_the_manifest(self):
+        code, report = self.verify("--capsule", str(self.manifest_path),
+                                   "--envelope", str(self.envelope_path))
+        self.assertEqual(code, 0)
+        self.assertEqual(report["digests"]["envelope"], envelopes.envelope_digest(self.env))
+
+    def test_an_envelope_from_another_manifest_is_refused(self):
+        other = json.loads(self.CAPSULE.read_bytes())
+        other_path = self.root / "other.json"
+        other_path.write_text(json.dumps(other, indent=2))
+        code, report = self.verify("--capsule", str(other_path),
+                                   "--envelope", str(self.envelope_path))
+        self.assertEqual(code, 1)
+        self.assertFalse(report["ok"])
+        self.assertTrue(report["problems"])
+
+    def test_a_capsule_that_asks_for_no_model_has_no_policy_digest(self):
+        manifest = json.loads(self.CAPSULE.read_bytes())
+        manifest["capabilities"]["model"] = False
+        path = self.root / "no-model.json"
+        path.write_text(json.dumps(manifest, indent=2))
+        code, report = self.verify("--capsule", str(path))
+        self.assertEqual(code, 0)
+        self.assertIsNone(report["digests"]["policy"])
+
+
+class PatternAuthorityTests(unittest.TestCase):
+    """The template ships three shared authorities, and these assert the pattern ran, not that it
+    imports. One scaffold and one `gno test -v` are shared by all three: the pattern's own tests are
+    the read, and a clause passes only when its named test passed with the refusal text it asserts.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.project = pathlib.Path(cls.tmp.name) / "agreement"
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = cli.main(["init", str(cls.project), "--name", "agreement",
+                             "--pattern", "agreement"])
+        if code:
+            raise unittest.SkipTest("the pattern could not be scaffolded")
+        completed = subprocess.run(
+            [str(chain.bin_path("gno")), "test", "-root-dir", str(toolchain.source()), "-v", "."],
+            cwd=str(cls.project), capture_output=True, text=True, env=toolchain.env())
+        cls.output = completed.stdout + completed.stderr
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def assertPassed(self, *names):
+        for name in names:
+            self.assertIn("--- PASS: " + name, self.output)
+
+    def test_delegation_reports_without_deciding(self):
+        self.assertPassed("TestDelegationReportsWithoutDeciding", "TestDelegationRefusals")
+
+    def test_a_delegated_report_needs_the_countersigners(self):
+        self.assertPassed("TestApprovalsThresholdAndWithdrawal")
+
+    def test_a_contest_restores_overturns_or_times_out(self):
+        self.assertPassed("TestDisputeRestoresOrOverturns", "TestDisputeTimeoutIsUndecided")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,5 +26,8 @@ set +e
 out=$("$REALM" test 2>&1)
 status=$?
 set -e
-printf '%s\n' "$out" | grep -E "unauthorized fulfiller|^GATE|^  FAIL" | sed 's/ (exit.*//' | head -4
+# The gate lines and the names of the tests that noticed. Timings and stack traces are left out
+# because neither is stable between runs, and the point is which cases failed.
+printf '%s\n' "$out" | grep -E "^GATE |^GATES " | sed 's/ (exit.*//'
+printf '%s\n' "$out" | grep -o 'failed: "[^"]*"' | sed 's/failed: "//;s/"//' | head -3
 exit "$status"

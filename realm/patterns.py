@@ -6,6 +6,12 @@ worker reports a measured value, the realm compares it to a threshold and record
 That shape is the starter's, and it is the same for every pattern on purpose — what changes is the
 rule, the units, and the list of decisions the application still owns.
 
+Every pattern also ships the same three shared authorities, because a job with one reporter and one
+final answer is a job that cannot be staffed or argued with: the named fulfiller may delegate the act
+under a grant that expires, a delegated report needs the countersigners the delegation named, and
+either party may contest a decision once, before a named adjudicator, inside a window. The starter
+ships the mechanism; naming the people is still the application's decision.
+
 Adding a pattern is one entry here. Nothing else branches on the key.
 """
 
@@ -30,8 +36,11 @@ PATTERNS = collections.OrderedDict((pattern.key, pattern) for pattern in [
                "outsider": "proves refusal"},
         decisions=[
             "What the measured value actually is, and who is qualified to report it.",
-            "What happens when the report is late, wrong, or disputed.",
-            "Whether a rejected report can be re-reported, and by whom.",
+            "Who adjudicates a contested decision, how long the contest window is worth, and what "
+            "evidence the adjudicator accepts.",
+            "Who countersigns a delegated report, how many of them must agree, and how long a "
+            "delegation lasts.",
+            "Whether a rejected or overturned report can be re-reported, and by whom.",
         ],
         rejected_accept="Sensor read {observed} units, within the clause limit of {limit}.",
         rejected_reject="Sensor read {observed} units, over the clause limit of {limit}.",
@@ -47,7 +56,8 @@ PATTERNS = collections.OrderedDict((pattern.key, pattern) for pattern in [
         roles={"requester": "owns the milestone", "worker": "the verifying fulfiller",
                "outsider": "proves refusal"},
         decisions=[
-            "Who adjudicates a disputed completion, and on what evidence.",
+            "Who adjudicates a contested completion, on what evidence, and how long after the "
+            "decision a contest is still allowed.",
             "Which asset settles, who may withdraw, and what the refund rule is.",
             "Whether partial completion releases anything, and whether approvals can be revoked.",
             "What happens if the verifier is unavailable before the deadline.",
@@ -160,6 +170,9 @@ def render_show(pattern):
         f"the application must still decide:\n{decisions}\n"
         "the starter's rule is deterministic and identical in shape for every pattern: a measured\n"
         "value against a threshold. It moves no value, holds no custody and calls no model.\n"
+        "it ships three shared authorities: a grant that lets a delegate report without deciding,\n"
+        "a countersignature set a delegated report must satisfy, and one contest per decision\n"
+        "before a named adjudicator and a deadline. Naming those people is the application's call.\n"
         "the worker that submits is an authorized relay, not an attested one.\n"
     )
 

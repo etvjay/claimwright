@@ -118,3 +118,16 @@ the gate count a reader was given does not change.
 already summed to 100: state 22→20, behaviour 18→16, rebuild 18→16, claims 14→12, toolkit 10→8,
 finance 10. The total stays out of 100, so `100.00` in an earlier report still means the same
 thing; what changes is how much of it each group can earn.
+
+- **F5.** A capsule may propose a payment and may not approve or settle one. `ProposeFromCapsule`
+  records the manifest digest and the envelope digest on the proposal, lands it in `proposed`,
+  moves nothing, refuses a digest that is not `sha256:` followed by 64 hex characters, and refuses
+  an envelope that already proposed a payment. The signer stays the accountable party.
+- **F6.** The model policy digest is deliberately not recorded on chain: the realm cannot check it,
+  and asserting it would claim a guarantee the chain does not have. `realm verify` prints it beside
+  the two digests that are recorded, and says which is which.
+
+Amended 2026-12-17: section B gained the capsule proposal (ledger D35), because the owner chose the
+manifest-and-envelope binding and left the policy off chain. `ProposeFromCapsule` is graded by FB6
+and FB7 in the ledger read, which is the same read section A already used; no gate count changed,
+and the two clauses above are what those criteria check.

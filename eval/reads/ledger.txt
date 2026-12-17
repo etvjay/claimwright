@@ -1,12 +1,12 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: fbd8604f6a87110584229dd411143aa09e0a990cc11bc99d53f362b83ad1e42e
-# commit: df67721f1896cafd7fba87e9743f81b71596e058
+# artefact: cf9a23565d6c4aca846607d4fcc3fba23d3dceb5c333b1f28ac923a3d6a3c833
+# commit: a50487021796bf707475395ef45727e32c5551a0
 # exit: 0
-# seconds: 1.6
+# seconds: 1.7
 === RUN   TestFinanceBattery
 FINANCE 6/6
 --- PASS: TestFinanceBattery (0.01s)
---- GAS:  4686429
+--- GAS:  4691069
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
 --- GAS:  948257
@@ -97,26 +97,32 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 --- GAS:  1079883
 === RUN   TestT1BudgetRefusesBeforeApprovalIsSought
 --- PASS: TestT1BudgetRefusesBeforeApprovalIsSought (0.00s)
---- GAS:  827526
+--- GAS:  832047
 === RUN   TestT2OnlyAnApproverApproves
 --- PASS: TestT2OnlyAnApproverApproves (0.00s)
---- GAS:  903789
+--- GAS:  906109
 === RUN   TestT3ApprovedProposalSettlesOnce
 --- PASS: TestT3ApprovedProposalSettlesOnce (0.00s)
---- GAS:  1022653
+--- GAS:  1024973
 === RUN   TestT4RevokedApprovalCannotSettle
 --- PASS: TestT4RevokedApprovalCannotSettle (0.00s)
---- GAS:  1004175
+--- GAS:  1006495
 === RUN   TestT5ASettlementNeedsAnApprovalFirst
 --- PASS: TestT5ASettlementNeedsAnApprovalFirst (0.00s)
---- GAS:  746851
+--- GAS:  749171
 === RUN   TestT6ProposeRefusesWhatItCannotMean
 --- PASS: TestT6ProposeRefusesWhatItCannotMean (0.00s)
---- GAS:  1004951
+--- GAS:  1013874
 === RUN   TestT7PauseStopsWritesAndSaysSo
 --- PASS: TestT7PauseStopsWritesAndSaysSo (0.00s)
 --- GAS:  991873
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.52s
+=== RUN   TestT9ACapsuleProposesAndAPersonApproves
+--- PASS: TestT9ACapsuleProposesAndAPersonApproves (0.00s)
+--- GAS:  2203985
+=== RUN   TestT10ACapsuleProposalRefusesWhatItCannotMean
+--- PASS: TestT10ACapsuleProposalRefusesWhatItCannotMean (0.00s)
+--- GAS:  4326883
+ok      . 	1.64s

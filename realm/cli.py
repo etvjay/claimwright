@@ -307,6 +307,58 @@ def cmd_capsule(args):
     return 0
 
 
+def cmd_verify(args):
+    """Print the three digests that name a capsule, a run, and the policy it ran under.
+
+    Only the first is a fact about a file. The second is a fact about one invocation, and it only
+    means something because the envelope is canonical. The third is a fact about the model limits,
+    and the realm does not record it: `realm treasury propose-from-capsule` records the manifest and
+    the envelope, and this read is where a person checks the policy the chain declined to assert.
+    """
+    def load(path):
+        try:
+            raw = pathlib.Path(path).read_bytes()
+            return raw, json.loads(raw)
+        except (OSError, json.JSONDecodeError) as error:
+            return None, error
+
+    manifest_bytes, manifest = load(args.capsule)
+    if manifest_bytes is None:
+        print(json.dumps({"ok": False, "problems": [str(manifest)]}, indent=2))
+        return 1
+    manifest_digest = envelopes.digest_bytes(manifest_bytes)
+    report = {
+        "ok": True,
+        "capsule": args.capsule,
+        "digests": {
+            "manifest": manifest_digest,
+            "envelope": None,
+            "policy": capsule.policy_digest(manifest),
+        },
+        "binds": {
+            "manifest": "the file the capsule is: what may run",
+            "envelope": "one invocation: what was asked, by whom, under which grant, until when",
+            "policy": "the model limits that invocation ran inside",
+        },
+        "recorded_on_chain": ["manifest", "envelope"],
+        "not_recorded_on_chain": ["policy"],
+        "note": "the realm can verify none of these: they are provenance a reader checks, not "
+                "authority the chain enforces",
+    }
+    if args.envelope:
+        envelope_bytes, envelope = load(args.envelope)
+        if envelope_bytes is None:
+            print(json.dumps({"ok": False, "problems": [str(envelope)]}, indent=2))
+            return 1
+        report["digests"]["envelope"] = envelopes.envelope_digest(envelope)
+        problems = envelopes.validate(envelope, capsule=manifest, capsule_digest=manifest_digest)
+        if problems:
+            report["ok"] = False
+            report["problems"] = problems
+    print(json.dumps(report, indent=2))
+    return 0 if report["ok"] else 1
+
+
 # ------------------------------------------------------------------------------------- test
 
 def toolkit_pythonpath():
@@ -801,6 +853,12 @@ def build_parser():
     validate = capsule_commands.add_parser("validate", help="validate a manifest")
     validate.add_argument("manifest")
     validate.set_defaults(func=cmd_capsule)
+
+    verify = commands.add_parser(
+        "verify", help="print the digests that name a capsule, a run and the policy it ran under")
+    verify.add_argument("--capsule", required=True, help="the Agent Capsule manifest")
+    verify.add_argument("--envelope", help="the Job Envelope for one invocation, if one exists")
+    verify.set_defaults(func=cmd_verify)
     return parser
 
 

@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit test_longjob test_keeper
-# artefact: fbd8604f6a87110584229dd411143aa09e0a990cc11bc99d53f362b83ad1e42e
-# commit: df67721f1896cafd7fba87e9743f81b71596e058
+# artefact: cf9a23565d6c4aca846607d4fcc3fba23d3dceb5c333b1f28ac923a3d6a3c833
+# commit: a50487021796bf707475395ef45727e32c5551a0
 # exit: 0
-# seconds: 3.1
+# seconds: 5.9
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
@@ -92,6 +92,9 @@ test_the_scaffold_refuses_to_overwrite_a_rubric (test_toolkit.EvalHarnessTests.t
 test_the_scaffold_writes_a_rubric_that_validates (test_toolkit.EvalHarnessTests.test_the_scaffold_writes_a_rubric_that_validates) ... ok
 test_verdicts_follow_the_rules (test_toolkit.EvalHarnessTests.test_verdicts_follow_the_rules) ... ok
 test_weights_that_do_not_total_one_hundred_are_refused (test_toolkit.EvalHarnessTests.test_weights_that_do_not_total_one_hundred_are_refused) ... ok
+test_a_contest_restores_overturns_or_times_out (test_toolkit.PatternAuthorityTests.test_a_contest_restores_overturns_or_times_out) ... ok
+test_a_delegated_report_needs_the_countersigners (test_toolkit.PatternAuthorityTests.test_a_delegated_report_needs_the_countersigners) ... ok
+test_delegation_reports_without_deciding (test_toolkit.PatternAuthorityTests.test_delegation_reports_without_deciding) ... ok
 test_every_pattern_supplies_answers_that_agree_with_its_clause (test_toolkit.PatternTests.test_every_pattern_supplies_answers_that_agree_with_its_clause) ... ok
 test_the_catalogue_covers_every_application_product_lists (test_toolkit.PatternTests.test_the_catalogue_covers_every_application_product_lists) ... ok
 test_the_starter_template_renders_clean_for_every_pattern (test_toolkit.PatternTests.test_the_starter_template_renders_clean_for_every_pattern) ... ok
@@ -116,6 +119,10 @@ test_a_recorded_failure_that_reproduces_exits_zero (test_toolkit.ReplayTests.tes
 test_a_recorded_success_that_reproduces_exits_zero (test_toolkit.ReplayTests.test_a_recorded_success_that_reproduces_exits_zero) ... ok
 test_an_outcome_that_differs_exits_one (test_toolkit.ReplayTests.test_an_outcome_that_differs_exits_one) ... ok
 test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok
+test_a_capsule_that_asks_for_no_model_has_no_policy_digest (test_toolkit.VerifyTests.test_a_capsule_that_asks_for_no_model_has_no_policy_digest) ... ok
+test_an_envelope_from_another_manifest_is_refused (test_toolkit.VerifyTests.test_an_envelope_from_another_manifest_is_refused) ... ok
+test_the_envelope_is_checked_against_the_manifest (test_toolkit.VerifyTests.test_the_envelope_is_checked_against_the_manifest) ... ok
+test_the_three_digests_and_what_each_binds (test_toolkit.VerifyTests.test_the_three_digests_and_what_each_binds) ... ok
 test_deadline_refuses_and_never_completes (test_longjob.JournalTests.test_deadline_refuses_and_never_completes) ... ok
 test_entries_are_one_json_object_per_line (test_longjob.JournalTests.test_entries_are_one_json_object_per_line) ... ok
 test_run_records_claim_steps_and_one_completion (test_longjob.JournalTests.test_run_records_claim_steps_and_one_completion) ... ok
@@ -136,6 +143,6 @@ test_missed_windows_are_the_gaps_before_now (test_keeper.WindowTests.test_missed
 test_since_after_now_is_refused (test_keeper.WindowTests.test_since_after_now_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 131 tests in 2.998s
+Ran 138 tests in 5.830s
 
 OK

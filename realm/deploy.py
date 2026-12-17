@@ -1,9 +1,13 @@
 """Publish a project's packages to a chain that already exists.
 
-The agreement pattern deploys as three packages: the two libraries its realm imports, then
-the realm itself. Each is one `addpkg` transaction, signed by the project's own keybase —
-the one `realm init` made. This module never creates, reads or prints a key, and it holds
-no funds: a network is a chain id, an RPC URL and a faucet URL, nothing more.
+The agreement pattern deploys as the libraries its realm imports, then the realm itself. Each is
+one `addpkg` transaction, signed by the project's own keybase — the one `realm init` made. This
+module never creates, reads or prints a key, and it holds no funds: a network is a chain id, an RPC
+URL and a faucet URL, nothing more.
+
+Which libraries is not a list here: it is the `use (...)` block in the project's own `gnowork.toml`.
+A second list in this file would drift the moment the template gained a library, and the failure
+would look like a missing package on chain rather than a stale default.
 
 Two rules keep a mistaken flag cheap. Without `--broadcast` nothing is signed: the plan,
 its byte count and its price are printed and the command lines are there to read. And a
@@ -52,10 +56,11 @@ NETWORKS = {
 # to the deploying account's own namespace so the imports resolve to the packages published
 # beside the realm instead of to a path only this repository's working copy has.
 TEMPLATE_PREFIX = "gno.land/p/realm-ai-lab/"
-# The chain's floor is one ugnot per thousand gas. The wanted figure is set well above what a
-# package of this size simulates at (a 2.5 KB library used 5.7M in the first rehearsal) and the
-# fee is derived from it rather than typed beside it, so raising one cannot silently underpay.
-GAS_WANTED = 20000000
+# The chain's floor is one ugnot per thousand gas. The wanted figure is set above what the largest
+# package this pattern ships simulates at: the realm, at 17 KB with the delegation, countersignature
+# and contest states, used 28.7M in the rehearsal that found the old 20M was short. The fee is
+# derived from the figure rather than typed beside it, so raising one cannot silently underpay.
+GAS_WANTED = 40000000
 STORAGE_UGNOT_PER_BYTE = 100
 
 
@@ -86,6 +91,14 @@ def gno_files(directory):
 
 def rewrite(text, prefix, namespace):
     return text.replace(prefix, "gno.land/p/" + namespace + "/")
+
+
+def declared_libraries(root):
+    """The libraries a scaffolded project's workspace names, in the order it names them."""
+    path = pathlib.Path(root) / "gnowork.toml"
+    if not path.exists():
+        raise DeployError(f"{path} does not exist; the project names its libraries there")
+    return re.findall(r'"\./libs/([a-z][a-z-]*)"', path.read_text())
 
 
 def stage(root, namespace, package, libs, stage_dir):
@@ -209,7 +222,7 @@ def run(root, net_name, key="requester", libs=None, broadcast=False, timeout=90.
     if not keybase.exists():
         raise DeployError(f"{root} has no keybase at {keybase}")
     address = address_of(keybase, key)
-    libs = libs or ["evidence", "schedule"]
+    libs = libs or declared_libraries(root)
 
     # Every account owns gno.land/r/<address> and nothing else without registering a name, so
     # that is where a deploy goes unless the caller says the declared path is already theirs.

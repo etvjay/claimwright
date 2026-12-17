@@ -21,12 +21,40 @@ they are the application:
 
 __DECISIONS__
 
+## Delegating the act, and contesting the decision
+
+The simple path is one reporter and one decision: the named fulfiller calls `Fulfill` and the realm
+decides in that transaction. Two things the starter also ships are opt-in, because a job with one
+reporter and one final answer cannot be staffed or argued with:
+
+```sh
+# The fulfiller shares the act without giving the decision away: the delegate may report, and the
+# report becomes the decision only when the named countersigners agree. `realm deploy` prints a
+# gnokey command in exactly this shape, so these are the arguments it takes.
+gnokey maketx call -pkgpath gno.land/r/<account>/<name> -func Delegate \
+  -args <id> <delegate-address> <expiry-blocks> <counter-signer,counter-signer> <threshold>
+gnokey maketx call ... -func Fulfill -args <id> <observed> <answer>   # as the delegate
+gnokey maketx call ... -func ApproveReport -args <id>                 # as a countersigner
+
+# Either party may contest a decision once, inside a window measured from the decision, before one
+# named adjudicator. `upheld` overturns the decision; `dismissed` restores it; a deadline nobody met
+# closes as `undecided`, which is neither an acceptance nor a rejection.
+gnokey maketx call ... -func Contest -args <id> <adjudicator> <reason-digest> <window-blocks>
+gnokey maketx call ... -func Resolve -args <id> upheld|dismissed
+```
+
+`Render` shows the three states as `delegation=`, `report=` and `contest=` lines, plus
+`stands=` and `decided_height=`. A delegated report is refused once its grant expires or is
+revoked, and the refusal names the height. A contested acceptance stops counting in `accepted=`
+the moment it is contested, because that counter counts decisions that hold.
+
 ## What is here
 
 | File | What it is |
 |---|---|
-| `agreement.gno` | the realm: `Request`, `Fulfill`, `Render` (the gnoweb view), `Status` (crossing read) |
-| `agreement_test.gno` | realm unit tests, including the unauthorized and over-limit refusals |
+| `agreement.gno` | the realm: `Request`, `Fulfill`, `Delegate`, `ApproveReport`, `Contest`, `Resolve`, `Render` (the gnoweb view), `Status` (crossing read) |
+| `agreement_test.gno` | realm unit tests: the refusals, the delegated report, the threshold, and both ways a contest can end |
+| `libs/` | the five packages it uses, copied so the project builds outside this repository: `evidence`, `schedule`, `grants`, `approvals`, `disputes` |
 | `worker.py` | the sample worker: reads a fixture, submits it as the named fulfiller |
 | `capsule.json` | the Agent Capsule manifest: purpose, pinned runtime, capabilities, schemas, fixtures |
 | `fixtures/accept.json` | a report inside the clause limit |

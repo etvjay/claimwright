@@ -51,3 +51,11 @@ have made them.
   `GATES 4/4` recorded in the transcript.
 - **R3.** `realm test` in the unparameterised starter still reaches `GATES 4/4`, so the default
   path is unchanged.
+
+Amended 2026-12-17: the starter now ships three shared authorities (ledger D35), so P5's "what
+happens on a dispute" is no longer entirely the application's decision. The template carries
+`grants` (a named fulfiller delegates the act, with an expiry and a revocation), `approvals` (a
+delegated report needs the countersigners the delegation named), and `disputes` (one contest per
+decision, before a named adjudicator, inside a window, with `undecided` as its own outcome). P3's
+"scaffolds that pattern" and P4's `PATTERNS 5/5` are unchanged; the generated README and
+`patterns show` name the people as the application's decision and the mechanism as shipped.

@@ -3,12 +3,13 @@
 
 Five cases, each a read rather than an assertion about intent:
 
-  plan      a scaffolded project plans three packages in dependency order with a price
+  plan      a scaffolded project plans one package per library it names, in dependency
+            order, with a price
   dry-run   a plan signs nothing: no transaction, no record, and the stage survives so the
             commands it printed can be run
   no-key    the mainnet path refuses to broadcast without the environment saying so
-  broadcast three `addpkg` transactions on a local node, each followed by a read that the
-            chain answers for the package
+  broadcast one `addpkg` transaction per package on a local node, each followed by a read
+            that the chain answers for the package
   render    the deployed realm answers its own view, so the rewritten imports resolved
 
 Usage:
@@ -49,9 +50,10 @@ def main():
     try:
         scaffold(project)
 
+        expected = deploy.declared_libraries(project) + ["agreement"]
         plan = deploy.run(project, "dev")
         order = [step["pkgpath"].rsplit("/", 1)[-1] for step in plan["steps"]]
-        case("plan", order == ["evidence", "schedule", "agreement"]
+        case("plan", order == expected
              and plan["estimate"]["total"] > 0
              and plan["steps"][0]["pkgpath"].split("/")[1] == "p",
              "order " + " -> ".join(order) + f", estimate {plan['estimate']['total']}ugnot")
@@ -69,7 +71,7 @@ def main():
         node.wait_ready(90)
         result = deploy.run(project, "dev", broadcast=True, timeout=60)
         heights = [tx["height"] for tx in result["transactions"]]
-        case("broadcast", len(result["transactions"]) == 3
+        case("broadcast", len(result["transactions"]) == len(expected)
              and all(tx["deployed"] for tx in result["transactions"])
              and result["package"] in (project / ".realm" / "deploy-dev.json").read_text(),
              "heights " + ", ".join(str(h) for h in heights)

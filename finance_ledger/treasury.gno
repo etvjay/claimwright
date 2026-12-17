@@ -24,6 +24,13 @@ type Proposal struct {
 	Key      string
 	Proposer address
 	State    string
+	// ManifestDigest and EnvelopeDigest name what proposed this payment, when a capsule did. The
+	// chain cannot see a pod run: these are provenance for a reader, and the signer stays the
+	// accountable party. The model policy digest is deliberately not recorded here — it is checkable
+	// off chain by `realm verify`, and asserting it on chain would claim a guarantee the realm cannot
+	// check.
+	ManifestDigest string
+	EnvelopeDigest string
 }
 
 var (
@@ -76,6 +83,55 @@ func BudgetRemaining() int64 {
 // Propose records an intent to pay. It moves nothing and needs no approval to exist; the budget is
 // checked here so an impossible proposal is refused before anybody is asked to approve it.
 func Propose(cur realm, to string, amount int64, key string) int {
+	return addProposal(cur, to, amount, key, "", "")
+}
+
+// ProposeFromCapsule records the same intent and the capsule that proposed it.
+//
+// A capsule is a manifest and a run, so two digests name it and neither can be checked by the realm.
+// What the realm can check is that both are digests and that one envelope proposes one payment, so a
+// replay of a recorded invocation cannot open a second proposal. The proposal lands in `proposed`:
+// a capsule may propose, a person still approves, and the realm still settles.
+func ProposeFromCapsule(cur realm, to string, amount int64, key string, manifestDigest string,
+	envelopeDigest string) int {
+	if !isDigest(manifestDigest) {
+		panic("manifest digest is sha256: followed by 64 hex characters, not " + manifestDigest)
+	}
+	if !isDigest(envelopeDigest) {
+		panic("envelope digest is sha256: followed by 64 hex characters, not " + envelopeDigest)
+	}
+	for i := 0; i < len(proposals); i++ {
+		if proposals[i].EnvelopeDigest == envelopeDigest {
+			panic("this envelope already proposed a payment")
+		}
+	}
+	return addProposal(cur, to, amount, key, manifestDigest, envelopeDigest)
+}
+
+// isDigest reads the shape rather than importing a hex decoder: a digest is one prefix and 64
+// characters, and anything else is refused before it can be stored.
+func isDigest(value string) bool {
+	const prefix = "sha256:"
+	if len(value) != len(prefix)+64 {
+		return false
+	}
+	for i := 0; i < len(prefix); i++ {
+		if value[i] != prefix[i] {
+			return false
+		}
+	}
+	for i := len(prefix); i < len(value); i++ {
+		c := value[i]
+		if (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func addProposal(cur realm, to string, amount int64, key string, manifestDigest string,
+	envelopeDigest string) int {
 	requireNotPaused()
 	requirePayer(cur)
 	if amount <= 0 {
@@ -100,8 +156,20 @@ func Propose(cur realm, to string, amount int64, key string) int {
 	}
 	proposalSeq++
 	proposals = append(proposals, Proposal{ID: proposalSeq, To: to, Amount: amount, Key: key,
-		Proposer: caller(cur), State: ProposalProposed})
+		Proposer: caller(cur), State: ProposalProposed, ManifestDigest: manifestDigest,
+		EnvelopeDigest: envelopeDigest})
 	return proposalSeq
+}
+
+// ProposalDigests names what proposed a payment: the manifest and the envelope, or none. It is the
+// read an auditor uses to find the run, and it is deliberately two lines rather than a sentence so
+// a reader can compare either one.
+func ProposalDigests(cur realm, id int) string {
+	proposal := proposals[proposalIndex(id)]
+	if proposal.ManifestDigest == "" {
+		return "none"
+	}
+	return "manifest=" + proposal.ManifestDigest + "\nenvelope=" + proposal.EnvelopeDigest
 }
 
 // Approve is the second transaction: somebody other than the proposer says yes.
