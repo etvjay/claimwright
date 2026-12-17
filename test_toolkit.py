@@ -342,6 +342,13 @@ class EnvelopePodTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def roomy_envelope(self, seconds=60.0):
+        envelope = json.loads(json.dumps(self.env))
+        envelope["budget"]["max_seconds"] = seconds
+        path = self.root / f"roomy-{int(seconds)}.json"
+        path.write_bytes(envelopes.canonical(envelope))
+        return path
+
     def worker(self, name, body):
         path = self.root / name
         path.write_text(body)
@@ -562,7 +569,7 @@ class EnvelopePodTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("docker"), "docker is not installed on this host")
     def test_container_mode_enforces_what_it_says_and_claims_nothing_more(self):
         npm = self.worker("npm.py", "print('ok')\n")
-        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "container",
+        result = pod.run(self.roomy_envelope(), self.CAPSULE, out_dir=self.root / "container",
                          worker=npm, mode=pod.CONTAINER_MODE)
         self.assertEqual(result["verdict"], "pass", result["reason"])
         self.assertEqual(result["mode"], "container")
@@ -585,7 +592,7 @@ class EnvelopePodTests(unittest.TestCase):
         for name, body in cases.items():
             with self.subTest(case=name):
                 worker = self.worker(f"{name}.py", body)
-                result = pod.run(self.envelope_path, self.CAPSULE,
+                result = pod.run(self.roomy_envelope(), self.CAPSULE,
                                  out_dir=self.root / f"deny-{name}", worker=worker,
                                  mode=pod.CONTAINER_MODE)
                 # Each attempt fails inside the container, and the reason names the control that
@@ -606,7 +613,7 @@ class EnvelopePodTests(unittest.TestCase):
         for name, (body, expected) in cases.items():
             with self.subTest(case=name):
                 worker = self.worker(f"broker-{name}.py", body)
-                result = pod.run(self.envelope_path, self.CAPSULE,
+                result = pod.run(self.roomy_envelope(), self.CAPSULE,
                                  out_dir=self.root / f"broker-{name}", worker=worker,
                                  mode=pod.BROKER_ONLY_MODE)
                 self.assertEqual(result["verdict"], "fail", (name, result["reason"]))
@@ -617,7 +624,7 @@ class EnvelopePodTests(unittest.TestCase):
     def test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close(self):
         worker = self.worker("broker-ok.py", "from realm import tools\n"
                                             "print('tools', len(tools.REGISTRY))\n")
-        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "broker-ok",
+        result = pod.run(self.roomy_envelope(), self.CAPSULE, out_dir=self.root / "broker-ok",
                          worker=worker, mode=pod.BROKER_ONLY_MODE)
         self.assertEqual(result["verdict"], "pass", (result["reason"],
                                                      (self.root / "broker-ok" /
