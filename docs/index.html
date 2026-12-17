@@ -57,7 +57,7 @@
   &ldquo;could not obtain evidence&rdquo; is <b>blocked</b>, never <b>failed</b>.</p>
   <div class="proof">
     <div><div class="big">52/89</div><div class="cap">reads that went stale when one graded line moved. With no graded change: 0.</div></div>
-    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 129 of 129 criteria, each carrying its read.</div></div>
+    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 136 of 136 criteria, each carrying its read.</div></div>
     <div><div class="big">99.52</div><div class="cap">a clone of the same tree on a hosted runner that never saw this machine: 88 pass, 1 blocked, 252&nbsp;s.</div></div>
   </div>
   <p class="acts"><a class="cta" href="#run">Run it in four minutes</a>
@@ -84,6 +84,9 @@ read; the digest above each read is the tree it was collected from.</p>
 heights 1931594, 1931607, 1931615 &mdash; published by <code>realm deploy</code> from a project scaffolded from the
 agreement pattern. It is a template instance, not a product with users, and nothing here is on
 mainnet.</p>
+<p>It was published before the pattern gained its delegation, countersignature and contest states. A
+Gno package cannot be upgraded, so the chain keeps the pattern exactly as it was published: the realm
+below does not have those three entry points, and the code in this repository does.</p>
 <ul><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence</code> &middot; height <code>1931594</code> &middot; tx <code>TbwnF9bFhBcTTi2xRgp5ksly+Vxj4Zc1hRcJXXWFsVU=</code></li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule</code> &middot; height <code>1931607</code> &middot; tx <code>YD72OT+9yqSFun2zyIr2qcO6/oRWoIPsicN36jRCsUE=</code></li><li><code>gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement</code> &middot; height <code>1931615</code> &middot; tx <code>64np9G8uryCYvXbMHTgQGsk5ld/66GJZTbE429g1Cns=</code></li></ul>
 <p><a class="quiet" href="https://onyx.testnets.gno.land/gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement">Open the realm on the testnet</a> &mdash; the chain's own view,
 rendered by the chain's own gnoweb, not by this page.</p>
@@ -108,8 +111,8 @@ realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
    <a class="quiet" href="https://github.com/etvjay/realm-protocol/blob/master/demo/demo.mp4">or watch the demo run</a></p>
 
 <footer>
-  Generated from <code>eval/report.json</code> at commit <code>df67721</code>,
-  tree <code>fbd8604f6a87110584229dd411143aa09e0a990cc11bc99d53f362b83ad1e42e</code>, report written 2026-12-17T21:00:21.320Z.
+  Generated from <code>eval/report.json</code> at commit <code>7fb72b2</code>,
+  tree <code>b5ceb0687cbe89a1beefd45759648c2f386cecf620753335e16913abe67d5644</code>, report written 2026-12-17T21:39:06.107Z.
   No number here is typed by hand; rebuild with <code>python3 eval/site.py</code> after collecting.
 </footer>
 </div>
