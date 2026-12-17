@@ -1443,6 +1443,19 @@
         "run": "./read.sh finance-battery \"FINANCE 6/6\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "TK15",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "A capsule that asks for a model asks for a policy: provider class, model, token ceiling, price ceiling and what happens on a refusal, and each is refused at validate time when it is missing or outside its limit",
+      "observe": "the capsule tests validate a complete policy, a bare capability, a policy missing its limits, and six out-of-limit values",
+      "threshold": "the four model-policy tests pass in the unit read, and every manifest already in the tree still validates",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_a_complete_model_policy_validates\" \"test_model_policy_values_outside_the_limits_are_refused\" \"test_a_bare_model_capability_is_refused\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

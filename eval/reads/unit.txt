@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit test_longjob test_keeper
-# artefact: c4835574f1eb3725608a6d8e0d74aefb22b19515967f27486bd5d3ca8cf9b12f
-# commit: 4a8e7949fc728b54e5f23a083ff7f8fc3557a8ee
+# artefact: f735326b34513f9b65003d8e2d130ed7911ca72965ec26211327696f91ae6084
+# commit: 8928185cb03f7820ab10f8b92dd18778bdf3fbd4
 # exit: 0
-# seconds: 1.3
+# seconds: 1.4
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
@@ -38,10 +38,14 @@ test_invalid_inputs (test_scheduler.WindowTests.test_invalid_inputs) ... ok
 test_window_boundaries (test_scheduler.WindowTests.test_window_boundaries) ... ok
 test_a_repository_without_head_is_none_not_an_exception (test_setup.SourceHeadTests.test_a_repository_without_head_is_none_not_an_exception) ... ok
 test_no_repository_is_none (test_setup.SourceHeadTests.test_no_repository_is_none) ... ok
+test_a_bare_model_capability_is_refused (test_toolkit.CapsuleTests.test_a_bare_model_capability_is_refused) ... ok
+test_a_complete_model_policy_validates (test_toolkit.CapsuleTests.test_a_complete_model_policy_validates) ... ok
+test_a_model_policy_missing_its_limits_is_refused (test_toolkit.CapsuleTests.test_a_model_policy_missing_its_limits_is_refused) ... ok
 test_a_non_object_manifest_is_refused (test_toolkit.CapsuleTests.test_a_non_object_manifest_is_refused) ... ok
 test_a_plaintext_secret_is_refused (test_toolkit.CapsuleTests.test_a_plaintext_secret_is_refused) ... ok
 test_both_fixtures_are_required (test_toolkit.CapsuleTests.test_both_fixtures_are_required) ... ok
 test_custody_is_refused (test_toolkit.CapsuleTests.test_custody_is_refused) ... ok
+test_model_policy_values_outside_the_limits_are_refused (test_toolkit.CapsuleTests.test_model_policy_values_outside_the_limits_are_refused) ... ok
 test_the_runtime_pin_must_look_like_a_pin (test_toolkit.CapsuleTests.test_the_runtime_pin_must_look_like_a_pin) ... ok
 test_the_shipped_manifest_is_valid (test_toolkit.CapsuleTests.test_the_shipped_manifest_is_valid) ... ok
 test_transaction_authority_is_refused (test_toolkit.CapsuleTests.test_transaction_authority_is_refused) ... ok
@@ -117,6 +121,6 @@ test_missed_windows_are_the_gaps_before_now (test_keeper.WindowTests.test_missed
 test_since_after_now_is_refused (test_keeper.WindowTests.test_since_after_now_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 112 tests in 1.232s
+Ran 116 tests in 1.302s
 
 OK
