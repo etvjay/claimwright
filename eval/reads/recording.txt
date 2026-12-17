@@ -1,10 +1,10 @@
 # command: /usr/bin/python3 $REPO/eval/recording.py
-# artefact: 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92
-# commit: 24499bb4ccd799f110b312b475519ed6c6c41e1a
+# artefact: fbd8604f6a87110584229dd411143aa09e0a990cc11bc99d53f362b83ad1e42e
+# commit: df67721f1896cafd7fba87e9743f81b71596e058
 # exit: 0
-# seconds: 0.1
-CHECK video PASS: demo/demo.mp4 is 225 KB and 33.1s long
-CHECK frames PASS: 331 encoded frames
-CHECK poster PASS: demo/demo.poster.png is 96 KB
+# seconds: 0.0
+CHECK video PASS: demo/demo.mp4 is 224 KB and 32.1s long (mvhd)
+CHECK frames PASS: 321 encoded frames, and the digest matches the file
+CHECK poster PASS: demo/demo.poster.png is 97 KB
 CHECK linked PASS: the README links demo/demo.mp4 and eval/record_demo.py can reproduce it
 RECORDING 4/4
