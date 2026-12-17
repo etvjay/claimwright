@@ -15,7 +15,9 @@ import urllib.request
 from openrouter_probe import MODEL, NoRedirect, request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-KEY = str(ROOT / ".tools/gnokey_linux_amd64")
+import setup  # noqa: E402  (same directory)
+
+KEY = str(setup.TOOLS / "gnokey_linux_amd64")
 PACKAGE = "gno.land/r/realm-ai-lab/livegateway"
 REMOTE = "127.0.0.1:36657"
 

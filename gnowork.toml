@@ -1,0 +1,18 @@
+gnowork = "0.1"
+
+// Local modules, so a realm can import a package from this repository without going to the
+// network. The toolchain lives outside the repository ($REALM_HOME/toolchain) precisely because
+// of this file: with a workspace at the repository root, `gnodev` adopts that root as a workspace
+// and walks it, and it used to find the vendored upstream source under .tools/gno-src and panic on
+// example packages before the node was ready. The realm template under realm/templates/agreement is
+// deliberately not listed: its gnomod carries a __PACKAGE__ placeholder for `realm new` to fill, and
+// a workspace that loads it makes gnodev validate the placeholder as a package path and panic.
+use (
+	"./evidence_gateway"
+	"./finance_ledger"
+	"./gateway"
+	"./inference"
+	"./live_gateway"
+	"./phase0_crossing"
+	"./realm/jobs"
+)

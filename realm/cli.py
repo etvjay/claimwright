@@ -99,6 +99,11 @@ def cmd_init(args):
               "__PKGNAME__": element, **patterns.values(pattern)}
     for source in project_files(TEMPLATES / "agreement"):
         relative = source.relative_to(TEMPLATES / "agreement")
+        # A .tmpl suffix keeps the module file out of a workspace scan until a project is made:
+        # gnodev walks every gnomod.toml under a workspace root, and this one holds a
+        # __PACKAGE__ placeholder that is not a package path yet.
+        if relative.name.endswith(".tmpl"):
+            relative = relative.with_name(relative.name[: -len(".tmpl")])
         target = directory / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         text = source.read_text()

@@ -80,47 +80,55 @@ the registry returns.
 
 ## How this will be graded
 
-A `realm-job` group of roughly ten criteria, weighted 10, taken proportionally from the existing
-seven groups the way the finance group was (`D15`), so the total stays out of 100 and earlier
-reports keep their meaning. J18 is graded by the criteria that already exist: if the extraction
-changes behaviour, they fail without anyone editing them. J1–J17 and J19–J20 are new criteria over
-the registry's own read; the refusing cases are graded by their message, not by the absence of a
-crash.
+Graded, as of 2026-12-17, by a `realm-job` group of nine criteria (RJ1–RJ9) worth 10, whose points
+came from the seven groups that already existed so the total stays out of 100: state 18, behaviour
+14, worker 16, rebuild 15, claims 11, toolkit 7, finance 9. A cloner's score therefore moves from
+99.48 to **99.52** (11 × 22/23 in a claims group now worth 11), and reports written before this
+date show different group weights.
 
-## Amendment, 2026-12-17: what the spike changed
+RJ1–RJ7 are the state machine's own tests, read from a collected `jobs` run rather than from the
+evidence realm's read. RJ8 is J18: `evidence_gateway` imports the registry and its existing suite —
+including the lifecycle and forged-source cases — still passes. RJ9 is J20, and it greps the
+module's code with comments stripped, because the module's own prose names the domains it refuses
+to know.
 
-Nothing here was built; this records what was learned before it is, because two of the paragraphs
-above are now wrong.
+## Amendments, 2026-12-17
 
-**J1 is amended.** A package cannot read `cur`: realm context is minted by a realm, and a function
-outside one cannot call `cur.Previous()`. So the registry takes the requester as an argument, and
-the obligation moves to the calling realm — establish it from `cur`, never from a caller-supplied
-argument. J6's authority still holds, and the check now happens in the realm that passes it.
+**J1 amended.** A package cannot read `cur`: realm context is minted by a realm, and a function
+outside one cannot call `cur.Previous()`. The registry takes the requester as an argument, and the
+obligation moves to the calling realm — establish it from `cur`, never from a caller-supplied
+argument.
 
-**The state machine works as a package.** A spike (`p/`-style package holding a `Registry` value in
-a realm variable) showed both things that mattered: state written in one transaction is read back in
-the next, and a refusal keeps its exact message across the boundary, so `revive`-based assertions
-survive. It also settled an ordering question the criteria left open: authority is checked before
-state, so the same refusal comes back whether the job is pending, accepted or canceled, and a
-stranger learns nothing by probing. J16 is that decision, and it is graded.
+**J7 and J9 amended, and J10 extended.** A repeat fulfil and a fulfil of a canceled or expired job
+both refuse with `job is not pending`. The earlier draft had a separate `already fulfilled`
+message, which turned out to be a second name for the same fact: the state is not pending, and the
+caller can read which state it is from the same record. More important, the fulfil now takes the
+**caller's terminal word** (`Fulfill(id, caller, digest, height, outcome)`), because the evidence
+realm ends a job `fulfilled` or `disputed` depending on whether the model agreed with itself, and a
+registry that fixed the vocabulary `accepted` would have forced the realm to rename its states —
+which its own criteria assert. The registry checks only that the outcome is non-empty and not
+pending. `evidence_gateway` keeps its messages (`request is not pending`, `unauthorized
+fulfiller`, `deadline passed`) by checking the registry's record before asking it to move.
 
-**Delivery is blocked on module layout, not on design.** Importing the registry into
-`evidence_gateway` requires it to resolve locally, and v1.8.1 resolves local modules only through a
-`gnowork.toml`. A workspace at the repository root makes `gnodev` detect that root and walk into the
-vendored gno source under `.tools/`, where it panics on example packages before the node is ready:
-with the workspace file the chain gates fail, without it they pass. A nested package inside the
-evidence module hits the other side of the same limit — `gno test` resolves one directory, and the
-import is not resolved locally at all, so it goes to the network and fails.
+**J19 stands.** The registry is a module (`gno.land/p/realm-ai-lab/jobs`) with its own collected
+read (`reads/jobs.txt`) and its own entry in the realm-test gate, which now reports
+`PACKAGES 7/7`.
 
-Two ways forward, both infrastructure rather than product:
+**Delivery, which was blocked, is unblocked.** The earlier note here said a workspace at the
+repository root made `gnodev` panic before the node was ready. Two things were wrong with that
+diagnosis and both are now fixed:
 
-- **Move the toolchain out of the repository** (the default `$REALM_HOME`, not `.tools/`) and keep
-  the workspace. Cleanest reuse: one registry, many realms. Touches `setup.py`, `verify.py`, the CI
-  cache and the rebuild stage.
-- **Keep the registry inside the consuming module** and check for drift where a second realm adopts
-  it. No workspace, no toolchain move, and reuse becomes copy-plus-verification, which is honest but
-  is not what J20 claims.
+- The vendored toolchain lived at `.tools/` inside the repository, so the workspace scan reached
+  the upstream source and its example packages. It now lives at
+  `$REALM_HOME/toolchain/gno-v1.8.1`, outside the checkout, and `setup.py` is the single place
+  that decides where — `realm/toolchain.py`, `gno_tests.py`, the collector, the workers and the
+  container scripts all ask it rather than each holding a path.
+- The realm template's `gnomod.toml` carries a `__PACKAGE__` placeholder for `realm new` to fill,
+  and a workspace walks every `gnomod.toml` under its root, so `gnodev` validated the placeholder
+  as a package path and panicked (`expected user package path for "MPUserProd" but got
+  "__PACKAGE__"`). The template file is now `gnomod.toml.tmpl`; `realm new` writes it out as
+  `gnomod.toml`, and a scaffolded project was checked to contain the rendered module path.
 
-Until one is chosen, `evidence_gateway` is untouched and all 80 criteria still pass, which is the
-one thing the milestone could not afford to break.
-
+With those two fixed, `gnowork.toml` lists the modules, `evidence_gateway` imports the registry
+without the network, all six gates pass on a chain with the new package deployed, and the local
+grade is 100.00/100 across 89 criteria.

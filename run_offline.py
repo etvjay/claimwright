@@ -13,7 +13,9 @@ import time
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-TOOLS = ROOT / ".tools"
+import setup  # noqa: E402  (same directory)
+
+TOOLS = setup.TOOLS
 SOURCE = TOOLS / "gno-src"
 GNO = str(TOOLS / "gno_linux_amd64")
 KEY = str(TOOLS / "gnokey_linux_amd64")

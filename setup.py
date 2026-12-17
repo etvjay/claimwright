@@ -10,9 +10,29 @@ import sys
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-TOOLS = pathlib.Path(os.environ.get("REALM_LAB_TOOLS", str(ROOT / ".tools")))
-SOURCE_DIR = TOOLS / "gno-src"
 RELEASE = "v1.8.1"
+
+
+def tools_dir():
+    """Where the pinned bytes live: $REALM_HOME/toolchain/gno-<release>/.
+
+    Deliberately outside the repository. A toolchain inside it puts the whole of the
+    upstream gno source — examples included — under the repository root, and `gnodev`
+    treats a repository root holding a `gnowork.toml` as a workspace to walk: it panics on
+    example packages before the node is ready, which took out all three chain gates the
+    first time a workspace file was added. REALM_LAB_TOOLS still overrides the location for
+    a scratch run, and a test that points it at a temporary directory gets a clean failure
+    rather than a surprising one.
+    """
+    override = os.environ.get("REALM_LAB_TOOLS")
+    if override:
+        return pathlib.Path(override)
+    home = os.environ.get("REALM_HOME") or str(pathlib.Path.home() / ".realm")
+    return pathlib.Path(home) / "toolchain" / ("gno-" + RELEASE)
+
+
+TOOLS = tools_dir()
+SOURCE_DIR = TOOLS / "gno-src"
 BASE_URL = "https://github.com/gnolang/gno/releases/download/" + RELEASE + "/"
 SOURCE_REPO = "https://github.com/gnolang/gno"
 SOURCE_COMMIT = "296f29ac3a70e2110bdc84c0975aa43625b31132"

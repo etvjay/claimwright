@@ -4,7 +4,7 @@
 # carries the rule, which is the thing a later change breaks first and silently.
 set -eu
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-TOOLS=${REALM_LAB_TOOLS:-$REPO/.tools}
+TOOLS=${REALM_LAB_TOOLS:-${REALM_HOME:-$HOME/.realm}/toolchain/gno-v1.8.1}
 GNO=$TOOLS/gno_linux_amd64
 [ -x "$GNO" ] || { echo "missing toolchain: $GNO (run: python3 setup.py)"; exit 1; }
 package=${1:?usage: pkgtest.sh <package> <TestName>...}

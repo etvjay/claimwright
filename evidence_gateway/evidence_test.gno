@@ -64,7 +64,7 @@ func TestSourceCannotForgeAFieldLine(cur realm, t *testing.T) {
 	expectPanic(t, "source not allowed", func() {
 		Request(cross(cur), "", forged[0], fulfiller.String(), 30)
 	})
-	if lastID != 0 {
+	if reg.Count() != 0 {
 		t.Fatal("a refused request created a job")
 	}
 	if strings.Contains(Render(""), "state=fulfilled") {
@@ -85,7 +85,7 @@ func TestAuthorizationAndLifecycle(cur realm, t *testing.T) {
 	testing.SetHeight(100)
 	testing.SetRealm(testing.NewUserRealm(requester))
 
-	if lastID != 0 || accepted != 0 {
+	if reg.Count() != 0 || accepted != 0 {
 		t.Fatal("package state is not empty at test start")
 	}
 

@@ -53,15 +53,15 @@ reads `0.00` until it earns more, and a criterion with no check scores nothing h
 confidently anyone asserts it. That is deliberate: an evaluation that can be satisfied without
 doing the work is decoration.
 
-This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 73
-criteria in six weighted groups, every one written before the code and every one settled by a
+This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 89
+criteria in eight weighted groups, every one written before the code and every one settled by a
 literal line from a collected read: [eval/README.md](eval/README.md) explains the rule and
 [`eval/report.md`](eval/report.md) is the current report. The runner is
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 79 of the 80
-criteria and 99.48/100, not the 100.00 the report records in the lab. CI runs the same sequence on
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 88 of the 89
+criteria and 99.52/100, not the 100.00 the report records in the lab. CI runs the same sequence on
 a hosted runner for every push. To reproduce a
 grade, from the repository root:
 
@@ -75,7 +75,11 @@ python3 run.py --strict          # report.json and report.md beside the criteria
 
 `setup.py --check` verifies an existing toolchain without downloading anything. `verify.py`
 prints one `GATE <name> PASS|FAIL` line per gate and `GATES n/n`. The runners need Python 3, port
-36657 free, and the binaries under `.tools/`. They import the upstream **public** development
+36657 free, and a toolchain at `$REALM_HOME/toolchain/gno-v1.8.1` (`~/.realm` unless you set
+`REALM_HOME`), which `setup.py` provisions. It is deliberately not inside the repository: a
+`gnowork.toml` at the repository root makes `gnodev` treat that root as a workspace, and a
+toolchain stored in the checkout makes it walk the vendored upstream source. They import the
+upstream **public** development
 account into a temporary keybase and destroy that keybase afterwards. Everything binds to
 localhost. Never put a real wallet or provider key in this keybase.
 

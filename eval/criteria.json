@@ -1,5 +1,5 @@
 {
-  "product": "realm-ai-lab: source-backed evidence jobs on a disposable Gno chain",
+  "product": "realm-ai-lab: source-backed evidence jobs on a disposable Gno chain The realm-job group was added 2026-12-17 when the job registry was extracted out of evidence_gateway: its 10 points came from the seven existing groups, which is why the reports written before that date show different group weights and are not directly comparable.",
   "source": "Derived from CRITERIA.md, EVIDENCE_CRITERIA.md, LIVE_CHAIN_CRITERIA.md, AUTH_CRITERIA.md, COMPOSE_CRITERIA.md, ADAPTER_CRITERIA.md and CITATION_CRITERIA.md, each committed before the code it governs. Statements restate what those documents require; the observations and thresholds are how this runner reads them. The 2026-12-16 regression block (ST14-ST17, BE10, WK12-WK15, RB7, CL9) was written after the fixes it pins, against reports/2026-12-15-eval-and-review.md: 16 defects passed the earlier 47 criteria and scored 100.00 twice. That block earns no credit for work already done; it exists so the same defect cannot come back without the score falling, and each statement names the artifact that would fail if it did. The toolkit group was added 2026-12-16 with the five other groups reduced to keep the total at 100: the Phase 2 developer toolkit shipped outside the rubric until then, graded only by a manual gate read. Scores recorded before that date were composed of five groups and are not directly comparable.",
   "health": {
     "run": "python3 ../setup.py --check",
@@ -7,32 +7,36 @@
   },
   "groups": {
     "state": {
-      "weight": 20,
+      "weight": 18,
       "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "behaviour": {
-      "weight": 16,
+      "weight": 14,
       "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect? Weight reduced from 18 to 16 on 2026-12-16 to fund the finance group (ledger D15)."
     },
     "worker": {
-      "weight": 18,
+      "weight": 16,
       "note": "Does the evidence and citation logic reject what it says it rejects?"
     },
     "rebuild": {
-      "weight": 16,
+      "weight": 15,
       "note": "Can someone else reproduce this artefact from a clean clone, on this host and in a clean container? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "claims": {
-      "weight": 12,
+      "weight": 11,
       "note": "Do the criteria documents, README and reports match the code that shipped? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "toolkit": {
-      "weight": 8,
+      "weight": 7,
       "note": "Can someone who did not build this install the Phase 2 toolkit, scaffold a project with it and get that project's tests to pass, without reading the source? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "finance": {
-      "weight": 10,
+      "weight": 9,
       "note": "Track D's first primitive: the append-only ledger and the rules it refuses to break. Weights stay out of 100 across every report; finance took its 10 from the two product groups that already existed."
+    },
+    "realm-job": {
+      "weight": 10,
+      "note": "The reusable job registry, added 2026-12-17 (ledger D18): the state machine that was written inside evidence_gateway now lives in its own module and is graded on its own read. Its 10 points came from the seven groups that already existed, so the total stays 100 and every earlier report keeps its meaning."
     }
   },
   "criteria": [
@@ -1073,6 +1077,123 @@
       "check": {
         "kind": "sh",
         "run": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestMemoCannotForgeARow\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ1",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A request records who asked, in which capacity, and by when; a request that cannot complete is refused before it exists",
+      "observe": "the registry's own tests create jobs for two requesters and two kinds, and refuse a deadline that has already passed and a request with no fulfiller; read from the collected registry test run",
+      "threshold": "ids increase from 1, requester and kind read back as given, and a refused request leaves the registry empty",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID\" \"--- PASS: TestJ2UnknownDeadlineIsRefused\" \"--- PASS: TestJ3RequesterKindIsRecordedNotInferred\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ2",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "The idempotency key is scoped to its requester, and a key reused for different terms is reported rather than silently accepted",
+      "observe": "the same key twice from one requester creates one job, the same key from another requester creates a second, reuse with a different fulfiller is reported, and an illegal key is refused",
+      "threshold": "one job after the retry, a second job for the other requester, reuse reported only for the differing terms, and the abort names invalid idempotency key",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ3",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "Only the named fulfiller may fulfil, and authority is checked before state so a stranger learns nothing by probing",
+      "observe": "a stranger is refused on a pending job and on a fulfilled one, with the same message; the refused job does not move",
+      "threshold": "both aborts read unauthorized fulfiller and the state stays pending",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil\" \"--- PASS: TestJ16AuthorityIsCheckedBeforeState\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ4",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A job is fulfilled once, and the payload is stored opaquely and read back whole",
+      "observe": "a second fulfil is refused without overwriting the first payload; a digest the registry cannot interpret is stored and returned; a job reads back complete",
+      "threshold": "the second fulfil aborts with job is not pending, the digest survives verbatim, and every recorded field reads back",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ7AJobIsFulfilledOnce\" \"--- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned\" \"--- PASS: TestJ14OneJobReadsBackWhole\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ5",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A late fulfil is refused, and a terminal job refuses every mutation",
+      "observe": "a fulfil past the deadline aborts and leaves the job pending; cancelled, expired and fulfilled jobs each refuse a further fulfil",
+      "threshold": "the aborts read deadline passed and job is not pending, and no terminal state moves",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused\" \"--- PASS: TestJ9AFulfilOfATerminalJobNamesItsState\" \"--- PASS: TestJ13TerminalStatesDoNotTransition\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ6",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "Cancel is the requester's and only on a pending job; expiry needs the deadline to have passed",
+      "observe": "another address is refused the cancel, the requester's cancel lands, expiry before the deadline is refused and after it lands",
+      "threshold": "the aborts read unauthorized requester, job is not pending and deadline not reached, and the states are canceled and expired",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending\" \"--- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ7",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "An unknown request is a refusal, not an empty job",
+      "observe": "ids zero, one past the end and never created all abort",
+      "threshold": "each abort reads unknown request",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ8",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "The evidence realm delegates its state machine to the registry and keeps its own public surface",
+      "observe": "evidence_gateway imports the registry package and its own suite still passes, including the lifecycle and the forged-source cases",
+      "threshold": "the import is present in the realm and both named tests pass in the collected realm read",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh ../evidence_gateway/evidence.gno \"gno.land/p/realm-ai-lab/jobs\" && ./read.sh realm \"# exit: 0\" \"--- PASS: TestAuthorizationAndLifecycle\" \"--- PASS: TestSourceCannotForgeAFieldLine\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ9",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "The registry knows no domain: a grep of it finds the state machine and nothing else",
+      "observe": "the module is read for the nouns of the realms that use it, with comments stripped so that its own prose naming them does not count",
+      "threshold": "no source, digest-semantics, citation, amount or model identifier appears in it",
+      "check": {
+        "kind": "sh",
+        "run": "./code.sh ../realm/jobs/jobs.gno \"func (r *Registry) Fulfill\" && ! grep -v \"^[[:space:]]*//\" ../realm/jobs/jobs.gno | grep -qi \"usgs\\|earthquake\\|citation\\|amount\\|gpt-\"",
         "timeoutMs": 60000
       }
     }

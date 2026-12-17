@@ -1,5 +1,5 @@
-# command: $REPO/.tools/gno_linux_amd64 lint -root-dir $REPO/.tools/gno-src .
+# command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 lint -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src .
 # artefact: 1886a9e4c934e69d879ffcbb4eebae158eccbfe8027747cbb84842c688ec28d9
-# commit: 64365069ab229fe9c9881b4fd5acb361fc531740
+# commit: 5b93470930235a27238c4a68283b8f3a72901048
 # exit: 0
-# seconds: 1.7
+# seconds: 2.3

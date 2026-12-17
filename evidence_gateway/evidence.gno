@@ -5,6 +5,8 @@ import (
 	"strings"
 
 	"chain/runtime"
+
+	jobrepo "gno.land/p/realm-ai-lab/jobs"
 )
 
 const sourcePrefix = "https://earthquake.usgs.gov/earthquakes/feed/"
@@ -49,14 +51,10 @@ func splitSources(list string) []string {
 	return sources
 }
 
-type Job struct {
-	ID             int
-	State          string
-	Key            string
-	Requester      address
-	RequesterKind  string
-	Fulfiller      address
-	DeadlineHeight int64
+// Payload is what the registry deliberately does not know: the sources this realm allows, the
+// digests, the model's answer. The registry holds the state machine and is keyed by request id;
+// payloads are indexed the same way, so id N is payloads[N-1].
+type Payload struct {
 	Sources        []string
 	Digests        []string
 	GeneratedMs    string
@@ -78,15 +76,13 @@ type JobStatus struct {
 }
 
 var (
-	lastID   int
+	reg      jobrepo.Registry
+	payloads []Payload
 	accepted int
-	jobs     []Job
 )
 
 func indexOf(id int) int {
-	if id < 1 || id > len(jobs) || jobs[id-1].ID != id {
-		panic("unknown request")
-	}
+	reg.Get(id) // panics "unknown request", the message this realm has always used
 	return id - 1
 }
 
@@ -119,8 +115,8 @@ func keyTaken(key string) bool {
 	if key == "" {
 		return false
 	}
-	for i := 0; i < len(jobs); i++ {
-		if jobs[i].Key == key {
+	for i := 1; i <= reg.Count(); i++ {
+		if reg.Get(i).Key == key {
 			return true
 		}
 	}
@@ -142,18 +138,10 @@ func newJob(requester address, requesterKind string, key string, sources string,
 	if deadlineBlocks < 1 || deadlineBlocks > 100000 {
 		panic("invalid deadline")
 	}
-	lastID++
-	jobs = append(jobs, Job{
-		ID:             lastID,
-		State:          "pending",
-		Key:            key,
-		Requester:      requester,
-		RequesterKind:  requesterKind,
-		Fulfiller:      addr,
-		DeadlineHeight: runtime.ChainHeight() + int64(deadlineBlocks),
-		Sources:        list,
-	})
-	return lastID
+	deadline := runtime.ChainHeight() + int64(deadlineBlocks)
+	id := reg.Request(requester, requesterKind, key, addr, deadline)
+	payloads = append(payloads, Payload{Sources: list})
+	return id
 }
 
 func Request(cur realm, key string, sources string, fulfiller string, deadlineBlocks int) int {
@@ -173,48 +161,51 @@ func RequestFromRealm(cur realm, key string, sources string, fulfiller string, d
 // Status is a read-only crossing entry point for realms that consume a job.
 func Status(cur realm, requestID int) JobStatus {
 	index := indexOf(requestID)
+	meta := reg.Get(requestID)
 	return JobStatus{
-		ID:            jobs[index].ID,
-		State:         jobs[index].State,
-		Independent:   jobs[index].Independent,
-		ModelDecision: jobs[index].ModelDecision,
-		Citations:     jobs[index].Citations,
-		SourceDigest:  firstDigest(jobs[index]),
+		ID:            meta.ID,
+		State:         meta.State,
+		Independent:   payloads[index].Independent,
+		ModelDecision: payloads[index].ModelDecision,
+		Citations:     payloads[index].Citations,
+		SourceDigest:  firstDigest(payloads[index]),
 	}
 }
 
 // firstDigest is the digest a status read reports. A job may name up to three
 // sources; the status struct carries the first so the common single-source job
 // needs no second read, and Render lists every digests with its URL.
-func firstDigest(job Job) string {
-	if len(job.Digests) == 0 {
+func firstDigest(payload Payload) string {
+	if len(payload.Digests) == 0 {
 		return ""
 	}
-	return job.Digests[0]
+	return payload.Digests[0]
 }
 
 func Cancel(cur realm, requestID int) {
 	caller := requireUserCall(cur)
-	index := indexOf(requestID)
-	if jobs[index].Requester != caller {
+	indexOf(requestID)
+	meta := reg.Get(requestID)
+	if meta.Requester != caller {
 		panic("only the requester may cancel")
 	}
-	if jobs[index].State != "pending" {
+	if meta.State != jobrepo.Pending {
 		panic("request is not pending")
 	}
-	jobs[index].State = "canceled"
+	reg.Cancel(requestID, caller)
 }
 
 func Expire(cur realm, requestID int) {
 	requireUserCall(cur)
-	index := indexOf(requestID)
-	if jobs[index].State != "pending" {
+	indexOf(requestID)
+	meta := reg.Get(requestID)
+	if meta.State != jobrepo.Pending {
 		panic("request is not pending")
 	}
-	if runtime.ChainHeight() <= jobs[index].DeadlineHeight {
+	if runtime.ChainHeight() <= meta.DeadlineHeight {
 		panic("deadline not reached")
 	}
-	jobs[index].State = "expired"
+	reg.Expire(requestID, runtime.ChainHeight())
 }
 
 func validHex(value string) bool {
@@ -234,17 +225,18 @@ func validDecision(value string) bool {
 func Fulfill(cur realm, requestID int, digests string, generatedMillis string, promptDigest string, sourceMode string, expected string, observed string, citationCount int, answer string) {
 	caller := requireUserCall(cur)
 	index := indexOf(requestID)
-	if jobs[index].Fulfiller != caller {
+	meta := reg.Get(requestID)
+	if meta.Fulfiller != caller {
 		panic("unauthorized fulfiller")
 	}
-	if jobs[index].State != "pending" {
+	if meta.State != jobrepo.Pending {
 		panic("request is not pending")
 	}
-	if runtime.ChainHeight() > jobs[index].DeadlineHeight {
+	if runtime.ChainHeight() > meta.DeadlineHeight {
 		panic("deadline passed")
 	}
 	parts := strings.Split(digests, ",")
-	if len(parts) != len(jobs[index].Sources) {
+	if len(parts) != len(payloads[index].Sources) {
 		panic("digest count does not match sources")
 	}
 	pinned := []string{}
@@ -272,68 +264,69 @@ func Fulfill(cur realm, requestID int, digests string, generatedMillis string, p
 	if sourceMode != "fixture" && sourceMode != "live" {
 		panic("invalid source mode")
 	}
-	if citationCount < 1 || citationCount > len(jobs[index].Sources) {
+	if citationCount < 1 || citationCount > len(payloads[index].Sources) {
 		panic("invalid citation count")
 	}
 	if len(answer) == 0 || len(answer) > 4096 || len(answer)%2 != 0 || !validHex(answer) {
 		panic("invalid answer encoding")
 	}
-	jobs[index].Digests = pinned
-	jobs[index].GeneratedMs = generatedMillis
-	jobs[index].PromptDigest = promptDigest
-	jobs[index].Mode = sourceMode
-	jobs[index].Independent = expected
-	jobs[index].ModelDecision = observed
-	jobs[index].Citations = citationCount
-	jobs[index].AnswerHex = answer
+	payloads[index].Digests = pinned
+	payloads[index].GeneratedMs = generatedMillis
+	payloads[index].PromptDigest = promptDigest
+	payloads[index].Mode = sourceMode
+	payloads[index].Independent = expected
+	payloads[index].ModelDecision = observed
+	payloads[index].Citations = citationCount
+	payloads[index].AnswerHex = answer
+	outcome := "disputed"
 	if expected == observed {
-		jobs[index].State = "fulfilled"
+		outcome = "fulfilled"
 		accepted++
-	} else {
-		jobs[index].State = "disputed"
 	}
+	reg.Fulfill(requestID, caller, strings.Join(pinned, ","), runtime.ChainHeight(), outcome)
 }
 
-func renderJob(job Job) string {
-	out := "id=" + strconv.Itoa(job.ID) + "\nstate=" + job.State +
-		"\nkey=" + job.Key +
-		"\nrequester=" + job.Requester.String() +
-		"\nrequester_kind=" + job.RequesterKind +
-		"\nfulfiller=" + job.Fulfiller.String() +
-		"\ndeadline_height=" + strconv.FormatInt(job.DeadlineHeight, 10) +
+func renderJob(meta jobrepo.Job, payload Payload) string {
+	out := "id=" + strconv.Itoa(meta.ID) + "\nstate=" + meta.State +
+		"\nkey=" + meta.Key +
+		"\nrequester=" + meta.Requester.String() +
+		"\nrequester_kind=" + meta.RequesterKind +
+		"\nfulfiller=" + meta.Fulfiller.String() +
+		"\ndeadline_height=" + strconv.FormatInt(meta.DeadlineHeight, 10) +
 		"\nclause=" + clause +
-		"\nsource_count=" + strconv.Itoa(len(job.Sources)) +
-		"\ngenerated_ms=" + job.GeneratedMs +
-		"\nprompt_sha256=" + job.PromptDigest +
-		"\nmode=" + job.Mode +
+		"\nsource_count=" + strconv.Itoa(len(payload.Sources)) +
+		"\ngenerated_ms=" + payload.GeneratedMs +
+		"\nprompt_sha256=" + payload.PromptDigest +
+		"\nmode=" + payload.Mode +
 		"\nmodel=" + model +
-		"\nindependent=" + job.Independent +
-		"\nmodel_decision=" + job.ModelDecision +
-		"\ncitation_count=" + strconv.Itoa(job.Citations) +
-		"\nanswer_hex=" + job.AnswerHex +
+		"\nindependent=" + payload.Independent +
+		"\nmodel_decision=" + payload.ModelDecision +
+		"\ncitation_count=" + strconv.Itoa(payload.Citations) +
+		"\nanswer_hex=" + payload.AnswerHex +
 		"\naccepted=" + strconv.Itoa(accepted)
-	for i := 0; i < len(job.Sources); i++ {
+	for i := 0; i < len(payload.Sources); i++ {
 		number := strconv.Itoa(i + 1)
 		digest := ""
-		if i < len(job.Digests) {
-			digest = job.Digests[i]
+		if i < len(payload.Digests) {
+			digest = payload.Digests[i]
 		}
-		out += "\nsource_" + number + "=" + job.Sources[i] +
+		out += "\nsource_" + number + "=" + payload.Sources[i] +
 			"\nsource_sha256_" + number + "=" + digest
 	}
 	return out
 }
 
 func Render(path string) string {
+	total := reg.Count()
 	if path == "" {
-		if lastID == 0 {
-			return renderJob(Job{}) + "\nrequests=0"
+		if total == 0 {
+			return renderJob(jobrepo.Job{}, Payload{}) + "\nrequests=0"
 		}
-		return renderJob(jobs[lastID-1]) + "\nrequests=" + strconv.Itoa(lastID)
+		return renderJob(reg.Get(total), payloads[total-1]) + "\nrequests=" + strconv.Itoa(total)
 	}
 	id, err := strconv.Atoi(path)
-	if err != nil || id < 1 || id > lastID {
+	if err != nil || id < 1 || id > total {
 		return "not found"
 	}
-	return renderJob(jobs[id-1]) + "\nrequests=" + strconv.Itoa(lastID)
+	return renderJob(reg.Get(id), payloads[id-1]) + "\nrequests=" + strconv.Itoa(total)
 }

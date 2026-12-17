@@ -26,7 +26,10 @@ from treedigest import tree_digest as product_digest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVAL = os.path.join(ROOT, "eval")
 READS = os.path.join(EVAL, "reads")
-TOOLS = os.path.join(ROOT, ".tools")
+sys.path.insert(0, ROOT)
+import setup  # noqa: E402  (path set above)
+
+TOOLS = str(setup.TOOLS)
 GNO = os.path.join(TOOLS, "gno_linux_amd64")
 SOURCE = os.path.join(TOOLS, "gno-src")
 ENV = {**os.environ, "GNOROOT": SOURCE}
@@ -123,6 +126,10 @@ def main(argv):
     # covers it, but a gate that prints PASS does not say which seven tests carried it.
     codes.append(run("ledger", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
                      cwd=os.path.join(ROOT, "finance_ledger")))
+    # The registry is a module of its own, so its refusals are named in their own read: a gate that
+    # says PASS for evidence_gateway does not say which state-machine cases carried it.
+    codes.append(run("jobs", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
+                     cwd=os.path.join(ROOT, "realm", "jobs")))
     codes.append(run("lint", [GNO, "lint", "-root-dir", SOURCE, "."],
                      cwd=os.path.join(ROOT, "evidence_gateway")))
     codes.append(run("scheduler", [sys.executable, "scheduler.py", "--interval", "60",

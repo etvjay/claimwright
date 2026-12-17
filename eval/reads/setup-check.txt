@@ -1,6 +1,6 @@
 # command: /usr/bin/python3 setup.py --check
 # artefact: 1886a9e4c934e69d879ffcbb4eebae158eccbfe8027747cbb84842c688ec28d9
-# commit: 64365069ab229fe9c9881b4fd5acb361fc531740
+# commit: 5b93470930235a27238c4a68283b8f3a72901048
 # exit: 0
 # seconds: 0.2
 ok       gno_linux_amd64
@@ -10,4 +10,4 @@ ok       gnoland_linux_amd64
 ok       gno-src at 296f29ac3a70
 ok       gno version: v1.8.1
 ok       gnokey version: v1.8.1
-toolchain ready at $REPO/.tools
+toolchain ready at /root/.realm/toolchain/gno-v1.8.1

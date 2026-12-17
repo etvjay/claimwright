@@ -33,7 +33,8 @@ def home():
 
 
 def root():
-    return home() / "toolchain" / ("gno-" + RELEASE)
+    # The pins and the location both live in setup.py: a second copy of either can rot.
+    return pins.tools_dir()
 
 
 def source():

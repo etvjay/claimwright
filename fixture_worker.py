@@ -8,8 +8,11 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-KEY = str(ROOT / ".tools" / "gnokey_linux_amd64")
-HOME = os.environ.get("REALM_LAB_TEST_HOME", str(ROOT / ".tools" / "devhome"))
+import setup  # noqa: E402  (same directory)
+
+KEY = str(setup.TOOLS / "gnokey_linux_amd64")
+HOME = os.environ.get("REALM_LAB_TEST_HOME",
+                      str(setup.TOOLS.parent / "devhome"))  # beside the toolchain, never in the repository
 REMOTE = "127.0.0.1:36657"
 PACKAGE = "gno.land/r/realm-ai-lab/gateway"
 

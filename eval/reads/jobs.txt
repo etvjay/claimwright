@@ -1,0 +1,54 @@
+# command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
+# artefact: 1886a9e4c934e69d879ffcbb4eebae158eccbfe8027747cbb84842c688ec28d9
+# commit: 5b93470930235a27238c4a68283b8f3a72901048
+# exit: 0
+# seconds: 1.6
+=== RUN   TestJ1RequestRecordsRequesterAndReturnsNewID
+--- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID (0.00s)
+--- GAS:  476925
+=== RUN   TestJ2UnknownDeadlineIsRefused
+--- PASS: TestJ2UnknownDeadlineIsRefused (0.00s)
+--- GAS:  437936
+=== RUN   TestJ3RequesterKindIsRecordedNotInferred
+--- PASS: TestJ3RequesterKindIsRecordedNotInferred (0.00s)
+--- GAS:  481889
+=== RUN   TestJ4IdempotencyKeyIsScopedToTheRequester
+--- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester (0.00s)
+--- GAS:  847199
+=== RUN   TestJ5ARequestWithNoFulfillerIsRefused
+--- PASS: TestJ5ARequestWithNoFulfillerIsRefused (0.00s)
+--- GAS:  433662
+=== RUN   TestJ6OnlyTheNamedFulfillerMayFulfil
+--- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil (0.00s)
+--- GAS:  496957
+=== RUN   TestJ7AJobIsFulfilledOnce
+--- PASS: TestJ7AJobIsFulfilledOnce (0.00s)
+--- GAS:  519902
+=== RUN   TestJ8AFulfilAfterTheDeadlineIsRefused
+--- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused (0.00s)
+--- GAS:  498508
+=== RUN   TestJ9AFulfilOfATerminalJobNamesItsState
+--- PASS: TestJ9AFulfilOfATerminalJobNamesItsState (0.00s)
+--- GAS:  828925
+=== RUN   TestJ10ThePayloadDigestIsOpaqueAndReturned
+--- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned (0.00s)
+--- GAS:  435933
+=== RUN   TestJ11CancelIsTheRequestersAndOnlyOnPending
+--- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending (0.00s)
+--- GAS:  611043
+=== RUN   TestJ12ExpiryNeedsTheDeadlineToHavePassed
+--- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed (0.00s)
+--- GAS:  507165
+=== RUN   TestJ13TerminalStatesDoNotTransition
+--- PASS: TestJ13TerminalStatesDoNotTransition (0.00s)
+--- GAS:  594943
+=== RUN   TestJ14OneJobReadsBackWhole
+--- PASS: TestJ14OneJobReadsBackWhole (0.00s)
+--- GAS:  504618
+=== RUN   TestJ15AnUnknownJobIsARefusalNotAnEmptyJob
+--- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob (0.00s)
+--- GAS:  623178
+=== RUN   TestJ16AuthorityIsCheckedBeforeState
+--- PASS: TestJ16AuthorityIsCheckedBeforeState (0.00s)
+--- GAS:  647615
+ok      . 	1.57s
