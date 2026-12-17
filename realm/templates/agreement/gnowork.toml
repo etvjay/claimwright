@@ -1,0 +1,10 @@
+gnowork = "0.1"
+
+// The project, and the libraries it uses. A scaffolded project lives outside this repository, so
+// they are copied beside it and named here rather than fetched: there is no network module to
+// resolve gno.land/p/realm-ai-lab/* from.
+use (
+	"./"
+	"./libs/evidence"
+	"./libs/schedule"
+)

@@ -76,6 +76,9 @@ func TestS5TheMessageCarriesTheNumber(t *testing.T) {
 	if got := step.MissedMessage(40, 5); !contains(got, "missed 7 windows since height 10") {
 		t.Fatalf("wanted the count and the due height, got %q", got)
 	}
+	if got := step.MissedMessage(10, 5); got != "missed 1 window since height 10" {
+		t.Fatalf("one window is singular, got %q", got)
+	}
 	if got := step.MissedMessage(9, 5); got != "nothing missed" {
 		t.Fatalf("wanted the quiet sentence, got %q", got)
 	}

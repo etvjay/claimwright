@@ -79,6 +79,11 @@ func (t Transition) MissedMessage(height, window int64) string {
 	if missed == 0 {
 		return "nothing missed"
 	}
+	// One window is a window, not "1 windows": the sentence is read by people, and a report that
+	// reads like a template gets skimmed.
+	if missed == 1 {
+		return "missed 1 window since height " + strconv.FormatInt(t.DueHeight, 10)
+	}
 	return "missed " + strconv.FormatInt(missed, 10) + " windows since height " +
 		strconv.FormatInt(t.DueHeight, 10)
 }

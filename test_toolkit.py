@@ -145,7 +145,9 @@ class PatternTests(unittest.TestCase):
                 self.assertIn(values["__REJECT_OBSERVED__"], values["__REJECT_ANSWER__"])
                 self.assertIn("authorized relay", patterns.render_show(pattern))
                 self.assertTrue(pattern.decisions)
-                self.assertIn("__DECISIONS__", values) if False else None
+                # Every decision the catalogue names reaches the rendered clause as one bullet. The
+                # assertion that used to sit here was written as `... if False else None`, which is a
+                # line that never runs; a skipped assertion reads exactly like a passing one.
                 self.assertEqual(values["__DECISIONS__"].count("- "), len(pattern.decisions))
 
     def test_the_starter_template_renders_clean_for_every_pattern(self):
@@ -364,6 +366,20 @@ class EnvelopePodTests(unittest.TestCase):
         problems = envelopes.validate(self.env, capsule=self.capsule,
                                       capsule_digest=envelopes.digest_bytes(self.capsule_bytes))
         self.assertEqual(problems, [])
+
+    def test_the_scaffold_ships_the_libraries_the_pattern_uses(self):
+        template = pathlib.Path(__file__).resolve().parent / "realm" / "templates" / "agreement"
+        workspace = (template / "gnowork.toml").read_text()
+        realm = (template / "agreement.gno").read_text()
+        self.assertIn('"./libs/evidence"', workspace)
+        self.assertIn('"./libs/schedule"', workspace)
+        self.assertIn('"gno.land/p/realm-ai-lab/evidence"', realm)
+        self.assertIn('"gno.land/p/realm-ai-lab/schedule"', realm)
+        # Each copied library carries its own module file, or the import above resolves to a
+        # download instead of the copy beside the project.
+        for name in ("evidence", "schedule"):
+            module = (template / "libs" / name / "gnomod.toml").read_text()
+            self.assertIn(f'module = "gno.land/p/realm-ai-lab/{name}"', module)
 
     def test_each_defect_is_refused_by_name(self):
         cases = {

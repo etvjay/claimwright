@@ -1659,6 +1659,19 @@
         "run": "./read.sh tracked \"TRACKED 13/13\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "LB7",
+      "group": "libs",
+      "weight": 1,
+      "statement": "The pattern template uses the libraries rather than importing them decoratively: it ships them, wires them in a workspace, and exposes a read that exists only because of the delegation",
+      "observe": "the template ships libs/evidence and libs/schedule with their module files, its gnowork names both, and its realm imports both",
+      "threshold": "all six assertions pass in the unit read, and the five scaffolded patterns still reach PATTERNS 5/5",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_the_scaffold_ships_the_libraries_the_pattern_uses\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }
