@@ -1,0 +1,10 @@
+# command: /usr/bin/python3 $REPO/eval/onyx.py
+# artefact: 626dd873fec4bf454e148aaff20eb77bc1c2dc34f7d9b913b2b9c889ca275ce2
+# commit: 19e9ee95071fc0bc1feaef4bebdd4ab74de1e165
+# exit: 0
+# seconds: 0.0
+CHECK record PASS: onyx-1 gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement in 3 transactions: 1931594, 1931607, 1931615
+CHECK page PASS: the page names the package paths and every transaction hash
+CHECK caveat PASS: the page no longer says it is undeployed
+CHECK readme PASS: the README names the deployed package path
+ONYX 4/4

@@ -1,5 +1,5 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 lint -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src .
-# artefact: abbbec766feaf76a7eb02119f654a23ea79bf5b9a81d410abdb7afb30616d45a
-# commit: 36b755b88d6196523a960b36581057b7858e0abf
+# artefact: 626dd873fec4bf454e148aaff20eb77bc1c2dc34f7d9b913b2b9c889ca275ce2
+# commit: 19e9ee95071fc0bc1feaef4bebdd4ab74de1e165
 # exit: 0
-# seconds: 1.8
+# seconds: 2.2
