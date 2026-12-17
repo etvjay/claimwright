@@ -128,6 +128,7 @@ func Withdraw(cur realm, name string, amount int64, key, memo string) {
 // Transfer moves a balance between two accounted accounts in one transaction: either both legs
 // are recorded or neither is, because a panic reverts the whole call.
 func Transfer(cur realm, from, to string, amount int64, key, memo string) {
+	requireNotPaused()
 	if amount <= 0 {
 		panic("amount must be positive")
 	}
@@ -151,6 +152,7 @@ func Transfer(cur realm, from, to string, amount int64, key, memo string) {
 }
 
 func post(cur realm, name string, amount int64, key, memo string) {
+	requireNotPaused()
 	if amount == 0 {
 		panic("amount must not be zero")
 	}

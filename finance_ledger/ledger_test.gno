@@ -29,6 +29,11 @@ func expectPanic(t *testing.T, want string, fn func()) {
 
 func TestBalancesEqualTheJournalAfterEveryPosting(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice()))
+	// Supply and the audit walk are ledger-wide, and realm state is shared by every test in the
+	// package, so this test asserts what its own three postings did rather than a total that
+	// depends on which tests ran first.
+	supplyBefore := Supply()
+	entriesBefore := int64(len(journal))
 	Open(cross(cur), "t1-cash")
 	Deposit(cross(cur), "t1-cash", 100, "t1-dep-1", "opening")
 	Open(cross(cur), "t1-payable")
@@ -41,14 +46,14 @@ func TestBalancesEqualTheJournalAfterEveryPosting(cur realm, t *testing.T) {
 	if got := Balance("t1-payable"); got != 30 {
 		t.Fatalf("payable balance: want 30, got %d", got)
 	}
-	if got := Supply(); got != 75 {
-		t.Fatalf("supply: want 75 (100 in, 25 out), got %d", got)
+	if got := Supply() - supplyBefore; got != 75 {
+		t.Fatalf("supply moved by %d, want 75 (100 in, 25 out)", got)
 	}
 	if got := SumBalances(); got != Supply() {
 		t.Fatalf("sum of balances %d disagrees with supply %d", got, Supply())
 	}
-	if walked := Audit(); walked != 4 {
-		t.Fatalf("audit walked %d entries, want 4", walked)
+	if walked := Audit() - entriesBefore; walked != 4 {
+		t.Fatalf("audit walked %d new entries, want 4", walked)
 	}
 }
 

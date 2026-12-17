@@ -959,7 +959,7 @@
       "threshold": "each script exits the code it declares, prints something, and no quoted line is absent from the run; the gate prints SKILLS n/n with zero disagreements",
       "check": {
         "kind": "sh",
-        "run": "./read.sh skills \"SKILLS 11/11\" \"long-running-jobs: examples and quotes agree\"",
+        "run": "./read.sh skills \"SKILLS 12/12\" \"long-running-jobs: examples and quotes agree\" \"financial-invariants: examples and quotes agree\"",
         "timeoutMs": 60000
       }
     },
@@ -1376,6 +1376,71 @@
       "check": {
         "kind": "sh",
         "run": "./read.sh compose \"--- PASS: TestC3OnlyAUserMayStartAComposition\" \"--- PASS: TestC5KeyAvailabilityIsReadableButInert\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FB1",
+      "group": "finance",
+      "weight": 1,
+      "statement": "An escrow commits money that nobody may spend, and releases it only when the evidence job it names came back fulfilled",
+      "observe": "the escrow tests commit from a funded account, refuse a release while the evidence is pending, and release once it is fulfilled",
+      "threshold": "TestE1, TestE2 and TestE3 pass: the payer moves once, the payee moves only on fulfilled evidence, and a second release is refused",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestE1CommitMovesMoneyIntoTheEscrow\" \"--- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending\" \"--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FB2",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A dispute is opened by a party and settled only by the recorded reviewer",
+      "observe": "a stranger's dispute is refused; the payee's dispute moves the escrow to disputed; the payer's attempt to settle it is refused and the reviewer's is not",
+      "threshold": "TestE4 and TestE5 pass with 'caller is not a party to the escrow' and 'caller is not the recorded reviewer'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestE4StrangerCannotDispute\" \"--- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FB3",
+      "group": "finance",
+      "weight": 1,
+      "statement": "Reclaim is refused before the deadline and returns the money to the payer after it, and a reclaimed escrow cannot be released",
+      "observe": "the escrow test reclaims at the deadline and one block later, then re-reads the state and the payer's balance",
+      "threshold": "TestE6 passes with 'escrow has not timed out' then 'escrow was reclaimed'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FB4",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A proposal moves nothing until an approver approves it, a revoked approval cannot settle, and a proposal beyond the budget is refused before approval is sought",
+      "observe": "the treasury tests propose under and over a budget, approve from an approver and a stranger, revoke, and settle",
+      "threshold": "TestT1 to TestT6 pass: 'over budget', 'caller is not an approver', 'approval was revoked', 'proposal is not approved', and one settlement",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestT1BudgetRefusesBeforeApprovalIsSought\" \"--- PASS: TestT2OnlyAnApproverApproves\" \"--- PASS: TestT3ApprovedProposalSettlesOnce\" \"--- PASS: TestT4RevokedApprovalCannotSettle\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FB5",
+      "group": "finance",
+      "weight": 1,
+      "statement": "The failure battery prints FINANCE 6/6 over double spend, replay, late evidence, unauthorized approver, operations while paused and self-transfer, and the financial-invariants skill runs it",
+      "observe": "the battery runs alone as its own collected read and prints its tally; the skill's example runs the same test through the skills gate",
+      "threshold": "reads/finance-battery.txt carries 'FINANCE 6/6' from a run of the battery alone; the skill's example that runs the same test is covered by TK12's collected skills run, not claimed here",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh finance-battery \"FINANCE 6/6\"",
         "timeoutMs": 60000
       }
     }

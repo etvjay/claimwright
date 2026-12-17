@@ -130,6 +130,11 @@ def main(argv):
     # says PASS for evidence_gateway does not say which state-machine cases carried it.
     codes.append(run("jobs", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
                      cwd=os.path.join(ROOT, "realm", "jobs")))
+    # The failure battery answers the question a green test run does not: what happens when the
+    # ledger is asked for something it must refuse. Its tally is collected by name.
+    codes.append(run("finance-battery",
+                     [GNO, "test", "-root-dir", SOURCE, "-v", "-run", "TestFinanceBattery", "."],
+                     cwd=os.path.join(ROOT, "finance_ledger")))
     # The composing realm is where the edges are: a realm asking another realm for work, and the
     # refusals that stop one realm spending another's authority.
     codes.append(run("compose", [GNO, "test", "-root-dir", SOURCE, "-v", "."],

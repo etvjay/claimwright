@@ -37,6 +37,12 @@ func seedPayer() {
 	controller["treasury"] = payerAddr()
 	balances["treasury"] = 1000
 	order = append(order, "treasury")
+	// The opening balance is written as a journal entry too: the ledger's invariant is that the
+	// sum of balances equals the sum of the journal, and a seeded balance with no entry would
+	// break it for every audit that runs after this helper.
+	journal = append(journal, Entry{Seq: int64(len(journal)), Account: "treasury", Amount: 1000,
+		Ref: "seed-treasury", Memo: "seed"})
+	applied["seed-treasury"] = true
 }
 
 // seedAccount gives an account an owner without spending Open, so a test can settle to a payee it
