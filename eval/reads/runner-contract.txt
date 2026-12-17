@@ -1,11 +1,11 @@
 # command: /usr/bin/python3 $REPO/eval/runner_contract.py
-# artefact: d90c8f2473f31cc4377276790b1d0ee316114c152499056f508580ab624a40f0
-# commit: d8ec216aab54c16502e6b8a133ef6e839175f887
+# artefact: 2d11073df9b02749a0a13bab29568a3592914be875e4ced9eb132a4476dc8cee
+# commit: 4770c4b27725e60e54a8367f75d5beb0a35da954
 # exit: 0
 # seconds: 1.4
 case silent-pass    PASS  exit 1, [('C1', 'fail')], reason: pass refused: the check produced no read, an
 case exit-3         PASS  loose exit 0, strict exit 1, verdict blocked
-case timeout        PASS  verdict blocked, child still holding port 49969: False
+case timeout        PASS  verdict blocked, child still holding port 43191: False
 case health-gate    PASS  exit 3, void True, reason: health gate failed: the check exited 1 — python 3.11
 case adjudication   PASS  blocked -> pass applied ['C1']; fail refused: a fail cannot be adjudicated; only needs-human
 case config         PASS  weights summing to 90: exit 2; module check: exit 2; missing artefact: exit 2

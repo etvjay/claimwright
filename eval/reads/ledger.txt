@@ -1,8 +1,8 @@
 # command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
-# artefact: d90c8f2473f31cc4377276790b1d0ee316114c152499056f508580ab624a40f0
-# commit: d8ec216aab54c16502e6b8a133ef6e839175f887
+# artefact: 2d11073df9b02749a0a13bab29568a3592914be875e4ced9eb132a4476dc8cee
+# commit: 4770c4b27725e60e54a8367f75d5beb0a35da954
 # exit: 0
-# seconds: 1.3
+# seconds: 1.4
 === RUN   TestBalancesEqualTheJournalAfterEveryPosting
 --- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
 --- GAS:  1223679
@@ -24,4 +24,50 @@
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
 --- GAS:  740307
-ok      . 	1.30s
+=== RUN   TestP1PayerIsAuthorizedOnce
+--- PASS: TestP1PayerIsAuthorizedOnce (0.00s)
+--- GAS:  931499
+=== RUN   TestP2StrangerCannotRequestAPayout
+--- PASS: TestP2StrangerCannotRequestAPayout (0.00s)
+--- GAS:  540524
+=== RUN   TestP3RequestRecordsWhatWasPromised
+--- PASS: TestP3RequestRecordsWhatWasPromised (0.00s)
+--- GAS:  655924
+=== RUN   TestP4RepeatReturnsTheSameJobAndCreatesOne
+--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne (0.00s)
+--- GAS:  685678
+=== RUN   TestP5ReusedKeyForADifferentAmountIsRefused
+--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused (0.00s)
+--- GAS:  741990
+=== RUN   TestP6BadAmountOrPayeeIsRefused
+--- PASS: TestP6BadAmountOrPayeeIsRefused (0.00s)
+--- GAS:  624966
+=== RUN   TestP7OnlyThePayeeSettles
+--- PASS: TestP7OnlyThePayeeSettles (0.00s)
+--- GAS:  875506
+=== RUN   TestP8SettlementPostsOnePairAndPays
+--- PASS: TestP8SettlementPostsOnePairAndPays (0.00s)
+--- GAS:  1039842
+=== RUN   TestP9DoubleSubmissionSettlesOnce
+--- PASS: TestP9DoubleSubmissionSettlesOnce (0.00s)
+--- GAS:  1129448
+=== RUN   TestP10LatePaymentIsExpiredNotPaid
+--- PASS: TestP10LatePaymentIsExpiredNotPaid (0.00s)
+--- GAS:  1259478
+=== RUN   TestP11InsufficientBalanceIsRefused
+--- PASS: TestP11InsufficientBalanceIsRefused (0.00s)
+--- GAS:  889014
+=== RUN   TestP12UnknownPayeeAccountIsRefused
+--- PASS: TestP12UnknownPayeeAccountIsRefused (0.00s)
+--- GAS:  881534
+=== RUN   TestP13ReconciliationCountsEachSettlementOnce
+reconcile payments=12 paid=4 legs=8 unpaired=0
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
+--- GAS:  6712975
+=== RUN   TestP14LegsCarryThePaymentKeyAndBalance
+--- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.01s)
+--- GAS:  1129731
+=== RUN   TestP15OnlyThePayerCancelsAPromise
+--- PASS: TestP15OnlyThePayerCancelsAPromise (0.00s)
+--- GAS:  1079443
+ok      . 	1.39s
