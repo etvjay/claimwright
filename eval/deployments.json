@@ -1,0 +1,49 @@
+{
+  "network": "onyx",
+  "chainid": "onyx-1",
+  "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "gnoweb": "https://onyx.testnets.gno.land",
+  "package": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
+  "signer": {
+    "requester": "g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr"
+  },
+  "what": "a project scaffolded from the agreement pattern, published by `realm deploy` - a template instance, not a product with users",
+  "estimate_ugnot": 1200100,
+  "steps": [
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence",
+      "files": 2,
+      "bytes": 2473
+    },
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule",
+      "files": 2,
+      "bytes": 2965
+    },
+    {
+      "pkgpath": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
+      "files": 2,
+      "bytes": 5813
+    }
+  ],
+  "transactions": [
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence",
+      "height": 1931594,
+      "hash": "TbwnF9bFhBcTTi2xRgp5ksly+Vxj4Zc1hRcJXXWFsVU=",
+      "deployed": true
+    },
+    {
+      "pkgpath": "gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule",
+      "height": 1931607,
+      "hash": "YD72OT+9yqSFun2zyIr2qcO6/oRWoIPsicN36jRCsUE=",
+      "deployed": true
+    },
+    {
+      "pkgpath": "gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement",
+      "height": 1931615,
+      "hash": "64np9G8uryCYvXbMHTgQGsk5ld/66GJZTbE429g1Cns=",
+      "deployed": true
+    }
+  ]
+}

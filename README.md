@@ -87,6 +87,12 @@ A deploy costs gas plus a storage deposit of 100 ugnot per byte. The agreement p
 balance first, funds nothing itself on a public network, and refuses with the faucet URL when the
 balance is short.
 
+The agreement template is deployed the same way on the current testnet, `onyx-1`:
+[`gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement`](https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement),
+in three transactions recorded with their heights and hashes in
+[`eval/deployments.json`](eval/deployments.json). It is a scaffolded template instance rather than a
+product with users, and nothing from this repository is on mainnet.
+
 ## Read the report without cloning
 
 <https://etvjay.github.io/realm-protocol/> is this repository's report as one page: the grade, every
@@ -102,15 +108,15 @@ reads `0.00` until it earns more, and a criterion with no check scores nothing h
 confidently anyone asserts it. That is deliberate: an evaluation that can be satisfied without
 doing the work is decoration.
 
-This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 126
+This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 127
 criteria in 10 weighted groups, every one written before the code and every one settled by a
 literal line from a collected read: [eval/README.md](eval/README.md) explains the rule and
 [`eval/report.md`](eval/report.md) is the current report. The runner is
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 125 of the 126
-criteria — the 100.00 the report records in the lab and the 124-pass/1-blocked a hosted runner
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 126 of the 127
+criteria — the 100.00 the report records in the lab and the 126-pass/1-blocked a hosted runner
 reads differ by exactly that one criterion, not by a rounding. CI runs the same sequence on a
 hosted runner for every push. To reproduce a grade, from the repository root:
 

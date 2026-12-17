@@ -41,6 +41,37 @@ def refusal_quote(reads, needle):
     return None, None
 
 
+def deployment():
+    """The deployment section, from the committed record rather than from prose.
+
+    Returns (record, html). A repository with no record gets an empty string, so the page keeps
+    saying what it said before the deploy existed rather than implying one.
+    """
+    path = EVAL / "deployments.json"
+    if not path.exists():
+        return None, ""
+    record = json.loads(path.read_text())
+    transactions = record.get("transactions") or []
+    if record.get("chainid") != "onyx-1" or len(transactions) != 3:
+        fail(f"{path} does not describe three transactions on onyx-1: {record.get('chainid')}")
+    heights = ", ".join(str(t["height"]) for t in transactions)
+    paths = "".join(f'<li><code>{html.escape(t["pkgpath"])}</code> &middot; height '
+                    f'<code>{t["height"]}</code> &middot; tx <code>{html.escape(t["hash"])}</code></li>'
+                    for t in transactions)
+    link = f'{record["gnoweb"]}/{record["package"]}'
+    body = f"""
+<h2>What is deployed</h2>
+<p>On the testnet <code>{record["chainid"]}</code>, in three <code>addpkg</code> transactions at
+heights {heights} &mdash; published by <code>realm deploy</code> from a project scaffolded from the
+agreement pattern. It is a template instance, not a product with users, and nothing here is on
+mainnet.</p>
+<ul>{paths}</ul>
+<p><a class="quiet" href="{link}">Open the realm on the testnet</a> &mdash; the chain's own view,
+rendered by the chain's own gnoweb, not by this page.</p>
+"""
+    return record, body
+
+
 def main():
     report = json.loads((EVAL / "report.json").read_text())
     counts = report["counts"]
@@ -77,6 +108,7 @@ def main():
     if stamped != digest:
         fail(f"the report says {digest[:12]} but the collected reads say {str(stamped)[:12]}")
     total = report["overall"]["score"]
+    deployed, deployed_html = deployment()
 
     page = TEMPLATE
     for key, value in {
@@ -88,6 +120,7 @@ def main():
         "__COMMIT__": commit[:7],
         "__GENERATED__": report["generatedAt"],
         "__QUOTES__": "\n".join(quotes),
+        "__DEPLOYED__": deployed_html,
         "__REPO__": REPO,
     }.items():
         page = page.replace(key, value)
@@ -176,10 +209,12 @@ read; the digest above each read is the tree it was collected from.</p>
 <p>Quoted from the collected reads of this tree, not written for this page:</p>
 __QUOTES__
 
+__DEPLOYED__
+
 <h2>What this page does not claim</h2>
 <ul>
   <li><b>Not audited.</b> No security review has run against this code.</li>
-  <li><b>Not deployed.</b> The only chain is a disposable local node. Nothing is on testnet or mainnet.</li>
+  <li><b>Not on mainnet, and not audited.</b> The only public chain is the testnet named above.</li>
   <li><b>No users.</b> No pilot, no LOI, no design partner.</li>
   <li><b>The worker is an authorized relay, not attested.</b> A signature says which key submitted a result, not which code produced it.</li>
   <li><b>No price.</b> None is validated, so none is shown.</li>

@@ -180,6 +180,9 @@ def main(argv):
     # for the two rules that make a wrong flag cheap: nothing signs without --broadcast, and the
     # mainnet path stays closed unless the environment opens it.
     codes.append(run("deploy", [sys.executable, os.path.join(EVAL, "deploy.py")], timeout=1200))
+    # The page names a public chain, so the record it names is checked against the page: a claim
+    # about what is deployed is the one kind that a reader can verify without this machine.
+    codes.append(run("onyx", [sys.executable, os.path.join(EVAL, "onyx.py")], timeout=120))
     codes.append(run("skills", ["sh", os.path.join(EVAL, "skills.sh")], timeout=1200))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
     # The runner is the instrument every other verdict comes from, so its own rules are

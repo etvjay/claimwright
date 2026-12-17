@@ -1698,6 +1698,19 @@
         "run": "./read.sh demo \"===== 5. a rejected case leaves a bundle you can replay\" \"GATES 4/4\" \"CASES 26/26\" \"bundle: \"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "CL11",
+      "group": "claims",
+      "weight": 1,
+      "statement": "The deployment the page claims is the deployment that exists: the chain, the package paths, the heights and the transaction hashes come from the broadcast and are committed as a record anyone can look up",
+      "observe": "eval/deployments.json holds what `realm deploy` returned on onyx-1, and eval/onyx.py checks the page and the README against it",
+      "threshold": "the read shows ONYX 4/4: three transactions on onyx-1 with heights and hashes, the page naming every package path and hash, no remaining 'not deployed' caveat, and the README naming the path",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh onyx \"CHECK record PASS\" \"CHECK page PASS\" \"CHECK caveat PASS\" \"CHECK readme PASS\" \"ONYX 4/4\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

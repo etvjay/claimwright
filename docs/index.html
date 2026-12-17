@@ -57,7 +57,7 @@
   &ldquo;could not obtain evidence&rdquo; is <b>blocked</b>, never <b>failed</b>.</p>
   <div class="proof">
     <div><div class="big">52/89</div><div class="cap">reads that went stale when one graded line moved. With no graded change: 0.</div></div>
-    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 126 of 126 criteria, each carrying its read.</div></div>
+    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 127 of 127 criteria, each carrying its read.</div></div>
     <div><div class="big">99.52</div><div class="cap">a clone of the same tree on a hosted runner that never saw this machine: 88 pass, 1 blocked, 252&nbsp;s.</div></div>
   </div>
   <p class="acts"><a class="cta" href="#run">Run it in four minutes</a>
@@ -78,10 +78,21 @@ read; the digest above each read is the tree it was collected from.</p>
 <blockquote><code>CASE late-result-rejected PASS: result submitted after deadline_height was rejected</code><span>a result that arrives after the deadline height is refused, not recorded late &middot; <code>reads/demo.txt:42</code></span></blockquote>
 <blockquote><code>case rejection PASS: {&quot;refused&quot;: true, &quot;reason&quot;: &quot;unauthorized fulfiller&quot;, &quot;state&quot;: &quot;pending&quot;}</code><span>the toolkit's own realm answers the same way, and the record shows the state did not move &middot; <code>reads/container-gate.txt:90</code></span></blockquote>
 
+
+<h2>What is deployed</h2>
+<p>On the testnet <code>onyx-1</code>, in three <code>addpkg</code> transactions at
+heights 1931594, 1931607, 1931615 &mdash; published by <code>realm deploy</code> from a project scaffolded from the
+agreement pattern. It is a template instance, not a product with users, and nothing here is on
+mainnet.</p>
+<ul><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence</code> &middot; height <code>1931594</code> &middot; tx <code>TbwnF9bFhBcTTi2xRgp5ksly+Vxj4Zc1hRcJXXWFsVU=</code></li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule</code> &middot; height <code>1931607</code> &middot; tx <code>YD72OT+9yqSFun2zyIr2qcO6/oRWoIPsicN36jRCsUE=</code></li><li><code>gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement</code> &middot; height <code>1931615</code> &middot; tx <code>64np9G8uryCYvXbMHTgQGsk5ld/66GJZTbE429g1Cns=</code></li></ul>
+<p><a class="quiet" href="https://onyx.testnets.gno.land/gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement">Open the realm on the testnet</a> &mdash; the chain's own view,
+rendered by the chain's own gnoweb, not by this page.</p>
+
+
 <h2>What this page does not claim</h2>
 <ul>
   <li><b>Not audited.</b> No security review has run against this code.</li>
-  <li><b>Not deployed.</b> The only chain is a disposable local node. Nothing is on testnet or mainnet.</li>
+  <li><b>Not on mainnet, and not audited.</b> The only public chain is the testnet named above.</li>
   <li><b>No users.</b> No pilot, no LOI, no design partner.</li>
   <li><b>The worker is an authorized relay, not attested.</b> A signature says which key submitted a result, not which code produced it.</li>
   <li><b>No price.</b> None is validated, so none is shown.</li>
@@ -96,8 +107,8 @@ realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
 <a class="cta" href="https://github.com/etvjay/realm-protocol">Read the code and the criteria</a>
 
 <footer>
-  Generated from <code>eval/report.json</code> at commit <code>e17a1c2</code>,
-  tree <code>6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e</code>, report written 2026-12-17T19:22:57.313Z.
+  Generated from <code>eval/report.json</code> at commit <code>36b755b</code>,
+  tree <code>abbbec766feaf76a7eb02119f654a23ea79bf5b9a81d410abdb7afb30616d45a</code>, report written 2026-12-17T19:52:25.443Z.
   No number here is typed by hand; rebuild with <code>python3 eval/site.py</code> after collecting.
 </footer>
 </div>
