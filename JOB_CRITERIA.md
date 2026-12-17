@@ -112,7 +112,17 @@ fulfiller`, `deadline passed`) by checking the registry's record before asking i
 
 **J19 stands.** The registry is a module (`gno.land/p/realm-ai-lab/jobs`) with its own collected
 read (`reads/jobs.txt`) and its own entry in the realm-test gate, which now reports
-`PACKAGES 7/7`.
+`PACKAGES 8/8` — the eight is the registry plus the seven realms built on it, and the newest of
+them, `compose`, is M5's proof that a realm can ask another realm for work without borrowing the
+signer's authority.
+
+**M5 added five tests in `compose`, not five more registry refusals.** The registry's state machine
+did not change for composition; what changed is who may ask. `compose.Start` is user-only, asks the
+evidence realm on its own authority (`RequestFromRealm`, kind `realm`), and refuses a child whose
+key is taken by returning the reason rather than raising it — a panic would revert the parent that
+succeeded, and realm code has no `recover`. `evidence.KeyAvailable` exists for that one purpose and
+writes nothing. A code realm calling `evidence.Request` or `evidence.Cancel` is refused with
+`caller must be the transaction signer`, which is the boundary this milestone is about.
 
 **Delivery, which was blocked, is unblocked.** The earlier note here said a workspace at the
 repository root made `gnodev` panic before the node was ready. Two things were wrong with that

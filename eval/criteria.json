@@ -1326,6 +1326,58 @@
         "run": "./read.sh skills \"long-running-jobs: examples and quotes agree\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "RJ15",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "Realm to job to realm works with the identity checked at every edge: a user signs, the realm asks on its own authority, and the chain records the realm as requester",
+      "observe": "the compose realm creates two jobs through the evidence realm and reads the requester back through the same edge",
+      "threshold": "TestC1 passes: parent and child ids ordered, requester is the compose package address, kind is 'realm', state pending",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh compose \"# exit: 0\" \"--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ16",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "Job to job: the second request can be refused without reverting the first, because the refusal is returned as a value rather than raised",
+      "observe": "the compose realm asks whether the child key is free before requesting it, and returns the reason in its result",
+      "threshold": "TestC2 passes: refusal 'window already requested', child id 0, parent still pending",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh compose \"--- PASS: TestC2RefusedChildLeavesTheParentStanding\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ17",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A realm calling another realm's job API is refused when signer authority would have to cross the boundary",
+      "observe": "a code realm calls the evidence realm's user-only entry points, for both a request and a cancel, and the callee refuses by name",
+      "threshold": "TestC4 passes with 'caller must be the transaction signer' on both calls, and the user's job is still pending afterwards",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh compose \"--- PASS: TestC4SignerAuthorityCannotCross\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ18",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A composition can only be started by a user, and the predicate that makes a composed refusal safe records nothing when asked",
+      "observe": "the compose entry point refuses a code realm, and KeyAvailable answers for free, spent and invalid keys without writing",
+      "threshold": "TestC3 and TestC5 pass: 'caller must be the transaction signer', and the key predicate flips only after a real request spends the key",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh compose \"--- PASS: TestC3OnlyAUserMayStartAComposition\" \"--- PASS: TestC5KeyAvailabilityIsReadableButInert\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

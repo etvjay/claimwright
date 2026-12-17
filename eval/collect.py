@@ -130,6 +130,10 @@ def main(argv):
     # says PASS for evidence_gateway does not say which state-machine cases carried it.
     codes.append(run("jobs", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
                      cwd=os.path.join(ROOT, "realm", "jobs")))
+    # The composing realm is where the edges are: a realm asking another realm for work, and the
+    # refusals that stop one realm spending another's authority.
+    codes.append(run("compose", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
+                     cwd=os.path.join(ROOT, "compose")))
     codes.append(run("lint", [GNO, "lint", "-root-dir", SOURCE, "."],
                      cwd=os.path.join(ROOT, "evidence_gateway")))
     codes.append(run("scheduler", [sys.executable, "scheduler.py", "--interval", "60",

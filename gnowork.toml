@@ -8,6 +8,7 @@ gnowork = "0.1"
 // deliberately not listed: its gnomod carries a __PACKAGE__ placeholder for `realm new` to fill, and
 // a workspace that loads it makes gnodev validate the placeholder as a package path and panic.
 use (
+	"./compose"
 	"./evidence_gateway"
 	"./finance_ledger"
 	"./gateway"

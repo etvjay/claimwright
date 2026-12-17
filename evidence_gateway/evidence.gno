@@ -69,6 +69,8 @@ type Payload struct {
 type JobStatus struct {
 	ID            int
 	State         string
+	Requester     string
+	RequesterKind string
 	Independent   string
 	ModelDecision string
 	Citations     int
@@ -165,11 +167,26 @@ func Status(cur realm, requestID int) JobStatus {
 	return JobStatus{
 		ID:            meta.ID,
 		State:         meta.State,
+		Requester:     meta.Requester.String(),
+		RequesterKind: meta.RequesterKind,
 		Independent:   payloads[index].Independent,
 		ModelDecision: payloads[index].ModelDecision,
 		Citations:     payloads[index].Citations,
 		SourceDigest:  firstDigest(payloads[index]),
 	}
+}
+
+// KeyAvailable answers whether a request key is still free.
+//
+// A realm composing two jobs needs to know this before asking for the second one: the refusal for a
+// taken key is a panic, and a panic would revert the first job as well. Realm code has no recover, so
+// the only honest way to compose a step that may fail is to ask first and report the answer rather
+// than to raise it.
+func KeyAvailable(cur realm, key string) bool {
+	if !validKey(key) {
+		return false
+	}
+	return !keyTaken(key)
 }
 
 // firstDigest is the digest a status read reports. A job may name up to three

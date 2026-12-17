@@ -16,8 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 TOOLS = setup.TOOLS  # one resolver, in setup.py: the toolchain lives outside the repository
 GNO = TOOLS / "gno_linux_amd64"
 SOURCE = TOOLS / "gno-src"
-PACKAGES = ("evidence_gateway", "gateway", "live_gateway", "inference", "phase0_crossing",
-            "finance_ledger", "realm/jobs")
+PACKAGES = ("compose", "evidence_gateway", "gateway", "live_gateway", "inference",
+            "phase0_crossing", "finance_ledger", "realm/jobs")
 
 
 def main():
