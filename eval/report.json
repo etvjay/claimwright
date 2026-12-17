@@ -2,13 +2,13 @@
   "tool": "realm-eval",
   "version": 1,
   "product": "realm-ai-lab: source-backed evidence jobs on a disposable Gno chain The realm-job group was added 2026-12-17 when the job registry was extracted out of evidence_gateway: its 10 points came from the seven existing groups, which is why the reports written before that date show different group weights and are not directly comparable.",
-  "generatedAt": "2026-12-17T19:14:59.229Z",
+  "generatedAt": "2026-12-17T19:22:57.313Z",
   "void": false,
   "artefact": {
-    "commit": "cf1c854c51c50b0fd913ae5638969c7142715a6d",
-    "artefact": "git tree listing at cf1c854c51c50b0fd913ae5638969c7142715a6d",
-    "sha256": "85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018",
-    "timestamp": "2026-12-17T19:12:00Z",
+    "commit": "e17a1c24c471664fe51c2fb35267ea26ec168a10",
+    "artefact": "git tree listing at e17a1c24c471664fe51c2fb35267ea26ec168a10",
+    "sha256": "6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e",
+    "timestamp": "2026-12-17T19:19:58Z",
     "environment": {
       "os": "Linux vultr 7.3.0-10-generic #10-Ubuntu SMP PREEMPT_DYNAMIC Thu Oct 22 07:35:54 UTC 2026 x86_64",
       "python": "3.14.8",
@@ -29,29 +29,29 @@
       "group": "state",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE request-records-authorization PASS: {\"id\": \"1\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"fulfiller\": \"g1cuenrx7v4w9x2rt9ql6g3xmxaskuxrdff4gwca\", \"deadline_height\": \"35\"}\nCASE request-records-authorization PASS: {\"id\": \"1\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"fulfiller\": \"g1cuenrx7v4w9x2rt9ql6g3xmxaskuxrdff4gwca\", \"deadline_height\": \"35\"}",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE request-records-authorization PASS: {\"id\": \"1\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"fulfiller\": \"g1dxh443u29v24hsvrhrf3yqp7e3hx04gmse5ngu\", \"deadline_height\": \"35\"}\nCASE request-records-authorization PASS: {\"id\": \"1\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"fulfiller\": \"g1dxh443u29v24hsvrhrf3yqp7e3hx04gmse5ngu\", \"deadline_height\": \"35\"}",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE request-records-authorization PASS\" \"\\\"deadline_height\\\": \\\"35\\\"\"",
-      "durationMs": 34
+      "durationMs": 35
     },
     {
       "id": "ST2",
       "group": "state",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller\nCASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller\nCASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE unauthorized-fulfiller-rejected PASS\" \"unauthorized fulfiller\"",
-      "durationMs": 44
+      "durationMs": 34
     },
     {
       "id": "ST3",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE duplicate-rejected PASS: duplicate left accepted state unchanged\nCASE duplicate-rejected PASS: duplicate left accepted state unchanged",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE duplicate-rejected PASS: duplicate left accepted state unchanged\nCASE duplicate-rejected PASS: duplicate left accepted state unchanged",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE duplicate-rejected PASS\" \"duplicate left accepted state unchanged\"",
@@ -62,128 +62,128 @@
       "group": "state",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nCASE late-result-rejected PASS: result submitted after deadline_height was rejected\nCASE expire-then-reject PASS: expired request cannot be fulfilled\nCASE cancel-then-reject PASS: canceled request cannot be fulfilled",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nCASE late-result-rejected PASS: result submitted after deadline_height was rejected\nCASE expire-then-reject PASS: expired request cannot be fulfilled\nCASE cancel-then-reject PASS: canceled request cannot be fulfilled",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"CASE late-result-rejected PASS\" \"CASE expire-then-reject PASS\" \"CASE cancel-then-reject PASS\"",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "ST5",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE unknown-request-rejected PASS: unknown request id rejected\nCASE unknown-request-rejected PASS: unknown request id rejected",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE unknown-request-rejected PASS: unknown request id rejected\nCASE unknown-request-rejected PASS: unknown request id rejected",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE unknown-request-rejected PASS\" \"unknown request id rejected\"",
-      "durationMs": 32
+      "durationMs": 33
     },
     {
       "id": "ST6",
       "group": "state",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nCASE mismatch-disputed PASS: {\"id\": \"4\", \"state\": \"disputed\", \"independent\": \"review\", \"model_decision\": \"no_review\", \"accepted\": \"1\"}\nfulfilled state: {\"id\": \"1\", \"state\": \"fulfilled\", \"prompt\": \"Reply with exactly: realm-ai-ready\", \"model\": \"openai/gpt-4.1-nano\", \"result_hex\": \"6669787475726520726573706f6e7365\", \"accepted\": \"1\"}\nCASE worker-fulfills-realm-job PASS: {\"id\": \"5\", \"state\": \"fulfilled\", \"accepted\": \"2\"}\nCASE worker-fulfills-realm-job PASS: {\"id\": \"5\", \"state\": \"fulfilled\", \"accepted\": \"2\"}",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nCASE mismatch-disputed PASS: {\"id\": \"4\", \"state\": \"disputed\", \"independent\": \"review\", \"model_decision\": \"no_review\", \"accepted\": \"1\"}\nfulfilled state: {\"id\": \"1\", \"state\": \"fulfilled\", \"prompt\": \"Reply with exactly: realm-ai-ready\", \"model\": \"openai/gpt-4.1-nano\", \"result_hex\": \"6669787475726520726573706f6e7365\", \"accepted\": \"1\"}\nCASE worker-fulfills-realm-job PASS: {\"id\": \"5\", \"state\": \"fulfilled\", \"accepted\": \"2\"}\nCASE worker-fulfills-realm-job PASS: {\"id\": \"5\", \"state\": \"fulfilled\", \"accepted\": \"2\"}",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"\\\"state\\\": \\\"disputed\\\"\" \"\\\"accepted\\\": \\\"1\\\"\" \"CASE worker-fulfills-realm-job PASS\" \"\\\"accepted\\\": \\\"2\\\"\"",
-      "durationMs": 31
+      "durationMs": 36
     },
     {
       "id": "ST7",
       "group": "state",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\n331:\t\t\t\"\\nsource_sha256_\" + number + \"=\" + digest",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\n331:\t\t\t\"\\nsource_sha256_\" + number + \"=\" + digest",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"CASE multi-source-job PASS\" \"\\\"source_count\\\": \\\"2\\\"\" && ./code.sh ../evidence_gateway/evidence.gno \"source_sha256_\"",
-      "durationMs": 31
+      "durationMs": 33
     },
     {
       "id": "ST8",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state\nCASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state\nCASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE source-not-allowed-rejected PASS\" \"an unlisted source was refused without changing state\"",
-      "durationMs": 36
+      "durationMs": 34
     },
     {
       "id": "ST9",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE scheduler-window-replay-rejected PASS: a second tick for window 29958913 was refused\nCASE scheduler-window-replay-rejected PASS: a second tick for window 29958913 was refused",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE scheduler-window-replay-rejected PASS: a second tick for window 29958921 was refused\nCASE scheduler-window-replay-rejected PASS: a second tick for window 29958921 was refused",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE scheduler-window-replay-rejected PASS\" \"second tick for window\"",
-      "durationMs": 34
+      "durationMs": 33
     },
     {
       "id": "ST10",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE realm-creates-job PASS: {\"id\": \"5\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"requester_kind\": \"realm\"} (a run realm carries the signer's address by derivation)\nCASE realm-creates-job PASS: {\"id\": \"5\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"requester_kind\": \"realm\"} (a run realm carries the signer's address by derivation)",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE realm-creates-job PASS: {\"id\": \"5\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"requester_kind\": \"realm\"} (a run realm carries the signer's address by derivation)\nCASE realm-creates-job PASS: {\"id\": \"5\", \"state\": \"pending\", \"requester\": \"g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5\", \"requester_kind\": \"realm\"} (a run realm carries the signer's address by derivation)",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE realm-creates-job PASS\" \"\\\"requester_kind\\\": \\\"realm\\\"\"",
-      "durationMs": 33
+      "durationMs": 35
     },
     {
       "id": "ST11",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\n321:\t\t\"\\ncitation_count=\" + strconv.Itoa(payload.Citations) +",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\nCASE multi-source-job PASS: {\"id\": \"9\", \"state\": \"fulfilled\", \"source_count\": \"2\", \"citation_count\": \"2\"}\n321:\t\t\"\\ncitation_count=\" + strconv.Itoa(payload.Citations) +",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE multi-source-job PASS\" \"\\\"citation_count\\\": \\\"2\\\"\" && ./code.sh ../evidence_gateway/evidence.gno \"citation_count=\"",
-      "durationMs": 34
+      "durationMs": 33
     },
     {
       "id": "ST12",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests\nCASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests\nCASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE snapshot-hash-matches-chain PASS\" \"independent sha256sum matches both chain digests\"",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "ST13",
       "group": "state",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE chain-identity-stable PASS: realm-ai-local\nchain: realm-ai-local",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE chain-identity-stable PASS: realm-ai-local\nchain: realm-ai-local",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE chain-identity-stable PASS\" \"realm-ai-local\"",
-      "durationMs": 32
+      "durationMs": 33
     },
     {
       "id": "BE1",
       "group": "behaviour",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE source-adapter-m25 PASS: {\"id\": \"6\", \"state\": \"fulfilled\", \"source_1\": \"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson\", \"citation_count\": \"1\", \"independent\": \"review\"}\nCASE source-adapter-m25 PASS: {\"id\": \"6\", \"state\": \"fulfilled\", \"source_1\": \"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson\", \"citation_count\": \"1\", \"independent\": \"review\"}\nfulfilled state: {\"id\": \"1\", \"state\": \"fulfilled\", \"prompt\": \"Reply with exactly: realm-ai-ready\", \"model\": \"openai/gpt-4.1-nano\", \"result_hex\": \"6669787475726520726573706f6e7365\", \"accepted\": \"1\"}",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE source-adapter-m25 PASS: {\"id\": \"6\", \"state\": \"fulfilled\", \"source_1\": \"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson\", \"citation_count\": \"1\", \"independent\": \"review\"}\nCASE source-adapter-m25 PASS: {\"id\": \"6\", \"state\": \"fulfilled\", \"source_1\": \"https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson\", \"citation_count\": \"1\", \"independent\": \"review\"}\nfulfilled state: {\"id\": \"1\", \"state\": \"fulfilled\", \"prompt\": \"Reply with exactly: realm-ai-ready\", \"model\": \"openai/gpt-4.1-nano\", \"result_hex\": \"6669787475726520726573706f6e7365\", \"accepted\": \"1\"}",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE source-adapter-m25 PASS\" \"2.5_day.geojson\" \"\\\"state\\\": \\\"fulfilled\\\"\"",
-      "durationMs": 36
+      "durationMs": 33
     },
     {
       "id": "BE2",
       "group": "behaviour",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nCASE worker-fulfills-realm-job PASS: {\"id\": \"5\", \"state\": \"fulfilled\", \"accepted\": \"2\"}\nCASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nCASE worker-fulfills-realm-job PASS: {\"id\": \"5\", \"state\": \"fulfilled\", \"accepted\": \"2\"}\nCASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"CASE worker-fulfills-realm-job PASS\" \"CASE realm-reads-result PASS\"",
@@ -194,40 +194,40 @@
       "group": "behaviour",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted\nCASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted\nCASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE citation-quote-rejected-on-chain PASS\" \"nothing was submitted\"",
-      "durationMs": 35
+      "durationMs": 32
     },
     {
       "id": "BE4",
       "group": "behaviour",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/scheduler.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nwindow=29955575 action=request\nread reads/scheduler-skip.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nwindow=29955575 action=skip",
+      "read": "read reads/scheduler.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nwindow=29955575 action=request\nread reads/scheduler-skip.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nwindow=29955575 action=skip",
       "reason": null,
       "ask": null,
       "command": "./read.sh scheduler \"window=29955575 action=request\" && ./read.sh scheduler-skip \"window=29955575 action=skip\"",
-      "durationMs": 58
+      "durationMs": 68
     },
     {
       "id": "BE5",
       "group": "behaviour",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2239814 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.8.1 TX HASH: hyhRxe/mGmFmlqYIaERo8lVDugBoBkZ4tSzCV+WPgWs= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:\"caller must be the transaction signer\", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer \nCASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2239814 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.8.1 TX HASH: hyhRxe/mGmFmlqYIaERo8lVDugBoBkZ4tSzCV+WPgWs= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:\"caller must be the transaction signer\", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2239907 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.8.1 TX HASH: 0FxAw7sE/YoA3RLjwCmiC6lYK0SAu+OgF+74dtHWbiI= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:\"caller must be the transaction signer\", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer \nCASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2239907 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.8.1 TX HASH: 0FxAw7sE/YoA3RLjwCmiC6lYK0SAu+OgF+74dtHWbiI= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:\"caller must be the transaction signer\", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE relayed-call-rejected PASS\" \"caller must be the transaction signer\"",
-      "durationMs": 30
+      "durationMs": 33
     },
     {
       "id": "BE6",
       "group": "behaviour",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created\nCASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created\nCASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE non-crossing-relay-rejected-by-vm PASS\" \"no fifth request was created\"",
@@ -238,18 +238,18 @@
       "group": "behaviour",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nzero score=-262144 class=false\npositive score=786432 class=true\nthreshold score=0 class=true\n--- PASS: TestRejectOutOfRange (0.00s)",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nzero score=-262144 class=false\npositive score=786432 class=true\nthreshold score=0 class=true\n--- PASS: TestRejectOutOfRange (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"zero score=-262144\" \"positive score=786432\" \"threshold score=0 class=true\" \"--- PASS: TestRejectOutOfRange\"",
-      "durationMs": 35
+      "durationMs": 37
     },
     {
       "id": "BE8",
       "group": "behaviour",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nGATE python-unit PASS\nGATE realm-test PASS\nGATE realm-lint PASS\nGATE offline-fixture PASS\nGATE live-chain-fixture PASS\nGATE evidence-battery PASS\nGATES 6/6",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nGATE python-unit PASS\nGATE realm-test PASS\nGATE realm-lint PASS\nGATE offline-fixture PASS\nGATE live-chain-fixture PASS\nGATE evidence-battery PASS\nGATES 6/6",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"GATE python-unit PASS\" \"GATE realm-test PASS\" \"GATE realm-lint PASS\" \"GATE offline-fixture PASS\" \"GATE live-chain-fixture PASS\" \"GATE evidence-battery PASS\" \"GATES 6/6\"",
@@ -260,18 +260,18 @@
       "group": "worker",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_both_sides_equality_and_empty\"",
-      "durationMs": 30
+      "durationMs": 32
     },
     {
       "id": "WK2",
       "group": "worker",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.test_malformed_missing_and_count_mismatch) ... ok\n57:        for raw in (b\"not json\", fixture([None]),\n58:                    fixture([5.5]).replace(b'\"count\": 1', b'\"count\": 2'),\n59:                    fixture([5.5]).replace(worker.SOURCE.encode(), b\"https://example.com\")):",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.test_malformed_missing_and_count_mismatch) ... ok\n57:        for raw in (b\"not json\", fixture([None]),\n58:                    fixture([5.5]).replace(b'\"count\": 1', b'\"count\": 2'),\n59:                    fixture([5.5]).replace(worker.SOURCE.encode(), b\"https://example.com\")):",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_malformed_missing_and_count_mismatch\" && ./code.sh ../test_evidence_worker.py \"b\\\"not json\\\"\" \"\\\"count\\\": 2\" \"https://example.com\"",
@@ -282,66 +282,66 @@
       "group": "worker",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_stale_future_and_outside_window (test_evidence_worker.EvidenceTests.test_stale_future_and_outside_window) ... ok\n64:        bad = [fixture([5.5], NOW - worker.MAX_AGE_MS - 1),\n65:               fixture([5.5], NOW + 60001)]\n67:        item[\"features\"][0][\"properties\"][\"time\"] = NOW - 86_400_001",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_stale_future_and_outside_window (test_evidence_worker.EvidenceTests.test_stale_future_and_outside_window) ... ok\n64:        bad = [fixture([5.5], NOW - worker.MAX_AGE_MS - 1),\n65:               fixture([5.5], NOW + 60001)]\n67:        item[\"features\"][0][\"properties\"][\"time\"] = NOW - 86_400_001",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_stale_future_and_outside_window\" && ./code.sh ../test_evidence_worker.py \"MAX_AGE_MS\" \"+ 60001\" \"86_400_001\"",
-      "durationMs": 34
+      "durationMs": 35
     },
     {
       "id": "WK4",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_source_allowlist (test_evidence_worker.EvidenceTests.test_source_allowlist) ... ok\n75:            worker.validate_source(fixture([5.5]), \"https://example.com/feed.json\", NOW)\n79:            worker.parse_sources(\",\".join([worker.SOURCE] * 4))\n82:        self.assertEqual(worker.parse_sources(worker.SOURCE + \",\" + worker.SOURCE_M25),",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_source_allowlist (test_evidence_worker.EvidenceTests.test_source_allowlist) ... ok\n75:            worker.validate_source(fixture([5.5]), \"https://example.com/feed.json\", NOW)\n79:            worker.parse_sources(\",\".join([worker.SOURCE] * 4))\n82:        self.assertEqual(worker.parse_sources(worker.SOURCE + \",\" + worker.SOURCE_M25),",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_source_allowlist\" && ./code.sh ../test_evidence_worker.py \"example.com/feed.json\" \"worker.SOURCE] * 4\" \"parse_sources(worker.SOURCE + \\\",\\\" + worker.SOURCE_M25)\"",
-      "durationMs": 35
+      "durationMs": 36
     },
     {
       "id": "WK5",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_prompt_and_snapshot_bindings (test_evidence_worker.EvidenceTests.test_prompt_and_snapshot_bindings) ... ok\n306:        raise EvidenceError(\"prompt hash mismatch\")",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_prompt_and_snapshot_bindings (test_evidence_worker.EvidenceTests.test_prompt_and_snapshot_bindings) ... ok\n306:        raise EvidenceError(\"prompt hash mismatch\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_prompt_and_snapshot_bindings\" && ./code.sh ../evidence_worker.py \"prompt hash mismatch\"",
-      "durationMs": 31
+      "durationMs": 34
     },
     {
       "id": "WK6",
       "group": "worker",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok\n101:            {\"outcome\": \"timeout\"}, {\"outcome\": \"provider_error\"}, {\"outcome\": \"refusal\"},\n101:            {\"outcome\": \"timeout\"}, {\"outcome\": \"provider_error\"}, {\"outcome\": \"refusal\"},\n101:            {\"outcome\": \"timeout\"}, {\"outcome\": \"provider_error\"}, {\"outcome\": \"refusal\"},\n102:            {\"outcome\": \"response\", \"model\": worker.MODEL, \"content\": \"invalid JSON\"},\n103:            answer(\"review\", citations=[]),\n104:            answer(\"review\", citations=[{\"id\": \"S9\", \"quote\": QUOTE}]),\n105:            answer(\"review\", citations=[{\"id\": \"S1\", \"quote\": \"mag 9.9\"}]),\n107:            answer(\"review\", citations=[{\"id\": \"S1\", \"quote\": \"abc\"}]),\n95:        self.assertEqual(calls, [])",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok\n101:            {\"outcome\": \"timeout\"}, {\"outcome\": \"provider_error\"}, {\"outcome\": \"refusal\"},\n101:            {\"outcome\": \"timeout\"}, {\"outcome\": \"provider_error\"}, {\"outcome\": \"refusal\"},\n101:            {\"outcome\": \"timeout\"}, {\"outcome\": \"provider_error\"}, {\"outcome\": \"refusal\"},\n102:            {\"outcome\": \"response\", \"model\": worker.MODEL, \"content\": \"invalid JSON\"},\n103:            answer(\"review\", citations=[]),\n104:            answer(\"review\", citations=[{\"id\": \"S9\", \"quote\": QUOTE}]),\n105:            answer(\"review\", citations=[{\"id\": \"S1\", \"quote\": \"mag 9.9\"}]),\n107:            answer(\"review\", citations=[{\"id\": \"S1\", \"quote\": \"abc\"}]),\n95:        self.assertEqual(calls, [])",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_failures_never_submit\" && ./code.sh ../test_evidence_worker.py \"\\\"outcome\\\": \\\"timeout\\\"\" \"provider_error\" \"\\\"outcome\\\": \\\"refusal\\\"\" \"invalid JSON\" \"citations=[]\" \"\\\"S9\\\"\" \"mag 9.9\" \"\\\"abc\\\"\" \"assertEqual(calls, [])\"",
-      "durationMs": 46
+      "durationMs": 43
     },
     {
       "id": "WK7",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_mismatch_is_recorded_not_rewritten (test_evidence_worker.EvidenceTests.test_mismatch_is_recorded_not_rewritten) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_mismatch_is_recorded_not_rewritten (test_evidence_worker.EvidenceTests.test_mismatch_is_recorded_not_rewritten) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_mismatch_is_recorded_not_rewritten\"",
-      "durationMs": 31
+      "durationMs": 34
     },
     {
       "id": "WK8",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_multi_source_decision_and_citations (test_evidence_worker.EvidenceTests.test_multi_source_decision_and_citations) ... ok\n144:        self.assertEqual([item[\"id\"] for item in items], [\"S1\", \"S2\"])",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_multi_source_decision_and_citations (test_evidence_worker.EvidenceTests.test_multi_source_decision_and_citations) ... ok\n144:        self.assertEqual([item[\"id\"] for item in items], [\"S1\", \"S2\"])",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_multi_source_decision_and_citations\" && ./code.sh ../test_evidence_worker.py \"[\\\"S1\\\", \\\"S2\\\"]\"",
-      "durationMs": 32
+      "durationMs": 31
     },
     {
       "id": "WK9",
@@ -363,51 +363,51 @@
       "reason": null,
       "ask": null,
       "command": "./code.sh ../evidence_worker.py \"MAX_ANSWER_BYTES = 2000\" && ./code.sh ../evidence_gateway/evidence.gno \"len(answer) > 4096\"",
-      "durationMs": 3
+      "durationMs": 4
     },
     {
       "id": "RB1",
       "group": "rebuild",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/setup-check.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nok       gno-src at 296f29ac3a70\nok       gno version: v1.8.1\n74:        raise SetupError(f\"checksum mismatch for {destination.name}: got {actual}\")",
+      "read": "read reads/setup-check.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nok       gno-src at 296f29ac3a70\nok       gno version: v1.8.1\n74:        raise SetupError(f\"checksum mismatch for {destination.name}: got {actual}\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh setup-check \"# exit: 0\" \"gno-src at 296f29ac3a70\" \"gno version: v1.8.1\" && ./code.sh ../setup.py \"checksum mismatch\"",
-      "durationMs": 33
+      "durationMs": 37
     },
     {
       "id": "RB2",
       "group": "rebuild",
       "weight": 2,
       "verdict": "pass",
-      "read": "17:GATES = [\nread reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nGATES 6/6",
+      "read": "17:GATES = [\nread reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nGATES 6/6",
       "reason": null,
       "ask": null,
       "command": "./code.sh ../verify.py \"GATES = [\" && ./read.sh gates \"GATES 6/6\"",
-      "durationMs": 33
+      "durationMs": 34
     },
     {
       "id": "RB3",
       "group": "rebuild",
       "weight": 4,
       "verdict": "pass",
-      "read": "read reads/rebuild-gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nGATES 6/6\nread reads/container-check.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ncontainer gate current at f0e7f0e9290146b44432a63a93a8e98632f6fd26: two projects at GATES 4/4, one acceptance and one named rejection, toolkit unchanged since",
+      "read": "read reads/rebuild-gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nGATES 6/6\nread reads/container-check.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ncontainer gate current at f0e7f0e9290146b44432a63a93a8e98632f6fd26: two projects at GATES 4/4, one acceptance and one named rejection, toolkit unchanged since",
       "reason": null,
       "ask": null,
       "command": "./read.sh rebuild-gates \"# exit: 0\" \"GATES 6/6\" && ./read.sh container-check \"# exit: 0\" \"container gate current\"",
-      "durationMs": 63
+      "durationMs": 62
     },
     {
       "id": "RB4",
       "group": "rebuild",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/rebuild-setup.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n71:    actual = sha256(partial)\n74:        raise SetupError(f\"checksum mismatch for {destination.name}: got {actual}\")",
+      "read": "read reads/rebuild-setup.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n71:    actual = sha256(partial)\n74:        raise SetupError(f\"checksum mismatch for {destination.name}: got {actual}\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh rebuild-setup \"# exit: 0\" && ./code.sh ../setup.py \"sha256(partial)\" \"checksum mismatch\"",
-      "durationMs": 33
+      "durationMs": 34
     },
     {
       "id": "RB5",
@@ -418,18 +418,18 @@
       "reason": null,
       "ask": null,
       "command": "./secrets.sh",
-      "durationMs": 27
+      "durationMs": 30
     },
     {
       "id": "RB6",
       "group": "rebuild",
       "weight": 2,
       "verdict": "pass",
-      "read": "recomputed sha256(product tree, eval/ excluded) = 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018\nrecorded artefact_sha256                       = 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018\nthe graded tree is this tree; it was collected at commit cf1c854c51c50b0fd913ae5638969c7142715a6d, HEAD is cf1c854c51c50b0fd913ae5638969c7142715a6d",
+      "read": "recomputed sha256(product tree, eval/ excluded) = 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e\nrecorded artefact_sha256                       = 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e\nthe graded tree is this tree; it was collected at commit e17a1c24c471664fe51c2fb35267ea26ec168a10, HEAD is e17a1c24c471664fe51c2fb35267ea26ec168a10",
       "reason": null,
       "ask": null,
       "command": "./artefact.sh",
-      "durationMs": 27
+      "durationMs": 26
     },
     {
       "id": "CL1",
@@ -440,7 +440,7 @@
       "reason": null,
       "ask": null,
       "command": "./order.sh",
-      "durationMs": 52
+      "durationMs": 61
     },
     {
       "id": "CL2",
@@ -458,7 +458,7 @@
       "group": "claims",
       "weight": 2,
       "verdict": "pass",
-      "read": "169:- `Request(cur, key, sources, fulfiller, deadlineBlocks)` records the signer as requester and",
+      "read": "177:- `Request(cur, key, sources, fulfiller, deadlineBlocks)` records the signer as requester and",
       "reason": null,
       "ask": null,
       "command": "./code.sh ../README.md \"Request(cur, key, sources, fulfiller, deadlineBlocks)\"",
@@ -469,7 +469,7 @@
       "group": "claims",
       "weight": 2,
       "verdict": "pass",
-      "read": "118:A present signature, digest or quote does not prove the thing a reader might want: a quote shows\n120:is true, current or complete; and the worker that checks it is unauthenticated. Each capability",
+      "read": "126:A present signature, digest or quote does not prove the thing a reader might want: a quote shows\n128:is true, current or complete; and the worker that checks it is unauthenticated. Each capability",
       "reason": null,
       "ask": null,
       "command": "./code.sh ../README.md \"does not prove\" \"unauthenticated\"",
@@ -484,7 +484,7 @@
       "reason": null,
       "ask": null,
       "command": "./docs.sh",
-      "durationMs": 481
+      "durationMs": 489
     },
     {
       "id": "CL6",
@@ -495,7 +495,7 @@
       "reason": null,
       "ask": null,
       "command": "./absent.sh ../README.md \"Request(cur, key, source,\"",
-      "durationMs": 2
+      "durationMs": 1
     },
     {
       "id": "WK11",
@@ -506,7 +506,7 @@
       "reason": null,
       "ask": null,
       "command": "python3 quotecheck.py",
-      "durationMs": 53
+      "durationMs": 47
     },
     {
       "id": "CL7",
@@ -517,7 +517,7 @@
       "reason": null,
       "ask": null,
       "command": "./claims.sh readme-auth",
-      "durationMs": 6
+      "durationMs": 4
     },
     {
       "id": "CL8",
@@ -546,110 +546,110 @@
       "group": "state",
       "weight": 3,
       "verdict": "pass",
-      "read": "gno test in gateway:\n--- PASS: TestFulfillerIsNamedAndRequired (0.00s)\nok      . \t1.27s\n--- PASS: TestFulfillerIsNamedAndRequired\ngno test in live_gateway:\n--- PASS: TestFulfillerIsNamedAndRequired (0.00s)\nok      . \t1.23s\n--- PASS: TestFulfillerIsNamedAndRequired",
+      "read": "gno test in gateway:\n--- PASS: TestFulfillerIsNamedAndRequired (0.00s)\nok      . \t1.31s\n--- PASS: TestFulfillerIsNamedAndRequired\ngno test in live_gateway:\n--- PASS: TestFulfillerIsNamedAndRequired (0.00s)\nok      . \t1.24s\n--- PASS: TestFulfillerIsNamedAndRequired",
       "reason": null,
       "ask": null,
       "command": "./pkgtest.sh gateway TestFulfillerIsNamedAndRequired && ./pkgtest.sh live_gateway TestFulfillerIsNamedAndRequired",
-      "durationMs": 2607
+      "durationMs": 2661
     },
     {
       "id": "ST15",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing\nCASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing\n77:\tSourceDigest  string\n175:\t\tSourceDigest:  firstDigest(payloads[index]),",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing\nCASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing\n77:\tSourceDigest  string\n175:\t\tSourceDigest:  firstDigest(payloads[index]),",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE realm-reads-result PASS\" \"source digest\" && ./code.sh ../evidence_gateway/evidence.gno \"SourceDigest  string\" \"SourceDigest:  firstDigest(\"",
-      "durationMs": 36
+      "durationMs": 39
     },
     {
       "id": "ST16",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line\nCASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line\ngno test in evidence_gateway:\n--- PASS: TestSourceCannotForgeAFieldLine (0.00s)\n--- PASS: TestAuthorizationAndLifecycle (0.02s)\nok      . \t1.42s\n--- PASS: TestSourceCannotForgeAFieldLine",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line\nCASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line\ngno test in evidence_gateway:\n--- PASS: TestSourceCannotForgeAFieldLine (0.00s)\n--- PASS: TestAuthorizationAndLifecycle (0.05s)\nok      . \t1.74s\n--- PASS: TestSourceCannotForgeAFieldLine",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE source-newline-rejected PASS\" \"forging a render line\" && ./pkgtest.sh evidence_gateway TestSourceCannotForgeAFieldLine",
-      "durationMs": 1504
+      "durationMs": 1855
     },
     {
       "id": "ST17",
       "group": "state",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/gates.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nCASE two-windows-two-jobs PASS: {\"first\": \"29958913\", \"second\": \"29958914\", \"ids\": [\"7\", \"8\"]}\n# seconds: 45.5",
+      "read": "read reads/gates.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nCASE two-windows-two-jobs PASS: {\"first\": \"29958921\", \"second\": \"29958922\", \"ids\": [\"7\", \"8\"]}\n# seconds: 45.2",
       "reason": null,
       "ask": null,
       "command": "./read.sh gates \"# exit: 0\" \"CASE two-windows-two-jobs PASS\" \"second\"",
-      "durationMs": 35
+      "durationMs": 92
     },
     {
       "id": "BE10",
       "group": "behaviour",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_a_pasted_key_list_is_trimmed (test_scheduler.CommandLineTests.test_a_pasted_key_list_is_trimmed) ... ok\n30:    existing = [key.strip() for key in args.existing.split(\",\") if key.strip()]",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_a_pasted_key_list_is_trimmed (test_scheduler.CommandLineTests.test_a_pasted_key_list_is_trimmed) ... ok\n30:    existing = [key.strip() for key in args.existing.split(\",\") if key.strip()]",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_a_pasted_key_list_is_trimmed\" && ./code.sh ../scheduler.py \"key.strip()\"",
-      "durationMs": 31
+      "durationMs": 44
     },
     {
       "id": "WK12",
       "group": "worker",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok\n201:        self.assertEqual(crossed[\"outcome\"], \"invalid_model_answer\")",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok\n201:        self.assertEqual(crossed[\"outcome\"], \"invalid_model_answer\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_a_quote_belongs_to_the_source_it_cites\" && ./code.sh ../test_evidence_worker.py \"assertEqual(crossed[\\\"outcome\\\"], \\\"invalid_model_answer\\\")\"",
-      "durationMs": 37
+      "durationMs": 33
     },
     {
       "id": "WK13",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_one_threshold_reaches_the_clause_the_prompt_and_the_decision (test_evidence_worker.ThresholdAndModelTests.test_one_threshold_reaches_the_clause_the_prompt_and_the_decision) ... ok\n26:THRESHOLD = Decimal(\"5.5\")\n28:          \"of magnitude \" + str(THRESHOLD) + \" or greater.\")",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_one_threshold_reaches_the_clause_the_prompt_and_the_decision (test_evidence_worker.ThresholdAndModelTests.test_one_threshold_reaches_the_clause_the_prompt_and_the_decision) ... ok\n26:THRESHOLD = Decimal(\"5.5\")\n28:          \"of magnitude \" + str(THRESHOLD) + \" or greater.\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_one_threshold_reaches_the_clause_the_prompt_and_the_decision\" && ./code.sh ../evidence_worker.py 'THRESHOLD = Decimal(\"5.5\")' 'of magnitude \" + str(THRESHOLD) + \" or greater.'",
-      "durationMs": 37
+      "durationMs": 31
     },
     {
       "id": "WK14",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_a_realm_that_renders_another_model_is_refused (test_evidence_worker.ThresholdAndModelTests.test_a_realm_that_renders_another_model_is_refused) ... ok\n264:        raise EvidenceError(\"unexpected model\")",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_a_realm_that_renders_another_model_is_refused (test_evidence_worker.ThresholdAndModelTests.test_a_realm_that_renders_another_model_is_refused) ... ok\n264:        raise EvidenceError(\"unexpected model\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_a_realm_that_renders_another_model_is_refused\" && ./code.sh ../evidence_worker.py \"unexpected model\"",
-      "durationMs": 32
+      "durationMs": 33
     },
     {
       "id": "WK15",
       "group": "worker",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_the_worker_can_be_pointed_at_a_named_job (test_evidence_worker.JobTargetTests.test_the_worker_can_be_pointed_at_a_named_job) ... ok\n336:        raise EvidenceError(\"--id needs a value\")",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_the_worker_can_be_pointed_at_a_named_job (test_evidence_worker.JobTargetTests.test_the_worker_can_be_pointed_at_a_named_job) ... ok\n336:        raise EvidenceError(\"--id needs a value\")",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_the_worker_can_be_pointed_at_a_named_job\" && ./code.sh ../evidence_worker.py \"--id needs a value\"",
-      "durationMs": 33
+      "durationMs": 32
     },
     {
       "id": "RB7",
       "group": "rebuild",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_no_repository_is_none (test_setup.SourceHeadTests.test_no_repository_is_none) ... ok\ntest_a_repository_without_head_is_none_not_an_exception (test_setup.SourceHeadTests.test_a_repository_without_head_is_none_not_an_exception) ... ok\n96:        return None",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_no_repository_is_none (test_setup.SourceHeadTests.test_no_repository_is_none) ... ok\ntest_a_repository_without_head_is_none_not_an_exception (test_setup.SourceHeadTests.test_a_repository_without_head_is_none_not_an_exception) ... ok\n96:        return None",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_no_repository_is_none\" \"test_a_repository_without_head_is_none_not_an_exception\" && ./code.sh ../setup.py \"return None\"",
-      "durationMs": 46
+      "durationMs": 33
     },
     {
       "id": "CL9",
@@ -660,51 +660,51 @@
       "reason": null,
       "ask": null,
       "command": "python3 amendments.py",
-      "durationMs": 30
+      "durationMs": 22
     },
     {
       "id": "TK1",
       "group": "toolkit",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_the_shipped_manifest_is_valid (test_toolkit.CapsuleTests.test_the_shipped_manifest_is_valid) ... ok\ntest_transaction_authority_is_refused (test_toolkit.CapsuleTests.test_transaction_authority_is_refused) ... ok\ntest_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_the_shipped_manifest_is_valid (test_toolkit.CapsuleTests.test_the_shipped_manifest_is_valid) ... ok\ntest_transaction_authority_is_refused (test_toolkit.CapsuleTests.test_transaction_authority_is_refused) ... ok\ntest_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_the_shipped_manifest_is_valid\" \"test_transaction_authority_is_refused\" \"test_drifted_sources_exit_three\"",
-      "durationMs": 59
+      "durationMs": 35
     },
     {
       "id": "TK2",
       "group": "toolkit",
       "weight": 3,
       "verdict": "pass",
-      "read": "GATE format  PASS (exit 0, 0.05s)\nGATE lint    PASS (exit 0, 1.62s)\nGATE unit    PASS (exit 0, 1.33s)\nGATE chain   PASS (exit 0, 4.95s)\nGATES 4/4\nGATE format  PASS (exit 0, 0.05s)\nGATE lint    PASS (exit 0, 1.57s)\nGATE unit    PASS (exit 0, 1.37s)\nGATE chain   PASS (exit 0, 4.66s)\nGATES 4/4\ntwo scaffolded projects, the second named service-agreement, each reached GATES 4/4",
+      "read": "GATE format  PASS (exit 0, 0.04s)\nGATE lint    PASS (exit 0, 1.61s)\nGATE unit    PASS (exit 0, 1.34s)\nGATE chain   PASS (exit 0, 4.67s)\nGATES 4/4\nGATE format  PASS (exit 0, 0.06s)\nGATE lint    PASS (exit 0, 1.76s)\nGATE unit    PASS (exit 0, 1.34s)\nGATE chain   PASS (exit 0, 4.47s)\nGATES 4/4\ntwo scaffolded projects, the second named service-agreement, each reached GATES 4/4",
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh starter",
-      "durationMs": 17808
+      "durationMs": 17517
     },
     {
       "id": "TK3",
       "group": "toolkit",
       "weight": 2,
       "verdict": "pass",
-      "read": "ok   gno version     gno version: v1.8.1\nok   port free       127.0.0.1:36658\nFAIL toolchain       not provisioned at /tmp/realm-toolkit-VjFrNV/empty-home/toolchain/gno-v1.8.1\ndoctor: exit 0 with the toolchain, exit 3 without it",
+      "read": "ok   gno version     gno version: v1.8.1\nok   port free       127.0.0.1:36658\nFAIL toolchain       not provisioned at /tmp/realm-toolkit-7cSAZs/empty-home/toolchain/gno-v1.8.1\ndoctor: exit 0 with the toolchain, exit 3 without it",
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh doctor",
-      "durationMs": 1510
+      "durationMs": 1490
     },
     {
       "id": "TK4",
       "group": "toolkit",
       "weight": 1,
       "verdict": "pass",
-      "read": "\"ok\": true,\n  \"note\": \"a valid manifest is not an authorization: nothing was installed or run\"\n{\n  \"ok\": false,\n  \"manifest\": \"/tmp/realm-toolkit-dEZdQB/tampered.json\",\n  \"problems\": [\n    \"a capsule may not hold transaction authority (capabilities.chain.transaction_authority=True)\"\n  ]\n}\ncapsule validate: the starter accepted, transaction authority refused",
+      "read": "\"ok\": true,\n  \"note\": \"a valid manifest is not an authorization: nothing was installed or run\"\n{\n  \"ok\": false,\n  \"manifest\": \"/tmp/realm-toolkit-maf0rX/tampered.json\",\n  \"problems\": [\n    \"a capsule may not hold transaction authority (capabilities.chain.transaction_authority=True)\"\n  ]\n}\ncapsule validate: the starter accepted, transaction authority refused",
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh capsule",
-      "durationMs": 165
+      "durationMs": 160
     },
     {
       "id": "TK5",
@@ -715,18 +715,18 @@
       "reason": null,
       "ask": null,
       "command": "python3 skills_check.py",
-      "durationMs": 21
+      "durationMs": 20
     },
     {
       "id": "CL10",
       "group": "claims",
       "weight": 2,
       "verdict": "pass",
-      "read": "README: 114:**authorized relay**, not an attested one: its signature proves which key submitted a result, not\nTRUST:  91:**authorized relay**: its signature says which key submitted a result, not which\nno tracked file claims TEE execution",
+      "read": "README: 122:**authorized relay**, not an attested one: its signature proves which key submitted a result, not\nTRUST:  91:**authorized relay**: its signature says which key submitted a result, not which\nno tracked file claims TEE execution",
       "reason": null,
       "ask": null,
       "command": "./claims.sh relay-label",
-      "durationMs": 12
+      "durationMs": 11
     },
     {
       "id": "TK6",
@@ -737,7 +737,7 @@
       "reason": null,
       "ask": null,
       "command": "../bin/realm patterns | grep -c '^  [a-z]' && ../bin/realm patterns show review-workflow | grep -q 'the application must still decide' && { ../bin/realm patterns no-such-pattern; [ $? -eq 2 ]; }",
-      "durationMs": 207
+      "durationMs": 212
     },
     {
       "id": "TK7",
@@ -748,7 +748,7 @@
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh patterns",
-      "durationMs": 43763
+      "durationMs": 43956
     },
     {
       "id": "TK8",
@@ -759,18 +759,18 @@
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh eval",
-      "durationMs": 10046
+      "durationMs": 9402
     },
     {
       "id": "TK9",
       "group": "toolkit",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\ntest_a_silent_check_cannot_pass_and_stale_reads_do_not_leak (test_toolkit.EvalHarnessTests.test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak) ... ok\ntest_an_empty_project_scores_zero (test_toolkit.EvalHarnessTests.test_an_empty_project_scores_zero) ... ok\ntest_strict_makes_an_unanswered_criterion_fail_the_run (test_toolkit.EvalHarnessTests.test_strict_makes_an_unanswered_criterion_fail_the_run) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\ntest_a_silent_check_cannot_pass_and_stale_reads_do_not_leak (test_toolkit.EvalHarnessTests.test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak) ... ok\ntest_an_empty_project_scores_zero (test_toolkit.EvalHarnessTests.test_an_empty_project_scores_zero) ... ok\ntest_strict_makes_an_unanswered_criterion_fail_the_run (test_toolkit.EvalHarnessTests.test_strict_makes_an_unanswered_criterion_fail_the_run) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"# exit: 0\" \"test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak\" \"test_an_empty_project_scores_zero\" \"test_strict_makes_an_unanswered_criterion_fail_the_run\"",
-      "durationMs": 38
+      "durationMs": 34
     },
     {
       "id": "TK10",
@@ -781,7 +781,7 @@
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh envelope",
-      "durationMs": 431
+      "durationMs": 432
     },
     {
       "id": "TK11",
@@ -792,18 +792,18 @@
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh pod",
-      "durationMs": 1041
+      "durationMs": 1030
     },
     {
       "id": "TK12",
       "group": "toolkit",
       "weight": 3,
       "verdict": "pass",
-      "read": "read reads/skills.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nSKILLS 12/12\nlong-running-jobs: examples and quotes agree\nfinancial-invariants: examples and quotes agree",
+      "read": "read reads/skills.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nSKILLS 12/12\nlong-running-jobs: examples and quotes agree\nfinancial-invariants: examples and quotes agree",
       "reason": null,
       "ask": null,
       "command": "./read.sh skills \"SKILLS 12/12\" \"long-running-jobs: examples and quotes agree\" \"financial-invariants: examples and quotes agree\"",
-      "durationMs": 35
+      "durationMs": 33
     },
     {
       "id": "TK13",
@@ -814,58 +814,58 @@
       "reason": null,
       "ask": null,
       "command": "./toolkit.sh project",
-      "durationMs": 621
+      "durationMs": 598
     },
     {
       "id": "TK14",
       "group": "toolkit",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/runner-contract.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\nRUNNER 7/7\ncase silent-pass    PASS  exit 1, [('C1', 'fail')], reason: pass refused: the check produced no read, an\ncase timeout        PASS  verdict blocked, child still holding port 37613: False\ncase adjudication   PASS  blocked -> pass applied ['C1']; fail refused: a fail cannot be adjudicated; only needs-human\ncase health-gate    PASS  exit 3, void True, reason: health gate failed: the check exited 1 — python 3.11",
+      "read": "read reads/runner-contract.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\nRUNNER 7/7\ncase silent-pass    PASS  exit 1, [('C1', 'fail')], reason: pass refused: the check produced no read, an\ncase timeout        PASS  verdict blocked, child still holding port 60285: False\ncase adjudication   PASS  blocked -> pass applied ['C1']; fail refused: a fail cannot be adjudicated; only needs-human\ncase health-gate    PASS  exit 3, void True, reason: health gate failed: the check exited 1 — python 3.11",
       "reason": null,
       "ask": null,
       "command": "./read.sh runner-contract \"# exit: 0\" \"RUNNER 7/7\" \"case silent-pass    PASS\" \"child still holding port\" \"a fail cannot be adjudicated\" \"exit 3, void True\"",
-      "durationMs": 62
+      "durationMs": 39
     },
     {
       "id": "L1",
       "group": "finance",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestBalancesEqualTheJournalAfterEveryPosting\"",
-      "durationMs": 38
+      "durationMs": 31
     },
     {
       "id": "L2",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestDuplicateKeyIsRefused (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestDuplicateKeyIsRefused (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestDuplicateKeyIsRefused\"",
-      "durationMs": 29
+      "durationMs": 34
     },
     {
       "id": "L3",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestTransferRefusesInsufficientBalance (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestTransferRefusesInsufficientBalance (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestTransferRefusesInsufficientBalance\"",
-      "durationMs": 30
+      "durationMs": 32
     },
     {
       "id": "L4",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestWithdrawCannotGoNegative (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestWithdrawCannotGoNegative (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestWithdrawCannotGoNegative\"",
@@ -876,29 +876,29 @@
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestOnlyTheControllerCanMoveAnAccount\"",
-      "durationMs": 32
+      "durationMs": 33
     },
     {
       "id": "L6",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.02s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestRenderShowsTotalsAndOneAccountsJournal\"",
-      "durationMs": 31
+      "durationMs": 29
     },
     {
       "id": "L7",
       "group": "finance",
       "weight": 2,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestMemoCannotForgeARow (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestMemoCannotForgeARow (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"# exit: 0\" \"--- PASS: TestMemoCannotForgeARow\"",
@@ -909,88 +909,88 @@
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID (0.00s)\n--- PASS: TestJ2UnknownDeadlineIsRefused (0.00s)\n--- PASS: TestJ3RequesterKindIsRecordedNotInferred (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID (0.00s)\n--- PASS: TestJ2UnknownDeadlineIsRefused (0.00s)\n--- PASS: TestJ3RequesterKindIsRecordedNotInferred (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID\" \"--- PASS: TestJ2UnknownDeadlineIsRefused\" \"--- PASS: TestJ3RequesterKindIsRecordedNotInferred\"",
-      "durationMs": 33
+      "durationMs": 32
     },
     {
       "id": "RJ2",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester\"",
-      "durationMs": 30
+      "durationMs": 31
     },
     {
       "id": "RJ3",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil (0.00s)\n--- PASS: TestJ16AuthorityIsCheckedBeforeState (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil (0.00s)\n--- PASS: TestJ16AuthorityIsCheckedBeforeState (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil\" \"--- PASS: TestJ16AuthorityIsCheckedBeforeState\"",
-      "durationMs": 33
+      "durationMs": 31
     },
     {
       "id": "RJ4",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ7AJobIsFulfilledOnce (0.00s)\n--- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned (0.00s)\n--- PASS: TestJ14OneJobReadsBackWhole (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ7AJobIsFulfilledOnce (0.00s)\n--- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned (0.00s)\n--- PASS: TestJ14OneJobReadsBackWhole (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ7AJobIsFulfilledOnce\" \"--- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned\" \"--- PASS: TestJ14OneJobReadsBackWhole\"",
-      "durationMs": 34
+      "durationMs": 32
     },
     {
       "id": "RJ5",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused (0.00s)\n--- PASS: TestJ9AFulfilOfATerminalJobNamesItsState (0.00s)\n--- PASS: TestJ13TerminalStatesDoNotTransition (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused (0.00s)\n--- PASS: TestJ9AFulfilOfATerminalJobNamesItsState (0.00s)\n--- PASS: TestJ13TerminalStatesDoNotTransition (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused\" \"--- PASS: TestJ9AFulfilOfATerminalJobNamesItsState\" \"--- PASS: TestJ13TerminalStatesDoNotTransition\"",
-      "durationMs": 32
+      "durationMs": 35
     },
     {
       "id": "RJ6",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending (0.00s)\n--- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending (0.00s)\n--- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending\" \"--- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed\"",
-      "durationMs": 34
+      "durationMs": 32
     },
     {
       "id": "RJ7",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/jobs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob (0.00s)",
+      "read": "read reads/jobs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh jobs \"# exit: 0\" \"--- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob\"",
-      "durationMs": 30
+      "durationMs": 35
     },
     {
       "id": "RJ8",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "9:\tjobrepo \"gno.land/p/realm-ai-lab/jobs\"\nread reads/realm.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestAuthorizationAndLifecycle (0.02s)\n--- PASS: TestSourceCannotForgeAFieldLine (0.00s)",
+      "read": "9:\tjobrepo \"gno.land/p/realm-ai-lab/jobs\"\nread reads/realm.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestAuthorizationAndLifecycle (0.02s)\n--- PASS: TestSourceCannotForgeAFieldLine (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./code.sh ../evidence_gateway/evidence.gno \"gno.land/p/realm-ai-lab/jobs\" && ./read.sh realm \"# exit: 0\" \"--- PASS: TestAuthorizationAndLifecycle\" \"--- PASS: TestSourceCannotForgeAFieldLine\"",
-      "durationMs": 33
+      "durationMs": 34
     },
     {
       "id": "RJ9",
@@ -1001,91 +1001,91 @@
       "reason": null,
       "ask": null,
       "command": "./code.sh ../realm/jobs/jobs.gno \"func (r *Registry) Fulfill\" && ! grep -v \"^[[:space:]]*//\" ../realm/jobs/jobs.gno | grep -qi \"usgs\\|earthquake\\|citation\\|amount\\|gpt-\"",
-      "durationMs": 4
+      "durationMs": 3
     },
     {
       "id": "FA1",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestP3RequestRecordsWhatWasPromised (0.00s)\n--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne (0.00s)\n--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestP3RequestRecordsWhatWasPromised (0.00s)\n--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne (0.00s)\n--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestP3RequestRecordsWhatWasPromised\" \"--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne\" \"--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused\"",
-      "durationMs": 32
+      "durationMs": 33
     },
     {
       "id": "FA2",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestP8SettlementPostsOnePairAndPays (0.00s)\n--- PASS: TestP9DoubleSubmissionSettlesOnce (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestP8SettlementPostsOnePairAndPays (0.00s)\n--- PASS: TestP9DoubleSubmissionSettlesOnce (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestP8SettlementPostsOnePairAndPays\" \"--- PASS: TestP9DoubleSubmissionSettlesOnce\"",
-      "durationMs": 30
+      "durationMs": 33
     },
     {
       "id": "FA3",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestP10LatePaymentIsExpiredNotPaid (0.01s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestP10LatePaymentIsExpiredNotPaid (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestP10LatePaymentIsExpiredNotPaid\"",
-      "durationMs": 28
+      "durationMs": 33
     },
     {
       "id": "FA4",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestP1PayerIsAuthorizedOnce (0.00s)\n--- PASS: TestP2StrangerCannotRequestAPayout (0.00s)\n--- PASS: TestP7OnlyThePayeeSettles (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestP1PayerIsAuthorizedOnce (0.00s)\n--- PASS: TestP2StrangerCannotRequestAPayout (0.00s)\n--- PASS: TestP7OnlyThePayeeSettles (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestP1PayerIsAuthorizedOnce\" \"--- PASS: TestP2StrangerCannotRequestAPayout\" \"--- PASS: TestP7OnlyThePayeeSettles\"",
-      "durationMs": 29
+      "durationMs": 32
     },
     {
       "id": "FA5",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nreconcile payments=12 paid=4 legs=8 unpaired=0\nreconcile payments=12 paid=4 legs=8 unpaired=0",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nreconcile payments=12 paid=4 legs=8 unpaired=0\nreconcile payments=12 paid=4 legs=8 unpaired=0",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"reconcile payments=\" \"unpaired=0\"",
-      "durationMs": 34
+      "durationMs": 32
     },
     {
       "id": "RJ10",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests.test_killed_worker_restarts_to_exactly_one_completion) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests.test_killed_worker_restarts_to_exactly_one_completion) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests.test_killed_worker_restarts_to_exactly_one_completion) ... ok\"",
-      "durationMs": 30
+      "durationMs": 33
     },
     {
       "id": "RJ11",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_result_is_refused_by_the_worker) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_result_is_refused_by_the_worker) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_result_is_refused_by_the_worker) ... ok\"",
-      "durationMs": 29
+      "durationMs": 28
     },
     {
       "id": "RJ12",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runners_leave_one_completion) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runners_leave_one_completion) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runners_leave_one_completion) ... ok\"",
@@ -1096,205 +1096,205 @@
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/keeper.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ndue=29955578 action=request missed=3\nmissed_window=29955577 nothing was submitted for it",
+      "read": "read reads/keeper.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ndue=29955578 action=request missed=3\nmissed_window=29955577 nothing was submitted for it",
       "reason": null,
       "ask": null,
       "command": "./read.sh keeper \"due=29955578 action=request missed=3\" \"missed_window=29955577 nothing was submitted for it\"",
-      "durationMs": 34
+      "durationMs": 29
     },
     {
       "id": "RJ14",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/skills.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nlong-running-jobs: examples and quotes agree",
+      "read": "read reads/skills.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nlong-running-jobs: examples and quotes agree",
       "reason": null,
       "ask": null,
       "command": "./read.sh skills \"long-running-jobs: examples and quotes agree\"",
-      "durationMs": 30
+      "durationMs": 33
     },
     {
       "id": "RJ15",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/compose.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n# exit: 0\n--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority (0.00s)",
+      "read": "read reads/compose.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n# exit: 0\n--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh compose \"# exit: 0\" \"--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority\"",
-      "durationMs": 31
+      "durationMs": 30
     },
     {
       "id": "RJ16",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/compose.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestC2RefusedChildLeavesTheParentStanding (0.00s)",
+      "read": "read reads/compose.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestC2RefusedChildLeavesTheParentStanding (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh compose \"--- PASS: TestC2RefusedChildLeavesTheParentStanding\"",
-      "durationMs": 31
+      "durationMs": 28
     },
     {
       "id": "RJ17",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/compose.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestC4SignerAuthorityCannotCross (0.00s)",
+      "read": "read reads/compose.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestC4SignerAuthorityCannotCross (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh compose \"--- PASS: TestC4SignerAuthorityCannotCross\"",
-      "durationMs": 32
+      "durationMs": 29
     },
     {
       "id": "RJ18",
       "group": "realm-job",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/compose.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestC3OnlyAUserMayStartAComposition (0.00s)\n--- PASS: TestC5KeyAvailabilityIsReadableButInert (0.00s)",
+      "read": "read reads/compose.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestC3OnlyAUserMayStartAComposition (0.00s)\n--- PASS: TestC5KeyAvailabilityIsReadableButInert (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh compose \"--- PASS: TestC3OnlyAUserMayStartAComposition\" \"--- PASS: TestC5KeyAvailabilityIsReadableButInert\"",
-      "durationMs": 31
+      "durationMs": 33
     },
     {
       "id": "FB1",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)\n--- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.00s)\n--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)\n--- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.00s)\n--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestE1CommitMovesMoneyIntoTheEscrow\" \"--- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending\" \"--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce\"",
-      "durationMs": 35
+      "durationMs": 34
     },
     {
       "id": "FB2",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestE4StrangerCannotDispute (0.00s)\n--- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestE4StrangerCannotDispute (0.00s)\n--- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestE4StrangerCannotDispute\" \"--- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute\"",
-      "durationMs": 39
+      "durationMs": 33
     },
     {
       "id": "FB3",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer\"",
-      "durationMs": 30
+      "durationMs": 33
     },
     {
       "id": "FB4",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/ledger.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestT1BudgetRefusesBeforeApprovalIsSought (0.00s)\n--- PASS: TestT2OnlyAnApproverApproves (0.00s)\n--- PASS: TestT3ApprovedProposalSettlesOnce (0.00s)\n--- PASS: TestT4RevokedApprovalCannotSettle (0.00s)",
+      "read": "read reads/ledger.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestT1BudgetRefusesBeforeApprovalIsSought (0.00s)\n--- PASS: TestT2OnlyAnApproverApproves (0.00s)\n--- PASS: TestT3ApprovedProposalSettlesOnce (0.00s)\n--- PASS: TestT4RevokedApprovalCannotSettle (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh ledger \"--- PASS: TestT1BudgetRefusesBeforeApprovalIsSought\" \"--- PASS: TestT2OnlyAnApproverApproves\" \"--- PASS: TestT3ApprovedProposalSettlesOnce\" \"--- PASS: TestT4RevokedApprovalCannotSettle\"",
-      "durationMs": 34
+      "durationMs": 33
     },
     {
       "id": "FB5",
       "group": "finance",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/finance-battery.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nFINANCE 6/6",
+      "read": "read reads/finance-battery.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nFINANCE 6/6",
       "reason": null,
       "ask": null,
       "command": "./read.sh finance-battery \"FINANCE 6/6\"",
-      "durationMs": 29
+      "durationMs": 31
     },
     {
       "id": "RA1",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_a_complete_model_policy_validates (test_toolkit.CapsuleTests.test_a_complete_model_policy_validates) ... ok\ntest_model_policy_values_outside_the_limits_are_refused (test_toolkit.CapsuleTests.test_model_policy_values_outside_the_limits_are_refused) ... ok\ntest_a_bare_model_capability_is_refused (test_toolkit.CapsuleTests.test_a_bare_model_capability_is_refused) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_a_complete_model_policy_validates (test_toolkit.CapsuleTests.test_a_complete_model_policy_validates) ... ok\ntest_model_policy_values_outside_the_limits_are_refused (test_toolkit.CapsuleTests.test_model_policy_values_outside_the_limits_are_refused) ... ok\ntest_a_bare_model_capability_is_refused (test_toolkit.CapsuleTests.test_a_bare_model_capability_is_refused) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_a_complete_model_policy_validates\" \"test_model_policy_values_outside_the_limits_are_refused\" \"test_a_bare_model_capability_is_refused\"",
-      "durationMs": 30
+      "durationMs": 32
     },
     {
       "id": "RA2",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_a_refusal_is_terminal_for_the_envelope (test_toolkit.EnvelopePodTests.test_a_refusal_is_terminal_for_the_envelope) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_a_refusal_is_terminal_for_the_envelope (test_toolkit.EnvelopePodTests.test_a_refusal_is_terminal_for_the_envelope) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_a_refusal_is_terminal_for_the_envelope\"",
-      "durationMs": 31
+      "durationMs": 34
     },
     {
       "id": "RA3",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_a_binding_names_the_input_and_the_policy (test_toolkit.EnvelopePodTests.test_a_binding_names_the_input_and_the_policy) ... ok\ntest_a_binding_from_the_wrong_capsule_is_refused (test_toolkit.EnvelopePodTests.test_a_binding_from_the_wrong_capsule_is_refused) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_a_binding_names_the_input_and_the_policy (test_toolkit.EnvelopePodTests.test_a_binding_names_the_input_and_the_policy) ... ok\ntest_a_binding_from_the_wrong_capsule_is_refused (test_toolkit.EnvelopePodTests.test_a_binding_from_the_wrong_capsule_is_refused) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_a_binding_names_the_input_and_the_policy\" \"test_a_binding_from_the_wrong_capsule_is_refused\"",
-      "durationMs": 31
+      "durationMs": 30
     },
     {
       "id": "RA4",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_an_ai_result_without_citations_cannot_bind (test_toolkit.EnvelopePodTests.test_an_ai_result_without_citations_cannot_bind) ... ok\ntest_a_binding_whose_citations_were_edited_is_refused (test_toolkit.EnvelopePodTests.test_a_binding_whose_citations_were_edited_is_refused) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_an_ai_result_without_citations_cannot_bind (test_toolkit.EnvelopePodTests.test_an_ai_result_without_citations_cannot_bind) ... ok\ntest_a_binding_whose_citations_were_edited_is_refused (test_toolkit.EnvelopePodTests.test_a_binding_whose_citations_were_edited_is_refused) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_an_ai_result_without_citations_cannot_bind\" \"test_a_binding_whose_citations_were_edited_is_refused\"",
-      "durationMs": 29
+      "durationMs": 34
     },
     {
       "id": "RA5",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call\"",
-      "durationMs": 27
+      "durationMs": 30
     },
     {
       "id": "RA6",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call\"",
-      "durationMs": 31
+      "durationMs": 36
     },
     {
       "id": "RA7",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_container_mode_enforces_what_it_says_and_claims_nothing_more (test_toolkit.EnvelopePodTests.test_container_mode_enforces_what_it_says_and_claims_nothing_more) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_container_mode_enforces_what_it_says_and_claims_nothing_more (test_toolkit.EnvelopePodTests.test_container_mode_enforces_what_it_says_and_claims_nothing_more) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_container_mode_enforces_what_it_says_and_claims_nothing_more\"",
-      "durationMs": 30
+      "durationMs": 41
     },
     {
       "id": "RA8",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_container_mode_stops_a_write_and_a_connection (test_toolkit.EnvelopePodTests.test_container_mode_stops_a_write_and_a_connection) ... ok\ntest_an_unknown_mode_is_refused (test_toolkit.EnvelopePodTests.test_an_unknown_mode_is_refused) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_container_mode_stops_a_write_and_a_connection (test_toolkit.EnvelopePodTests.test_container_mode_stops_a_write_and_a_connection) ... ok\ntest_an_unknown_mode_is_refused (test_toolkit.EnvelopePodTests.test_an_unknown_mode_is_refused) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_container_mode_stops_a_write_and_a_connection\" \"test_an_unknown_mode_is_refused\"",
@@ -1305,40 +1305,40 @@
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_broker_only_mode_removes_the_network_and_process_doors (test_toolkit.EnvelopePodTests.test_broker_only_mode_removes_the_network_and_process_doors) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_broker_only_mode_removes_the_network_and_process_doors (test_toolkit.EnvelopePodTests.test_broker_only_mode_removes_the_network_and_process_doors) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_broker_only_mode_removes_the_network_and_process_doors\"",
-      "durationMs": 29
+      "durationMs": 30
     },
     {
       "id": "RA10",
       "group": "realm-ai",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close (test_toolkit.EnvelopePodTests.test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close (test_toolkit.EnvelopePodTests.test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close\"",
-      "durationMs": 29
+      "durationMs": 31
     },
     {
       "id": "LB1",
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/libs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided (0.00s)\n--- PASS: TestG5RevocationWinsOverExpiry (0.00s)\n--- PASS: TestG6RevokingTwiceIsRefused (0.00s)",
+      "read": "read reads/libs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided (0.00s)\n--- PASS: TestG5RevocationWinsOverExpiry (0.00s)\n--- PASS: TestG6RevokingTwiceIsRefused (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh libs \"--- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided\" \"--- PASS: TestG5RevocationWinsOverExpiry\" \"--- PASS: TestG6RevokingTwiceIsRefused\"",
-      "durationMs": 31
+      "durationMs": 34
     },
     {
       "id": "LB2",
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/libs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestA2AnOutsiderIsRefused (0.00s)\n--- PASS: TestA3AProposerNotNamedCannotSelfApprove (0.00s)\n--- PASS: TestA4OneApprovalIsNotEnough (0.00s)\n--- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal (0.00s)",
+      "read": "read reads/libs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestA2AnOutsiderIsRefused (0.00s)\n--- PASS: TestA3AProposerNotNamedCannotSelfApprove (0.00s)\n--- PASS: TestA4OneApprovalIsNotEnough (0.00s)\n--- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh libs \"--- PASS: TestA2AnOutsiderIsRefused\" \"--- PASS: TestA3AProposerNotNamedCannotSelfApprove\" \"--- PASS: TestA4OneApprovalIsNotEnough\" \"--- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal\"",
@@ -1349,40 +1349,40 @@
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/libs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestS3FireRefusesEarlyAndTwice (0.00s)\n--- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue (0.00s)\n--- PASS: TestS5TheMessageCarriesTheNumber (0.00s)",
+      "read": "read reads/libs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestS3FireRefusesEarlyAndTwice (0.00s)\n--- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue (0.00s)\n--- PASS: TestS5TheMessageCarriesTheNumber (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh libs \"--- PASS: TestS3FireRefusesEarlyAndTwice\" \"--- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue\" \"--- PASS: TestS5TheMessageCarriesTheNumber\"",
-      "durationMs": 31
+      "durationMs": 33
     },
     {
       "id": "LB4",
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/libs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestD2OnlyTheAdjudicatorResolves (0.00s)\n--- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor (0.00s)\n--- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding (0.00s)",
+      "read": "read reads/libs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestD2OnlyTheAdjudicatorResolves (0.00s)\n--- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor (0.00s)\n--- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh libs \"--- PASS: TestD2OnlyTheAdjudicatorResolves\" \"--- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor\" \"--- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding\"",
-      "durationMs": 33
+      "durationMs": 32
     },
     {
       "id": "LB5",
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/libs.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n--- PASS: TestE1ADigestHasOneShape (0.00s)\n--- PASS: TestE2ADecisionClaimCannotBeSilent (0.00s)\n--- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth (0.00s)",
+      "read": "read reads/libs.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n--- PASS: TestE1ADigestHasOneShape (0.00s)\n--- PASS: TestE2ADecisionClaimCannotBeSilent (0.00s)\n--- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth (0.00s)",
       "reason": null,
       "ask": null,
       "command": "./read.sh libs \"--- PASS: TestE1ADigestHasOneShape\" \"--- PASS: TestE2ADecisionClaimCannotBeSilent\" \"--- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth\"",
-      "durationMs": 31
+      "durationMs": 30
     },
     {
       "id": "LB6",
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/tracked.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\nTRACKED 13/13\nTEMPLATES 14/14",
+      "read": "read reads/tracked.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\nTRACKED 13/13\nTEMPLATES 14/14",
       "reason": null,
       "ask": null,
       "command": "./read.sh tracked \"TRACKED 13/13\" \"TEMPLATES 14/14\"",
@@ -1393,22 +1393,22 @@
       "group": "libs",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/unit.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\ntest_the_scaffold_ships_the_libraries_the_pattern_uses (test_toolkit.EnvelopePodTests.test_the_scaffold_ships_the_libraries_the_pattern_uses) ... ok",
+      "read": "read reads/unit.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\ntest_the_scaffold_ships_the_libraries_the_pattern_uses (test_toolkit.EnvelopePodTests.test_the_scaffold_ships_the_libraries_the_pattern_uses) ... ok",
       "reason": null,
       "ask": null,
       "command": "./read.sh unit \"test_the_scaffold_ships_the_libraries_the_pattern_uses\"",
-      "durationMs": 28
+      "durationMs": 33
     },
     {
       "id": "DM1",
       "group": "claims",
       "weight": 1,
       "verdict": "pass",
-      "read": "read reads/demo.txt from artefact 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018 (collected at cf1c854c51c50b0fd913ae5638969c7142715a6d)\n===== 5. a rejected case leaves a bundle you can replay\nGATES 4/4\nCASES 26/26\nreplay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T191249Z-chain.json",
+      "read": "read reads/demo.txt from artefact 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e (collected at e17a1c24c471664fe51c2fb35267ea26ec168a10)\n===== 5. a rejected case leaves a bundle you can replay\nGATES 4/4\nCASES 26/26\nreplay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T192048Z-chain.json",
       "reason": null,
       "ask": null,
       "command": "./read.sh demo \"===== 5. a rejected case leaves a bundle you can replay\" \"GATES 4/4\" \"CASES 26/26\" \"bundle: \"",
-      "durationMs": 34
+      "durationMs": 33
     }
   ],
   "groups": [

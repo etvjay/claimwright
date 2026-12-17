@@ -1,6 +1,6 @@
 # command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
-# artefact: 85fee02bc5fee642de73be53327e6eeab572524eaea642908456eb0307a79018
-# commit: cf1c854c51c50b0fd913ae5638969c7142715a6d
+# artefact: 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e
+# commit: e17a1c24c471664fe51c2fb35267ea26ec168a10
 # exit: 0
 # seconds: 1.6
 === RUN   TestFinanceBattery
@@ -44,7 +44,7 @@ FINANCE 6/6
 --- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
 --- GAS:  1240248
 === RUN   TestRenderShowsTotalsAndOneAccountsJournal
---- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.02s)
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
 --- GAS:  10285762
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
@@ -77,7 +77,7 @@ FINANCE 6/6
 --- PASS: TestP9DoubleSubmissionSettlesOnce (0.00s)
 --- GAS:  1249618
 === RUN   TestP10LatePaymentIsExpiredNotPaid
---- PASS: TestP10LatePaymentIsExpiredNotPaid (0.01s)
+--- PASS: TestP10LatePaymentIsExpiredNotPaid (0.00s)
 --- GAS:  1377568
 === RUN   TestP11InsufficientBalanceIsRefused
 --- PASS: TestP11InsufficientBalanceIsRefused (0.00s)
@@ -87,7 +87,7 @@ FINANCE 6/6
 --- GAS:  881534
 === RUN   TestP13ReconciliationCountsEachSettlementOnce
 reconcile payments=12 paid=4 legs=8 unpaired=0
---- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.04s)
 --- GAS:  9188705
 === RUN   TestP14LegsCarryThePaymentKeyAndBalance
 --- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.00s)
@@ -119,4 +119,4 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.56s
+ok      . 	1.54s
