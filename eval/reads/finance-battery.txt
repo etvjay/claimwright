@@ -1,0 +1,47 @@
+# command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v -run TestFinanceBattery .
+# artefact: c4835574f1eb3725608a6d8e0d74aefb22b19515967f27486bd5d3ca8cf9b12f
+# commit: 4a8e7949fc728b54e5f23a083ff7f8fc3557a8ee
+# exit: 0
+# seconds: 1.5
+=== RUN   TestFinanceBattery
+FINANCE 6/6
+--- PASS: TestFinanceBattery (0.01s)
+--- GAS:  5117865
+--- GAS:  524344
+--- GAS:  567604
+--- GAS:  545974
+--- GAS:  489736
+--- GAS:  563278
+--- GAS:  584908
+--- GAS:  524344
+--- GAS:  563278
+--- GAS:  481084
+--- GAS:  537322
+--- GAS:  494062
+--- GAS:  532996
+--- GAS:  554626
+--- GAS:  472432
+--- GAS:  489736
+--- GAS:  520018
+--- GAS:  524344
+--- GAS:  554626
+--- GAS:  558952
+--- GAS:  507040
+--- GAS:  481084
+--- GAS:  524344
+--- GAS:  515692
+--- GAS:  520018
+--- GAS:  524344
+--- GAS:  524344
+--- GAS:  567604
+--- GAS:  541648
+--- GAS:  520018
+--- GAS:  550300
+--- GAS:  494062
+--- GAS:  515692
+--- GAS:  515692
+--- GAS:  532996
+--- GAS:  528670
+--- GAS:  507040
+--- GAS:  537322
+ok      . 	1.48s
