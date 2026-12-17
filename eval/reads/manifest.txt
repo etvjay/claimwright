@@ -1,6 +1,6 @@
-# commit: f556999db2fda16fb7ae98e244bc0f83c0e16c2b
-# artefact_sha256: 425fe8e89ffb45ebb3a864cdfc5c8d01c4dbec9b47cfa64bcab4d164bc1a0294
-# timestamp: 2026-12-17T23:06:33Z
+# commit: 42e6711aa08bf33241a27d352bf133caf1b5edd3
+# artefact_sha256: 080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb
+# timestamp: 2026-12-17T23:23:58Z
 6f819c4c26c553dd69dd0d49472d09cb184f8de27947fbf57dba73dd8de78a57  evidence_gateway/evidence.gno
 d45d21454f636efe95eaa647831abe22defa3b02a3b3f3bdc1540104110e1dd3  evidence_gateway/evidence_test.gno
 38c9cd7c2b62a7ddd19d217e1a548238bb92c5ed2264829deee8a7885033ae2d  evidence_worker.py
