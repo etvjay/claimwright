@@ -183,9 +183,36 @@ def bind(envelope_path, result_path, producer: str, evidence_path=None,
     }
     if capsule_path is not None:
         binding["policy_digest"] = _policy_from_capsule(envelope, capsule_path)
+        if binding["policy_digest"] is not None:
+            # A model answered. An answer that cannot name what it read is a claim, and a claim
+            # with a policy attached looks more authoritative than it is.
+            citations = _citations(result_path)
+            if not citations:
+                raise EnvelopeError(
+                    f"an AI result must name its citations: {result_path} has no non-empty "
+                    f"\"citations\" list, and this capsule's policy asks for a model")
+            binding["citations"] = citations
+            binding["citations_digest"] = _digest_json(citations)
     if evidence_path is not None:
         binding["evidence_digest"] = file_digest(evidence_path)
     return binding
+
+
+def _citations(result_path):
+    """The citations a result names, or an empty list when it names none."""
+    try:
+        data = json.loads(Path(result_path).read_text())
+    except (OSError, json.JSONDecodeError):
+        return []
+    citations = data.get("citations") if isinstance(data, dict) else None
+    if not isinstance(citations, list):
+        return []
+    return [str(item) for item in citations if str(item).strip()]
+
+
+def _digest_json(value):
+    canonical = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return "sha256:" + hashlib.sha256(canonical).hexdigest()
 
 
 def _policy_from_capsule(envelope, capsule_path):
@@ -234,6 +261,15 @@ def validate_binding(envelope_path, binding_path, result_path=None,
         if binding.get("policy_digest") != expected:
             problems.append(f"binding names policy {binding.get('policy_digest')}, "
                             f"the capsule's policy is {expected}")
+        elif expected is not None:
+            citations = binding.get("citations")
+            if not citations:
+                problems.append("binding names no citations: an AI result that cannot say what "
+                                "it read cannot be checked")
+            elif binding.get("citations_digest") != _digest_json(citations):
+                problems.append(f"binding names citations digest "
+                                f"{binding.get('citations_digest')}, the citations in the binding "
+                                f"hash to {_digest_json(citations)}")
     return problems
 
 

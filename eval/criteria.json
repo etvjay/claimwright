@@ -7,23 +7,23 @@
   },
   "groups": {
     "state": {
-      "weight": 18,
+      "weight": 15,
       "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "behaviour": {
-      "weight": 14,
+      "weight": 12,
       "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect? Weight reduced from 18 to 16 on 2026-12-16 to fund the finance group (ledger D15)."
     },
     "worker": {
-      "weight": 16,
+      "weight": 14,
       "note": "Does the evidence and citation logic reject what it says it rejects?"
     },
     "rebuild": {
-      "weight": 15,
+      "weight": 13,
       "note": "Can someone else reproduce this artefact from a clean clone, on this host and in a clean container? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "claims": {
-      "weight": 11,
+      "weight": 10,
       "note": "Do the criteria documents, README and reports match the code that shipped? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "toolkit": {
@@ -37,6 +37,10 @@
     "realm-job": {
       "weight": 10,
       "note": "The reusable job registry, added 2026-12-17 (ledger D18): the state machine that was written inside evidence_gateway now lives in its own module and is graded on its own read. Its 10 points came from the seven groups that already existed, so the total stays 100 and every earlier report keeps its meaning."
+    },
+    "realm-ai": {
+      "weight": 10,
+      "note": "The bounded-agent surface, added 2026-12-17 (ledger D26): what a capsule may ask a model to do, what happens to a refusal, and what a model's answer must name before it can bind. Its 10 points came from the five groups that describe the older surfaces, so the total stays 100 and every earlier report keeps its meaning."
     }
   },
   "criteria": [
@@ -1445,8 +1449,8 @@
       }
     },
     {
-      "id": "TK15",
-      "group": "toolkit",
+      "id": "RA1",
+      "group": "realm-ai",
       "weight": 1,
       "statement": "A capsule that asks for a model asks for a policy: provider class, model, token ceiling, price ceiling and what happens on a refusal, and each is refused at validate time when it is missing or outside its limit",
       "observe": "the capsule tests validate a complete policy, a bare capability, a policy missing its limits, and six out-of-limit values",
@@ -1458,8 +1462,8 @@
       }
     },
     {
-      "id": "TK16",
-      "group": "toolkit",
+      "id": "RA2",
+      "group": "realm-ai",
       "weight": 1,
       "statement": "A refusal is terminal: the pod records it as the outcome, and refuses to run the same envelope a second time rather than let the retry become the decision",
       "observe": "the refusal test runs a worker that exits 3, reads verdict=refused and terminal=true, then runs again and is refused",
@@ -1471,8 +1475,8 @@
       }
     },
     {
-      "id": "TK17",
-      "group": "toolkit",
+      "id": "RA3",
+      "group": "realm-ai",
       "weight": 1,
       "statement": "Every result binds to its envelope with a producer, the input digest it read, and the policy digest it ran under",
       "observe": "the binding tests bind a result to an envelope whose capsule carries a model policy, then tamper with the policy digest",
@@ -1480,6 +1484,19 @@
       "check": {
         "kind": "sh",
         "run": "./read.sh unit \"test_a_binding_names_the_input_and_the_policy\" \"test_a_binding_from_the_wrong_capsule_is_refused\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RA4",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "A model's answer cannot bind to its envelope without citations, and a binding whose citations were edited is refused",
+      "observe": "the binding tests bind an AI result with citations, without citations, and with the citations edited afterwards",
+      "threshold": "the uncited result is refused by name, the cited one binds, and the edited one fails validation",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_an_ai_result_without_citations_cannot_bind\" \"test_a_binding_whose_citations_were_edited_is_refused\"",
         "timeoutMs": 60000
       }
     }

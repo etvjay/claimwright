@@ -470,7 +470,8 @@ class EnvelopePodTests(unittest.TestCase):
     def test_a_binding_names_the_input_and_the_policy(self):
         _, capsule_path, envelope_path = self.policy_envelope()
         result = self.root / "result.json"
-        result.write_text('{"outcome": "submitted"}\n')
+        result.write_text(json.dumps({"outcome": "submitted",
+                                      "citations": ["https://example.org/usgs/1"]}) + "\n")
         binding = envelopes.bind(envelope_path, result, "worker-01", capsule_path=capsule_path)
         envelope = envelopes.load(envelope_path)
         self.assertEqual(binding["input_digest"], envelope["input"]["digest"])
@@ -482,11 +483,38 @@ class EnvelopePodTests(unittest.TestCase):
                                                     capsule_path=capsule_path), [])
         # A binding that names a policy the capsule does not carry is a claim about limits
         # nobody agreed to.
+        self.assertEqual(binding["citations"], ["https://example.org/usgs/1"])
         tampered = dict(binding, policy_digest="sha256:" + "0" * 64)
         binding_path.write_text(json.dumps(tampered))
         problems = envelopes.validate_binding(envelope_path, binding_path, result,
                                               capsule_path=capsule_path)
         self.assertTrue(any("policy" in problem for problem in problems), problems)
+
+    def test_an_ai_result_without_citations_cannot_bind(self):
+        _, capsule_path, envelope_path = self.policy_envelope()
+        result = self.root / "uncited.json"
+        result.write_text('{"outcome": "submitted", "citations": []}\n')
+        with self.assertRaises(envelopes.EnvelopeError) as caught:
+            envelopes.bind(envelope_path, result, "worker-01", capsule_path=capsule_path)
+        self.assertIn("must name its citations", str(caught.exception))
+        # The same result binds fine when the capsule asks for no model: citations are a duty of
+        # the model path, not of every result.
+        plain = self.root / "plain.json"
+        plain.write_text('{"outcome": "submitted"}\n')
+        binding = envelopes.bind(self.envelope_path, plain, "worker-01", capsule_path=self.CAPSULE)
+        self.assertNotIn("citations", binding)
+        self.assertIsNone(binding["policy_digest"])
+
+    def test_a_binding_whose_citations_were_edited_is_refused(self):
+        _, capsule_path, envelope_path = self.policy_envelope()
+        result = self.root / "cited.json"
+        result.write_text(json.dumps({"outcome": "submitted", "citations": ["a", "b"]}) + "\n")
+        binding = envelopes.bind(envelope_path, result, "worker-01", capsule_path=capsule_path)
+        binding_path = self.root / "cited-binding.json"
+        binding_path.write_text(json.dumps(dict(binding, citations=["a"])))
+        problems = envelopes.validate_binding(envelope_path, binding_path, result,
+                                              capsule_path=capsule_path)
+        self.assertTrue(any("citations" in problem for problem in problems), problems)
 
     def test_a_binding_from_the_wrong_capsule_is_refused(self):
         _, capsule_path, envelope_path = self.policy_envelope()
