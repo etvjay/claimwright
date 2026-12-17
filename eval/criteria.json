@@ -1672,6 +1672,19 @@
         "run": "./read.sh unit \"test_the_scaffold_ships_the_libraries_the_pattern_uses\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "DM1",
+      "group": "claims",
+      "weight": 1,
+      "statement": "The demo runs every step it claims \u2014 environment, scaffold, four gates with an accepted and a rejected case, the evidence battery, and a bundle from a failure introduced on purpose \u2014 and the transcript in the report is generated from it",
+      "observe": "eval/collect.py runs demo/run.sh and keeps its output in reads/demo.txt",
+      "threshold": "the read shows the five step headers, GATES 4/4, CASES 26/26, and a bundle carrying the failing chain case and its reason",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh demo \"===== 5. a rejected case leaves a bundle you can replay\" \"GATES 4/4\" \"CASES 26/26\" \"bundle: \"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }

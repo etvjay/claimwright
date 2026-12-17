@@ -56,6 +56,18 @@ project directory. Twelve commands:
 | `realm pod run` | run that invocation once in an isolated local process, with the limits enforced and the isolation recorded |
 | `realm eval [init\|run] [dir]` | scaffold a rubric for your own project, then run it: a check passes only with a read behind it, and the score carries the source digest |
 
+## The demo
+
+[`demo/run.sh`](demo/run.sh) runs the whole story against a disposable local chain in about thirty
+seconds: the environment, a project scaffolded from the catalogue, its four gates with a request, a
+worker, an accepted result and a rejected one, the evidence battery case by case, and a bundle left
+behind by a failure introduced on purpose. Its transcript is committed beside it at
+[`demo/transcript.txt`](demo/transcript.txt), and the same script runs in the eval, so the transcript
+in the report is generated rather than typed.
+
+It is a transcript, not a screen recording. A recorded video is the one thing this release does not
+have.
+
 ## Grade your own work
 
 `realm eval` is the command this project grades itself with, handed to you. A scaffolded project
@@ -63,17 +75,17 @@ reads `0.00` until it earns more, and a criterion with no check scores nothing h
 confidently anyone asserts it. That is deliberate: an evaluation that can be satisfied without
 doing the work is decoration.
 
-This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 89
-criteria in eight weighted groups, every one written before the code and every one settled by a
+This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 125
+criteria in ten weighted groups, every one written before the code and every one settled by a
 literal line from a collected read: [eval/README.md](eval/README.md) explains the rule and
 [`eval/report.md`](eval/report.md) is the current report. The runner is
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 88 of the 89
-criteria and 99.52/100, not the 100.00 the report records in the lab. CI runs the same sequence on
-a hosted runner for every push. To reproduce a
-grade, from the repository root:
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 124 of the 125
+criteria — the 100.00 the report records in the lab and the 124-pass/1-blocked a hosted runner
+reads differ by exactly that one criterion, not by a rounding. CI runs the same sequence on a
+hosted runner for every push. To reproduce a grade, from the repository root:
 
 ```sh
 python3 setup.py            # downloads v1.8.1 binaries, verifies digests, pins gno-src

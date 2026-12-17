@@ -156,6 +156,9 @@ def main(argv):
     # A package can pass here and be absent from a clone: git, not the filesystem, is the authority.
     codes.append(run("tracked", [sys.executable, os.path.join(EVAL, "tracked.py")]))
     codes.append(run("libs", ["sh", os.path.join(EVAL, "libs.sh")], timeout=1800))
+    # The demo is the story a reader is asked to believe, so it runs in the eval rather than being
+    # typed into a document: the transcript in the report is generated.
+    codes.append(run("demo", ["sh", os.path.join(ROOT, "demo", "run.sh")], timeout=1200))
     codes.append(run("skills", ["sh", os.path.join(EVAL, "skills.sh")], timeout=1200))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
     # The runner is the instrument every other verdict comes from, so its own rules are
