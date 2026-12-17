@@ -5,7 +5,7 @@
 set -eu
 CALLER=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$CALLER/../../.." && pwd)
-TOOLS="${REALM_HOME:-$HOME/.realm}/toolchain/gno-v1.8.1"
+TOOLS="${REALM_HOME:-$HOME/.realm}/toolchain/gno-v1.9.0"
 cd "$REPO/finance_ledger"
 GNOROOT="$TOOLS/gno-src" "$TOOLS/gno_linux_amd64" test -root-dir "$TOOLS/gno-src" -v \
   -run TestFinanceBattery . 2>&1 | grep -E "^FINANCE "

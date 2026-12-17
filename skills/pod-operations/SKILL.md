@@ -17,12 +17,12 @@ or call it by path.
 
 ## Pinned reference
 
-- `gnodev` and `gnoweb` from the pinned release `v1.8.1`, installed and verified
+- `gnodev` and `gnoweb` from the pinned release `v1.9.0`, installed and verified
   by digest by [`realm/toolchain.py`](../../realm/toolchain.py). The local-node
   behaviour referenced is that release's own documentation:
   `docs/resources/gnodev.md` in the pinned source at
-  `296f29ac3a70e2110bdc84c0975aa43625b31132` (installed under
-  `~/.realm/toolchain/gno-v1.8.1/gno-src`).
+  `fc88fda087bf7cc548bf725bde006feff7643ce9` (installed under
+  `~/.realm/toolchain/gno-v1.9.0/gno-src`).
 - Fixed local endpoints, from [`realm/chain.py`](../../realm/chain.py): chain id
   `realm-local`, RPC `127.0.0.1:36658`, gnoweb `127.0.0.1:8888`. A different
   chain id than the one the node reports is an error, not a fallback.

@@ -77,6 +77,21 @@ def run(name, command, cwd=ROOT, env=ENV, timeout=1800, extra=None):
     return record(name, " ".join(command), completed, started, extra)
 
 
+def gno_version():
+    """The pinned client's own version string, asked in the environment it needs.
+
+    v1.9.0's `gno` panics instead of guessing when GNOROOT is unset, and a panic writes nothing
+    to stdout: the manifest would have recorded an empty field as a fact about the toolchain.
+    """
+    completed = subprocess.run([GNO, "version"], capture_output=True, text=True,
+                               env=dict(ENV, GNOROOT=SOURCE))
+    output = completed.stdout.strip().replace("\n", " ")
+    if completed.returncode or not output:
+        raise SystemExit("`gno version` failed, so the manifest would name no toolchain:\n"
+                         + (completed.stderr or "")[-600:])
+    return output
+
+
 def main(argv):
     os.makedirs(READS, exist_ok=True)
     ready = subprocess.run([sys.executable, os.path.join(ROOT, "setup.py"), "--check"],
@@ -96,6 +111,9 @@ def main(argv):
                              "setup.py", "test_setup.py", "test_toolkit.py"],
                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    # Asked before the artefact file is opened, so a missing toolchain leaves the previous
+    # manifest intact rather than a truncated one that reads as a recorded fact.
+    gno_running = gno_version()
     with open(os.path.join(READS, "manifest.txt"), "w") as handle:
         handle.write(f"# commit: {commit}\n# artefact_sha256: {digest}\n"
                      f"# timestamp: {stamp}\n{hashes}")
@@ -109,8 +127,7 @@ def main(argv):
             f"timestamp: {stamp}\n"
             "environment.os: " + " ".join(os.uname()) + "\n"
             "environment.python: " + sys.version.split()[0] + "\n"
-            "environment.gno: " + subprocess.run([GNO, "version"], capture_output=True,
-                                                 text=True).stdout.strip().replace("\n", " ") + "\n"
+            "environment.gno: " + gno_running + "\n"
             "environment.chain: realm-ai-local (disposable local node)\n")
     print(f"manifest: {commit} tree {digest}", flush=True)
 
@@ -159,6 +176,10 @@ def main(argv):
     # The demo is the story a reader is asked to believe, so it runs in the eval rather than being
     # typed into a document: the transcript in the report is generated.
     codes.append(run("demo", ["sh", os.path.join(ROOT, "demo", "run.sh")], timeout=1200))
+    # A deploy is the one operation that spends, so it is rehearsed on a local node and checked
+    # for the two rules that make a wrong flag cheap: nothing signs without --broadcast, and the
+    # mainnet path stays closed unless the environment opens it.
+    codes.append(run("deploy", [sys.executable, os.path.join(EVAL, "deploy.py")], timeout=1200))
     codes.append(run("skills", ["sh", os.path.join(EVAL, "skills.sh")], timeout=1200))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
     # The runner is the instrument every other verdict comes from, so its own rules are

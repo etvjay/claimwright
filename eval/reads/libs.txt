@@ -1,6 +1,6 @@
 # command: sh $REPO/eval/libs.sh
 # artefact: 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e
-# commit: e17a1c24c471664fe51c2fb35267ea26ec168a10
+# commit: 6fd28c53b459a4d980dec034077c117874c3a423
 # exit: 0
 # seconds: 6.5
 == libs/approvals
@@ -25,7 +25,7 @@
 === RUN   TestA7ApprovingACopyDoesNotApproveTheOriginal
 --- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal (0.00s)
 --- GAS:  483384
-ok      . 	1.19s
+ok      . 	1.25s
 == libs/disputes
 === RUN   TestD1ADisputeNeedsTheThreeFacts
 --- PASS: TestD1ADisputeNeedsTheThreeFacts (0.00s)
@@ -42,7 +42,7 @@ ok      . 	1.19s
 === RUN   TestD5ATimeoutIsRecordedAsNobodyDeciding
 --- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding (0.00s)
 --- GAS:  510590
-ok      . 	1.25s
+ok      . 	1.22s
 == libs/evidence
 === RUN   TestE1ADigestHasOneShape
 --- PASS: TestE1ADigestHasOneShape (0.00s)
@@ -59,7 +59,7 @@ ok      . 	1.25s
 === RUN   TestE5TheClaimKeepsItsCitations
 --- PASS: TestE5TheClaimKeepsItsCitations (0.00s)
 --- GAS:  878922
-ok      . 	1.31s
+ok      . 	1.18s
 == libs/grants
 === RUN   TestG1AGrantNeedsAScope
 --- PASS: TestG1AGrantNeedsAScope (0.00s)
@@ -82,7 +82,7 @@ ok      . 	1.31s
 === RUN   TestG7TheSameAuthorityIsRecognised
 --- PASS: TestG7TheSameAuthorityIsRecognised (0.00s)
 --- GAS:  371737
-ok      . 	1.25s
+ok      . 	1.34s
 == libs/schedule
 === RUN   TestS1ATransitionNeedsAKeyAndAFutureHeight
 --- PASS: TestS1ATransitionNeedsAKeyAndAFutureHeight (0.00s)
@@ -99,5 +99,5 @@ ok      . 	1.25s
 === RUN   TestS5TheMessageCarriesTheNumber
 --- PASS: TestS5TheMessageCarriesTheNumber (0.00s)
 --- GAS:  446786
-ok      . 	1.23s
+ok      . 	1.25s
 LIBS 5/5

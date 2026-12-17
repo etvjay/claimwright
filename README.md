@@ -25,7 +25,7 @@ On a machine with Python 3 and network access:
 git clone <this repository> realm-protocol
 cd realm-protocol
 export PATH="$PWD/bin:$PATH"       # so `realm` means this checkout
-realm doctor --provision           # downloads the pinned v1.8.1 toolchain, verifies digests
+realm doctor --provision           # downloads the pinned v1.9.0 toolchain, verifies digests
 realm init /tmp/demo               # scaffolds a project and three fresh test identities
 cd /tmp/demo && realm test
 ```
@@ -39,7 +39,7 @@ prove: [TRUST.md](TRUST.md). Skills with runnable examples: [`skills/`](skills/)
 ## What the toolkit has
 
 `bin/realm` is Python 3.10+ with no third-party packages, and wraps the pinned toolchain and a
-project directory. Twelve commands:
+project directory. Thirteen commands:
 
 | Command | What it does |
 | --- | --- |
@@ -55,6 +55,7 @@ project directory. Twelve commands:
 | `realm envelope new\|validate\|bind` | build the canonical envelope for one invocation, check it against the capsule, and bind a result back to it |
 | `realm pod run` | run that invocation once in an isolated local process, with the limits enforced and the isolation recorded |
 | `realm eval [init\|run] [dir]` | scaffold a rubric for your own project, then run it: a check passes only with a read behind it, and the score carries the source digest |
+| `realm deploy [--network onyx\|mainnet] [--broadcast]` | publish the project's libraries and its realm to a chain that already exists; prints the plan and its price, and signs nothing without `--broadcast` |
 
 ## The demo
 
@@ -67,6 +68,24 @@ in the report is generated rather than typed.
 
 It is a transcript, not a screen recording. A recorded video is the one thing this release does not
 have.
+
+## Publishing it, if you decide to
+
+`realm deploy` publishes the two libraries the realm imports and then the realm itself, one `addpkg`
+transaction each, signed by the keybase `realm init` made. Without `--broadcast` it prints the plan,
+the byte count and the price, and signs nothing; the staged directories stay, so the commands it
+prints can be run as they are.
+
+Two rules are enforced rather than documented. The path defaults to the account's own namespace,
+`gno.land/r/<your g1 address>/…`, because every account owns that one and a named namespace has to
+be registered on chain first — `--as-declared` opts in to a name you have already registered. And
+`--network mainnet` refuses to broadcast unless `REALM_MAINNET_OK=1` is in the environment: the
+testnet is where this path is exercised, and mainnet stays a decision rather than a flag.
+
+A deploy costs gas plus a storage deposit of 100 ugnot per byte. The agreement pattern is about
+11 KB, so the plan reads roughly 1.2 GNOT, almost all of it deposit. The command reads the signer's
+balance first, funds nothing itself on a public network, and refuses with the faucet URL when the
+balance is short.
 
 ## Read the report without cloning
 
@@ -96,7 +115,7 @@ reads differ by exactly that one criterion, not by a rounding. CI runs the same 
 hosted runner for every push. To reproduce a grade, from the repository root:
 
 ```sh
-python3 setup.py            # downloads v1.8.1 binaries, verifies digests, pins gno-src
+python3 setup.py            # downloads v1.9.0 binaries, verifies digests, pins gno-src
 python3 verify.py           # unit tests, realm tests, lint, both fixtures, evidence battery
 cd eval
 python3 collect.py --rebuild     # writes reads/*.txt for HEAD and proves a clean clone gates
@@ -105,7 +124,7 @@ python3 run.py --strict          # report.json and report.md beside the criteria
 
 `setup.py --check` verifies an existing toolchain without downloading anything. `verify.py`
 prints one `GATE <name> PASS|FAIL` line per gate and `GATES n/n`. The runners need Python 3, port
-36657 free, and a toolchain at `$REALM_HOME/toolchain/gno-v1.8.1` (`~/.realm` unless you set
+36657 free, and a toolchain at `$REALM_HOME/toolchain/gno-v1.9.0` (`~/.realm` unless you set
 `REALM_HOME`), which `setup.py` provisions. It is deliberately not inside the repository: a
 `gnowork.toml` at the repository root makes `gnodev` treat that root as a workspace, and a
 toolchain stored in the checkout makes it walk the vendored upstream source. They import the
@@ -121,7 +140,7 @@ is not signed by the named fulfiller (`panic("unauthorized fulfiller")`); `live_
 not check the signer. Do not deploy any of these realms publicly. The worker is an
 **authorized relay**, not an attested one: its signature proves which key submitted a result, not
 which code produced it. This host exposes no confidential-computing device, so no hardware
-attestation can be produced here, and `gno` v1.8.1 has no primitive for verifying one in a realm.
+attestation can be produced here, and `gno` v1.9.0 has no primitive for verifying one in a realm.
 
 A present signature, digest or quote does not prove the thing a reader might want: a quote shows
 the pinned bytes contained that text, not that the text supports the decision, or that the source

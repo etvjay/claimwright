@@ -8,8 +8,8 @@ CL9 asks for. Each line quotes the statement and the threshold the run applies.
 ## RB1 — The pinned toolchain is verified by checksum before use, at a named release and source commit
 
 - **Observe:** setup.py --check output and the verification code.
-- **Threshold:** every binary reports ok, the version is v1.8.1 and the source is at the pinned commit.
-- **Check:** `./read.sh setup-check "# exit: 0" "gno-src at 296f29ac3a70" "gno version: v1.8.1" && ./code.sh ../setup.py "checksum mismatch"`.
+- **Threshold:** every binary reports ok, the version is v1.9.0 and the source is at the pinned commit.
+- **Check:** `./read.sh setup-check "# exit: 0" "gno-src at fc88fda087bf" "gno version: v1.9.0" && ./code.sh ../setup.py "checksum mismatch"`.
 
 ## RB2 — A single command runs every gate and prints one line per gate
 

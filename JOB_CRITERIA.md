@@ -131,7 +131,7 @@ diagnosis and both are now fixed:
 
 - The vendored toolchain lived at `.tools/` inside the repository, so the workspace scan reached
   the upstream source and its example packages. It now lives at
-  `$REALM_HOME/toolchain/gno-v1.8.1`, outside the checkout, and `setup.py` is the single place
+  `$REALM_HOME/toolchain/gno-v1.9.0`, outside the checkout, and `setup.py` is the single place
   that decides where — `realm/toolchain.py`, `gno_tests.py`, the collector, the workers and the
   container scripts all ask it rather than each holding a path.
 - The realm template's `gnomod.toml` carries a `__PACKAGE__` placeholder for `realm new` to fill,

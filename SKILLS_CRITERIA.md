@@ -45,7 +45,7 @@ there. A skill is written only when its reference is real, so this table is the 
 
 Amended 2026-12-16: `realm-composition` moved from blocked to written because its blocker was
 wrong. The table said a two-package fixture could not be assembled by `gno test`; at the pinned
-v1.8.1 it can, through `gnowork.toml`. `gnovm/pkg/packages/load.go` (`findLoaderContext`,
+v1.9.0 it can, through `gnowork.toml`. `gnovm/pkg/packages/load.go` (`findLoaderContext`,
 `findWorkspaceRootDir`) treats the nearest `gnowork.toml` ancestor as a workspace root, and sibling
 modules under it resolve by the path in their own `gnomod.toml`; the file may be empty. The failing
 example now makes a real cross-package call into the shipped gateway and observes

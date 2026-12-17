@@ -457,10 +457,10 @@
       "weight": 3,
       "statement": "The pinned toolchain is verified by checksum before use, at a named release and source commit",
       "observe": "setup.py --check output and the verification code",
-      "threshold": "every binary reports ok, the version is v1.8.1 and the source is at the pinned commit",
+      "threshold": "every binary reports ok, the version is v1.9.0 and the source is at the pinned commit",
       "check": {
         "kind": "sh",
-        "run": "./read.sh setup-check \"# exit: 0\" \"gno-src at 296f29ac3a70\" \"gno version: v1.8.1\" && ./code.sh ../setup.py \"checksum mismatch\"",
+        "run": "./read.sh setup-check \"# exit: 0\" \"gno-src at fc88fda087bf\" \"gno version: v1.9.0\" && ./code.sh ../setup.py \"checksum mismatch\"",
         "timeoutMs": 120000
       }
     },
@@ -994,6 +994,19 @@
       "check": {
         "kind": "sh",
         "run": "./read.sh runner-contract \"# exit: 0\" \"RUNNER 7/7\" \"case silent-pass    PASS\" \"child still holding port\" \"a fail cannot be adjudicated\" \"exit 3, void True\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "TK15",
+      "group": "toolkit",
+      "weight": 1,
+      "statement": "A scaffolded project deploys to a chain that already exists: the libraries its realm imports, then the realm, each followed by a read that the chain answers for the package",
+      "observe": "eval/deploy.py scaffolds a project, plans the deploy, checks that a plan signs nothing, checks that the mainnet path refuses without REALM_MAINNET_OK, then broadcasts three addpkg transactions to a local node and reads the deployed realm's own view",
+      "threshold": "the read shows plan, dry-run, no-key, broadcast and render PASS and DEPLOY 5/5, and the refusal names REALM_MAINNET_OK",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh deploy \"CASE plan PASS\" \"CASE dry-run PASS\" \"CASE no-key PASS\" \"CASE broadcast PASS\" \"CASE render PASS\" \"DEPLOY 5/5\" \"REALM_MAINNET_OK\"",
         "timeoutMs": 60000
       }
     },

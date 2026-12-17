@@ -3,9 +3,9 @@
   "purpose": "__PURPOSE__",
   "entry": "worker.py",
   "runtime": {
-    "release": "v1.8.1",
-    "source_commit": "296f29ac3a70e2110bdc84c0975aa43625b31132",
-    "gno": "v1.8.1",
+    "release": "v1.9.0",
+    "source_commit": "fc88fda087bf7cc548bf725bde006feff7643ce9",
+    "gno": "v1.9.0",
     "signed": false
   },
   "capabilities": {

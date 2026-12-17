@@ -18,7 +18,7 @@ or call it by path.
 - Manifest schema 1, enforced by [`realm/capsule.py`](../../realm/capsule.py) in
   this repository (`realm` 0.1.0).
 - The runtime pin the manifest names must be a release tag and a full commit
-  hash: `v1.8.1` and `296f29ac3a70e2110bdc84c0975aa43625b31132` are the pins the
+  hash: `v1.9.0` and `fc88fda087bf7cc548bf725bde006feff7643ce9` are the pins the
   toolkit itself installs and verifies by digest (see `realm/toolchain.py`).
 - The definition this implements is the Agent Capsule row in
   [`PRODUCT.md`](../../../PRODUCT.md) §3: "installing a capsule does not

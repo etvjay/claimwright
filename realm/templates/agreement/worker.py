@@ -24,7 +24,7 @@ def gnokey(explicit):
         return explicit
     home = os.environ.get("REALM_HOME")
     if home:
-        release = "v1.8.1"
+        release = "v1.9.0"
         capsule = HERE / "capsule.json"
         if capsule.exists():
             release = json.loads(capsule.read_text())["runtime"]["release"]

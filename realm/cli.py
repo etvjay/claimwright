@@ -1,12 +1,15 @@
 """`realm` — the developer entry point over the pinned local workflow.
 
-Twelve commands, one job each: scaffold a project, list the application patterns,
+Thirteen commands, one job each: scaffold a project, list the application patterns,
 say what is missing, run the local node, assert on a real chain, replay a recorded
 failure, wait on a job, check a capsule manifest before anyone runs it, build and
 check the envelope for one invocation, run that invocation in an isolated local
-process, select one value out of JSON bytes, and grade your own project against a rubric
-you wrote first. Nothing here
-deploys, spends, or holds a key of yours.
+process, select one value out of JSON bytes, grade your own project against a rubric
+you wrote first, and publish the project's packages to a chain that already exists.
+
+Nothing here holds a key of yours: the deploy signs with the keybase `realm init`
+generated, never prints key material, and refuses to run on mainnet unless the
+environment says so.
 """
 
 import argparse
@@ -21,7 +24,7 @@ import subprocess
 import sys
 import time
 
-from . import VERSION, capsule, chain, evalharness, patterns, project, toolchain
+from . import VERSION, capsule, chain, deploy, evalharness, patterns, project, toolchain
 from . import envelope as envelopes
 from . import pod, projection
 
@@ -155,6 +158,50 @@ def cmd_init(args):
     ]
     emit({"ok": True, "directory": str(directory), "package": package,
           "identities": identities, "lines": lines}, args.json)
+    return 0
+
+
+# --------------------------------------------------------------------------------- deploy
+
+def cmd_deploy(args):
+    try:
+        root = pathlib.Path(args.dir).resolve() if args.dir else project.find()
+        if root is None:
+            print("no project here; run from a `realm init` directory or pass --dir", file=sys.stderr)
+            return 2
+        libs = [name.strip() for name in args.libs.split(",") if name.strip()] if args.libs else None
+        result = deploy.run(root, args.network, key=args.key, libs=libs,
+                            broadcast=args.broadcast, timeout=args.timeout, keep=args.keep,
+                            as_declared=args.as_declared)
+    except (deploy.DeployError, chain.ChainError) as exc:
+        print("deploy:", exc, file=sys.stderr)
+        return 1
+
+    net = deploy.NETWORKS[args.network]
+    prices = result["estimate"]
+    lines = [
+        f"network  {net['chainid']} at {net['remote']} ({net['note']})",
+        f"package  {result['package']}",
+        f"namespace {result['namespace_note']}",
+        "signer   " + ", ".join(f"{key} {value}" for key, value in result["signer"].items()),
+    ]
+    for index, step in enumerate(result["steps"], 1):
+        lines.append(f"STEP {index}/{len(result['steps'])}  {step['pkgpath']}  "
+                     f"({step['files']} files, {step['bytes']} bytes)")
+    lines.append(f"estimate {prices['total']}ugnot = {prices['gnot']:.3f} GNOT "
+                 f"({prices['storage']} storage deposit + {prices['fees']} fees)")
+    if not args.broadcast:
+        lines += ["", "nothing is signed without --broadcast; the transactions would be:"]
+        lines += ["  " + line for line in result["commands"]]
+        lines.append(f"then: gnokey query vm/qrender -remote {net['remote']} "
+                     f"-data \"{result['package']}:\"")
+    else:
+        for transaction in result["transactions"]:
+            lines.append(f"tx {transaction['pkgpath']} height {transaction['height']} "
+                         f"hash {transaction['hash']} "
+                         f"{'answered a read' if transaction['deployed'] else 'did not answer'}")
+        lines.append(f"record {result['record']}")
+    emit({"ok": True, **result, "lines": lines}, args.json)
     return 0
 
 
@@ -621,6 +668,22 @@ def build_parser():
     catalog.add_argument("args", nargs="*", metavar="show|key",
                          help="no argument lists the catalogue; `show <key>` or a bare key shows one")
     catalog.set_defaults(func=cmd_patterns)
+
+    publish = commands.add_parser(
+        "deploy", help="publish the project's packages to a chain; signs nothing without --broadcast")
+    publish.add_argument("--dir")
+    publish.add_argument("--network", choices=sorted(deploy.NETWORKS), default="onyx")
+    publish.add_argument("--key", default="requester")
+    publish.add_argument("--libs", help="comma-separated libraries (default: the two the realm imports)")
+    publish.add_argument("--broadcast", action="store_true",
+                         help="send the transactions; without it the plan and its price are printed")
+    publish.add_argument("--as-declared", action="store_true",
+                         help="publish at the project's declared path; its namespace must already be registered")
+    publish.add_argument("--timeout", type=float, default=90.0,
+                         help="seconds to wait for each package to answer a read")
+    publish.add_argument("--keep", action="store_true", help="keep the staged package directories")
+    publish.add_argument("--json", action="store_true")
+    publish.set_defaults(func=cmd_deploy)
 
     doctor = commands.add_parser("doctor", help="report the environment; broadcast nothing")
     doctor.add_argument("--dir")

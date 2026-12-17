@@ -10,7 +10,7 @@ import sys
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-RELEASE = "v1.8.1"
+RELEASE = "v1.9.0"
 
 
 def tools_dir():
@@ -35,16 +35,19 @@ TOOLS = tools_dir()
 SOURCE_DIR = TOOLS / "gno-src"
 BASE_URL = "https://github.com/gnolang/gno/releases/download/" + RELEASE + "/"
 SOURCE_REPO = "https://github.com/gnolang/gno"
-SOURCE_COMMIT = "296f29ac3a70e2110bdc84c0975aa43625b31132"
+SOURCE_COMMIT = "fc88fda087bf7cc548bf725bde006feff7643ce9"
 
 # Digests from the release CHECKSUMS.txt, recorded when the environment was
 # first prepared. They pin the bytes this lab is known to run; a checksum from
-# the same release is not independent provenance of the publisher.
+# the same release is not independent provenance of the publisher. For v1.9.0
+# they were recorded on 2026-12-17 by downloading each binary, hashing it here,
+# and requiring the two to agree, with the tag's commit (fc88fda08) cross-checked
+# against the mainnet upgrade ledger, which names the same commit.
 BINARIES = {
-    "gno_linux_amd64": "8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92",
-    "gnokey_linux_amd64": "196938766ca6123404c415a40537cce455af0715c8b54f15445866ea95e035f6",
-    "gnodev_linux_amd64": "22f8c60290440c143e4c0e041f2ff733fa35db1cce85f7ea510a42d7a9db1d3f",
-    "gnoland_linux_amd64": "38ca41d2b5f971d7a98fe834a9f4437ed3203c718e687868364c74e22a2a8d37",
+    "gno_linux_amd64": "2831aae2dfb147ea5b11d444f216cbc460b2c9fdabac8a53a8663eadb5aea10c",
+    "gnokey_linux_amd64": "5a46d2f3b12e9bfc7551e768eb26c88a5419062f375752512118933718d99d97",
+    "gnodev_linux_amd64": "c4a211c196d9d18820fca3bf84c4fea4a610b21a3577b122cdd41673d4cae9c2",
+    "gnoland_linux_amd64": "6569d1fba3644e52185fda3d6edfecf2d3e7df62668b3ce32cbaa9d96515df8c",
 }
 
 
@@ -137,8 +140,12 @@ def ensure_source(check_only):
 
 
 def check_versions():
+    # v1.9.0's `gno` panics instead of guessing when GNOROOT is unset, so the check supplies
+    # the checkout the digest above just pinned rather than trusting the caller's environment.
+    env = dict(os.environ, GNOROOT=str(SOURCE_DIR))
     for name in ("gno_linux_amd64", "gnokey_linux_amd64"):
-        result = subprocess.run([str(TOOLS / name), "version"], capture_output=True, text=True)
+        result = subprocess.run([str(TOOLS / name), "version"], capture_output=True, text=True,
+                                env=env)
         output = (result.stdout + result.stderr).strip()
         if RELEASE not in output:
             raise SetupError(f"{name} does not report {RELEASE}: {output}")

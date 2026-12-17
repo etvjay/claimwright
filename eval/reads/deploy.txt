@@ -1,0 +1,11 @@
+# command: /usr/bin/python3 $REPO/eval/deploy.py
+# artefact: 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e
+# commit: 6fd28c53b459a4d980dec034077c117874c3a423
+# exit: 0
+# seconds: 5.7
+CASE plan PASS: order evidence -> schedule -> agreement, estimate 1200100ugnot
+CASE dry-run PASS: no transactions, 3 commands printed, stage kept
+CASE no-key PASS: a mainnet broadcast needs REALM_MAINNET_OK=1 in the environment; the deploy path is exercised on the testnet f
+CASE broadcast PASS: heights 5, 7, 9 -> evidence, schedule, agreement
+CASE render PASS: the deployed realm answered height: 0 data: id=0 state= clause=Accept the report if the measured value is at most 100. accepted=
+DEPLOY 5/5

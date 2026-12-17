@@ -32,7 +32,7 @@ therefore `IsUserCall()` plus the package path, not an address comparison alone.
 
 ## The two-package fixture
 
-`gno test` compiles one package, so a cross-package call needs a workspace. At the pinned v1.8.1
+`gno test` compiles one package, so a cross-package call needs a workspace. At the pinned v1.9.0
 the marker is **`gnowork.toml`** (read from `gnovm/pkg/packages/load.go`, `findLoaderContext`), and
 an empty file is enough: packages under the workspace root are resolved by the module path in their
 `gnomod.toml`. There is no `go.work` equivalent and no `replace` needed for local siblings.

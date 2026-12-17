@@ -1,6 +1,6 @@
-# command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
+# command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
 # artefact: 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e
-# commit: e17a1c24c471664fe51c2fb35267ea26ec168a10
+# commit: 6fd28c53b459a4d980dec034077c117874c3a423
 # exit: 0
 # seconds: 1.3
 === RUN   TestJ1RequestRecordsRequesterAndReturnsNewID
@@ -51,4 +51,4 @@
 === RUN   TestJ16AuthorityIsCheckedBeforeState
 --- PASS: TestJ16AuthorityIsCheckedBeforeState (0.00s)
 --- GAS:  647615
-ok      . 	1.23s
+ok      . 	1.26s

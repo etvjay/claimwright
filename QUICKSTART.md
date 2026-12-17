@@ -32,7 +32,7 @@ it exits **3**:
 realm 0.1.0 doctor
 
 ok   python          3.14.8
-FAIL toolchain       not provisioned at /root/.realm/toolchain/gno-v1.8.1
+FAIL toolchain       not provisioned at /root/.realm/toolchain/gno-v1.9.0
      run: realm doctor --provision
 FAIL project         no realm project here: run `realm init <dir>` or move inside one
      run: realm init <dir>
@@ -56,8 +56,8 @@ ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e41
 ok   gnokey_linux_amd64 196938766ca6123404c415a40537cce455af0715c8b54f15445866ea95e035f6
 ok   gnodev_linux_amd64 22f8c60290440c143e4c0e041f2ff733fa35db1cce85f7ea510a42d7a9db1d3f
 ok   gnoland_linux_amd64 38ca41d2b5f971d7a98fe834a9f4437ed3203c718e687868364c74e22a2a8d37
-ok   gno-src         296f29ac3a70e2110bdc84c0975aa43625b31132
-ok   gno version     gno version: v1.8.1
+ok   gno-src         fc88fda087bf7cc548bf725bde006feff7643ce9
+ok   gno version     gno version: v1.9.0
 ```
 
 The toolchain lives in `~/.realm` (or `$REALM_HOME`); `doctor` verifies it by
