@@ -59,6 +59,7 @@ def deployment():
                     f'<code>{t["height"]}</code> &middot; tx <code>{html.escape(t["hash"])}</code></li>'
                     for t in transactions)
     link = f'{record["gnoweb"]}/{record["package"]}'
+    jobs = record.get("jobs") or []
     body = f"""
 <h2>What is deployed</h2>
 <p>On the testnet <code>{record["chainid"]}</code>, in three <code>addpkg</code> transactions at
@@ -69,7 +70,33 @@ mainnet.</p>
 <p><a class="quiet" href="{link}">Open the realm on the testnet</a> &mdash; the chain's own view,
 rendered by the chain's own gnoweb, not by this page.</p>
 """
+    if jobs:
+        body += "<h2>A second address has used it</h2>" + "".join(job_html(job) for job in jobs)
     return record, body
+
+
+def job_html(job):
+    """One job, as the record has it. Nothing here is typed: every field came from the chain or
+    from the client that signed the transaction, and a field the record does not carry is left out
+    rather than softened into prose."""
+    opened = job.get("opened") or {}
+    closed = job.get("closed") or {}
+    refused = job.get("refused") or {}
+    lines = [
+        f'<p><b>Job {job["id"]}</b> (<code>{html.escape(job.get("key", ""))}</code>) was opened by '
+        f'<code>{job["requester"]}</code> &mdash; an address that is not the deployer\'s &mdash; naming '
+        f'<code>{job["fulfiller"]}</code> as the fulfiller, at height <code>{opened.get("height")}</code>.'
+        f' It stands at <b>{job["state"]}</b> with the observed value '
+        f'<code>{job["observed"]}</code>.</p>'
+    ]
+    if refused:
+        lines.append(f'<p>An attempt to close it from <code>{refused["by"]}</code>, which is not the '
+                     f'named fulfiller, was refused by the realm with '
+                     f'<code>{html.escape(refused["reason"])}</code>.</p>')
+    if closed.get("hash"):
+        lines.append(f'<p>The named fulfiller closed it at height <code>{closed["height"]}</code>, '
+                     f'tx <code>{html.escape(closed["hash"])}</code>.</p>')
+    return "".join(lines)
 
 
 def main():

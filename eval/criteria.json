@@ -1703,12 +1703,12 @@
       "id": "CL11",
       "group": "claims",
       "weight": 1,
-      "statement": "The deployment the page claims is the deployment that exists: the chain, the package paths, the heights and the transaction hashes come from the broadcast and are committed as a record anyone can look up",
-      "observe": "eval/deployments.json holds what `realm deploy` returned on onyx-1, and eval/onyx.py checks the page and the README against it",
-      "threshold": "the read shows ONYX 4/4: three transactions on onyx-1 with heights and hashes, the page naming every package path and hash, no remaining 'not deployed' caveat, and the README naming the path",
+      "statement": "The deployment the page claims is the deployment that exists: the chain, the package paths, the heights, the transaction hashes and the jobs run on it come from the broadcast and are committed as a record anyone can look up",
+      "observe": "eval/deployments.json holds what `realm deploy` returned on onyx-1 and the jobs opened there, and eval/onyx.py checks the page and the README against it",
+      "threshold": "the read shows ONYX 6/6: three transactions on onyx-1 with heights and hashes; a job opened by an address that is not the deployer's, accepted and closed at a named height; a close attempted from a different address refused with \"unauthorized fulfiller\"; the page naming the package paths, every hash and the requesting address; no remaining 'not deployed' caveat; the README naming the path",
       "check": {
         "kind": "sh",
-        "run": "./read.sh onyx \"CHECK record PASS\" \"CHECK page PASS\" \"CHECK caveat PASS\" \"CHECK readme PASS\" \"ONYX 4/4\"",
+        "run": "./read.sh onyx \"CHECK record PASS\" \"CHECK page PASS\" \"CHECK caveat PASS\" \"CHECK readme PASS\" \"CHECK job PASS\" \"CHECK refusal PASS\" \"ONYX 6/6\"",
         "timeoutMs": 60000
       }
     }

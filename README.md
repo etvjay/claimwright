@@ -90,8 +90,13 @@ balance is short.
 The agreement template is deployed the same way on the current testnet, `onyx-1`:
 [`gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement`](https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement),
 in three transactions recorded with their heights and hashes in
-[`eval/deployments.json`](eval/deployments.json). It is a scaffolded template instance rather than a
-product with users, and nothing from this repository is on mainnet.
+[`eval/deployments.json`](eval/deployments.json).
+
+Two jobs have run on it, both opened by `g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff` — an address
+that is not the deployer's — and closed by the fulfiller each named. One of them also records what
+the realm did when an address that was not the named fulfiller tried to close it: it panicked with
+`unauthorized fulfiller` and the job stayed where it was. It is still a scaffolded template instance
+rather than a product with users, and nothing from this repository is on mainnet.
 
 ## Read the report without cloning
 
