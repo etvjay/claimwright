@@ -1,6 +1,6 @@
 # realm-ai-lab: source-backed evidence jobs on a disposable Gno chain — evaluation report
 
-Generated 2026-12-17T00:03:22.020Z. 
+Generated 2026-12-17T00:05:28.074Z. 
 
 ## Artefact under test
 
@@ -215,11 +215,11 @@ chain: realm-ai-local
 ```
 gno test in gateway:
 --- PASS: TestFulfillerIsNamedAndRequired (0.00s)
-ok      . 	1.20s
+ok      . 	1.25s
 --- PASS: TestFulfillerIsNamedAndRequired
 gno test in live_gateway:
---- PASS: TestFulfillerIsNamedAndRequired (0.01s)
-ok      . 	1.26s
+--- PASS: TestFulfillerIsNamedAndRequired (0.00s)
+ok      . 	1.29s
 --- PASS: TestFulfillerIsNamedAndRequired
 ```
 
@@ -252,7 +252,7 @@ CASE source-newline-rejected PASS: a source carrying a newline was refused inste
 gno test in evidence_gateway:
 --- PASS: TestSourceCannotForgeAFieldLine (0.00s)
 --- PASS: TestAuthorizationAndLifecycle (0.02s)
-ok      . 	1.33s
+ok      . 	1.32s
 --- PASS: TestSourceCannotForgeAFieldLine
 ```
 
@@ -687,7 +687,7 @@ tracked files matching a credential shape (scanner excluded): 0
 ```
 recomputed sha256(product tree, eval/ excluded) = dc6b5a6016715feacb0d6ab504b35b57ee3572c9bad693ec64f8d1636b90f761
 recorded artefact_sha256                       = dc6b5a6016715feacb0d6ab504b35b57ee3572c9bad693ec64f8d1636b90f761
-the graded tree is this tree; it was collected at commit 2bd3ef2819e0079b517f792c86cd6fbf85758136, HEAD is 2bd3ef2819e0079b517f792c86cd6fbf85758136
+the graded tree is this tree; it was collected at commit 2bd3ef2819e0079b517f792c86cd6fbf85758136, HEAD is f5bc99d77ccaf2debdadc1ed55b92c14658aeb71
 ```
 
 ### RB7 — PASS · A toolchain checkout interrupted before its first commit is recoverable, not fatal
@@ -937,14 +937,14 @@ test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_e
 
 ```
 GATE format  PASS (exit 0, 0.04s)
-GATE lint    PASS (exit 0, 1.7s)
-GATE unit    PASS (exit 0, 1.59s)
-GATE chain   PASS (exit 0, 4.66s)
+GATE lint    PASS (exit 0, 1.71s)
+GATE unit    PASS (exit 0, 1.34s)
+GATE chain   PASS (exit 0, 4.45s)
 GATES 4/4
 GATE format  PASS (exit 0, 0.04s)
-GATE lint    PASS (exit 0, 1.6s)
-GATE unit    PASS (exit 0, 1.31s)
-GATE chain   PASS (exit 0, 4.54s)
+GATE lint    PASS (exit 0, 1.61s)
+GATE unit    PASS (exit 0, 1.3s)
+GATE chain   PASS (exit 0, 4.45s)
 GATES 4/4
 two scaffolded projects, the second named service-agreement, each reached GATES 4/4
 ```
@@ -958,7 +958,7 @@ two scaffolded projects, the second named service-agreement, each reached GATES 
 ```
 ok   gno version     gno version: v1.8.1
 ok   port free       127.0.0.1:36658
-FAIL toolchain       not provisioned at /tmp/realm-toolkit-Xl3uf6/empty-home/toolchain/gno-v1.8.1
+FAIL toolchain       not provisioned at /tmp/realm-toolkit-qsfvGG/empty-home/toolchain/gno-v1.8.1
 doctor: exit 0 with the toolchain, exit 3 without it
 ```
 
@@ -973,7 +973,7 @@ doctor: exit 0 with the toolchain, exit 3 without it
   "note": "a valid manifest is not an authorization: nothing was installed or run"
 {
   "ok": false,
-  "manifest": "/tmp/realm-toolkit-U6AP6G/tampered.json",
+  "manifest": "/tmp/realm-toolkit-0r89nX/tampered.json",
   "problems": [
     "a capsule may not hold transaction authority (capabilities.chain.transaction_authority=True)"
   ]
