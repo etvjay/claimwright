@@ -66,8 +66,11 @@ behind by a failure introduced on purpose. Its transcript is committed beside it
 [`demo/transcript.txt`](demo/transcript.txt), and the same script runs in the eval, so the transcript
 in the report is generated rather than typed.
 
-It is a transcript, not a screen recording. A recorded video is the one thing this release does not
-have.
+There is also a recording of that run, [`demo/demo.mp4`](demo/demo.mp4) (33 s, 225 KB) with a still
+at [`demo/demo.poster.png`](demo/demo.poster.png). It is not an animation of the transcript: the
+demo runs in a terminal and the output is captured a few times a second, so what plays is the run's
+own output at the pace it produced it. [`eval/record_demo.py`](eval/record_demo.py) makes it, and no
+check in this repository can watch it — the claim is the one thing here you verify with your eyes.
 
 ## Publishing it, if you decide to
 
@@ -113,15 +116,15 @@ reads `0.00` until it earns more, and a criterion with no check scores nothing h
 confidently anyone asserts it. That is deliberate: an evaluation that can be satisfied without
 doing the work is decoration.
 
-This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 128
+This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 129
 criteria in 10 weighted groups, every one written before the code and every one settled by a
 literal line from a collected read: [eval/README.md](eval/README.md) explains the rule and
 [`eval/report.md`](eval/report.md) is the current report. The runner is
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 127 of the 128
-criteria — the 100.00 the report records in the lab and the 127-pass/1-blocked a hosted runner
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 128 of the 129
+criteria — the 100.00 the report records in the lab and the 128-pass/1-blocked a hosted runner
 reads differ by exactly that one criterion, not by a rounding. CI runs the same sequence on a
 hosted runner for every push. To reproduce a grade, from the repository root:
 

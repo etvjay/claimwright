@@ -253,7 +253,8 @@ cd realm-protocol &amp;&amp; export PATH="$PWD/bin:$PATH"
 realm doctor --provision   # pinned toolchain, digests verified
 realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
 # expect: one GATE line per step, then GATES 4/4</pre>
-<a class="cta" href="__REPO__">Read the code and the criteria</a>
+<p class="acts"><a class="cta" href="__REPO__">Read the code and the criteria</a>
+   <a class="quiet" href="__REPO__/blob/master/demo/demo.mp4">or watch the demo run</a></p>
 
 <footer>
   Generated from <code>eval/report.json</code> at commit <code>__COMMIT__</code>,

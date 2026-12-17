@@ -1711,6 +1711,19 @@
         "run": "./read.sh onyx \"CHECK record PASS\" \"CHECK page PASS\" \"CHECK caveat PASS\" \"CHECK readme PASS\" \"CHECK job PASS\" \"CHECK refusal PASS\" \"ONYX 6/6\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "DM2",
+      "group": "claims",
+      "weight": 1,
+      "statement": "The demo is recorded, and the recording is the run's own output rather than an animation drawn from the transcript",
+      "observe": "eval/record_demo.py drives demo/run.sh in a terminal at a fixed size and captures the pane as it prints; eval/recording.py checks the file the README links and says plainly that no check here can watch it",
+      "threshold": "the read shows RECORDING 4/4: an mp4 of at least twenty seconds and fifty kilobytes with more than a hundred encoded frames, a poster still taken from it, and a README that links both",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh recording \"CHECK video PASS\" \"CHECK frames PASS\" \"CHECK poster PASS\" \"CHECK linked PASS\" \"RECORDING 4/4\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }
