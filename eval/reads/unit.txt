@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit test_longjob test_keeper
-# artefact: 2ab890ec43c8d231bb561e5d8f9862a636e6187ec780fb5276e2c8dfa877b2f5
-# commit: 239c4a919243141bf7e06073765e8f2b51ee37c0
+# artefact: 5bcc70fe8bf4b0845965e551ad21401de708d255eb6d9ab67835cdb9627e72da
+# commit: 647a79e8b0e00a5cc520c39f1afec404eaa9c1a2
 # exit: 0
-# seconds: 1.4
+# seconds: 1.9
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
@@ -43,6 +43,7 @@ test_a_complete_model_policy_validates (test_toolkit.CapsuleTests.test_a_complet
 test_a_model_policy_missing_its_limits_is_refused (test_toolkit.CapsuleTests.test_a_model_policy_missing_its_limits_is_refused) ... ok
 test_a_non_object_manifest_is_refused (test_toolkit.CapsuleTests.test_a_non_object_manifest_is_refused) ... ok
 test_a_plaintext_secret_is_refused (test_toolkit.CapsuleTests.test_a_plaintext_secret_is_refused) ... ok
+test_a_tool_grant_must_name_a_registered_tool (test_toolkit.CapsuleTests.test_a_tool_grant_must_name_a_registered_tool) ... ok
 test_both_fixtures_are_required (test_toolkit.CapsuleTests.test_both_fixtures_are_required) ... ok
 test_custody_is_refused (test_toolkit.CapsuleTests.test_custody_is_refused) ... ok
 test_model_policy_values_outside_the_limits_are_refused (test_toolkit.CapsuleTests.test_model_policy_values_outside_the_limits_are_refused) ... ok
@@ -66,6 +67,9 @@ test_a_run_passes_fails_and_blocks_from_the_workers_exit (test_toolkit.EnvelopeP
 test_a_well_formed_envelope_validates_against_its_capsule (test_toolkit.EnvelopePodTests.test_a_well_formed_envelope_validates_against_its_capsule) ... ok
 test_an_action_the_capsule_does_not_permit_is_refused (test_toolkit.EnvelopePodTests.test_an_action_the_capsule_does_not_permit_is_refused) ... ok
 test_an_ai_result_without_citations_cannot_bind (test_toolkit.EnvelopePodTests.test_an_ai_result_without_citations_cannot_bind) ... ok
+test_an_unknown_mode_is_refused (test_toolkit.EnvelopePodTests.test_an_unknown_mode_is_refused) ... ok
+test_container_mode_enforces_what_it_says_and_claims_nothing_more (test_toolkit.EnvelopePodTests.test_container_mode_enforces_what_it_says_and_claims_nothing_more) ... ok
+test_container_mode_stops_a_write_and_a_connection (test_toolkit.EnvelopePodTests.test_container_mode_stops_a_write_and_a_connection) ... ok
 test_each_defect_is_refused_by_name (test_toolkit.EnvelopePodTests.test_each_defect_is_refused_by_name) ... ok
 test_output_over_the_cap_is_truncated_and_says_so (test_toolkit.EnvelopePodTests.test_output_over_the_cap_is_truncated_and_says_so) ... ok
 test_secrets_are_references_and_the_room_is_scrubbed (test_toolkit.EnvelopePodTests.test_secrets_are_references_and_the_room_is_scrubbed) ... ok
@@ -73,6 +77,7 @@ test_the_envelope_carries_no_secrets (test_toolkit.EnvelopePodTests.test_the_env
 test_the_pod_refuses_before_starting_anything (test_toolkit.EnvelopePodTests.test_the_pod_refuses_before_starting_anything) ... ok
 test_the_result_names_the_policy_it_ran_under (test_toolkit.EnvelopePodTests.test_the_result_names_the_policy_it_ran_under) ... ok
 test_the_same_invocation_is_the_same_bytes (test_toolkit.EnvelopePodTests.test_the_same_invocation_is_the_same_bytes) ... ok
+test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok
 test_a_malformed_rubric_is_refused_and_writes_no_record (test_toolkit.EvalHarnessTests.test_a_malformed_rubric_is_refused_and_writes_no_record) ... ok
 test_a_read_path_cannot_escape_the_project (test_toolkit.EvalHarnessTests.test_a_read_path_cannot_escape_the_project) ... ok
 test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak (test_toolkit.EvalHarnessTests.test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak) ... ok
@@ -128,6 +133,6 @@ test_missed_windows_are_the_gaps_before_now (test_keeper.WindowTests.test_missed
 test_since_after_now_is_refused (test_keeper.WindowTests.test_since_after_now_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 123 tests in 1.255s
+Ran 128 tests in 1.849s
 
 OK
