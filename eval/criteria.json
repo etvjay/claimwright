@@ -1651,12 +1651,12 @@
       "id": "LB6",
       "group": "libs",
       "weight": 1,
-      "statement": "Every package the eval runs is carried by git, so a clone grades the same tree the working copy does",
-      "observe": "eval/tracked.py asks git, not the filesystem, whether each package in gno_tests.PACKAGES is tracked",
-      "threshold": "the read shows TRACKED 13/13; an untracked package is named as UNTRACKED with the reason",
+      "statement": "Every package the eval runs, and every file the scaffolder copies, is carried by git, so a clone grades the same tree the working copy does",
+      "observe": "eval/tracked.py asks git, not the filesystem, whether each package in gno_tests.PACKAGES is tracked and whether every file under realm/templates is tracked",
+      "threshold": "the read shows TRACKED 13/13 and TEMPLATES 14/14; anything untracked is named with the reason",
       "check": {
         "kind": "sh",
-        "run": "./read.sh tracked \"TRACKED 13/13\"",
+        "run": "./read.sh tracked \"TRACKED 13/13\" \"TEMPLATES 14/14\"",
         "timeoutMs": 60000
       }
     },

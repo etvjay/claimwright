@@ -1,6 +1,6 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit test_longjob test_keeper
-# artefact: d415eee6f93b572ad09858b97e3f89d9eebeacbfd3a9c3e023a9de1d39453ef0
-# commit: 7255722eb168d2bad465625fe252deb170a6150b
+# artefact: c8721a585abbd73b9b7ff2149a71687fc6b284434672ae17561a63cc9c4bfedf
+# commit: 82997e21b3336c9adaa2983c3c50f50757e5a7f4
 # exit: 0
 # seconds: 3.1
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
@@ -79,6 +79,7 @@ test_the_envelope_carries_no_secrets (test_toolkit.EnvelopePodTests.test_the_env
 test_the_pod_refuses_before_starting_anything (test_toolkit.EnvelopePodTests.test_the_pod_refuses_before_starting_anything) ... ok
 test_the_result_names_the_policy_it_ran_under (test_toolkit.EnvelopePodTests.test_the_result_names_the_policy_it_ran_under) ... ok
 test_the_same_invocation_is_the_same_bytes (test_toolkit.EnvelopePodTests.test_the_same_invocation_is_the_same_bytes) ... ok
+test_the_scaffold_ships_the_libraries_the_pattern_uses (test_toolkit.EnvelopePodTests.test_the_scaffold_ships_the_libraries_the_pattern_uses) ... ok
 test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok
 test_a_malformed_rubric_is_refused_and_writes_no_record (test_toolkit.EvalHarnessTests.test_a_malformed_rubric_is_refused_and_writes_no_record) ... ok
 test_a_read_path_cannot_escape_the_project (test_toolkit.EvalHarnessTests.test_a_read_path_cannot_escape_the_project) ... ok
@@ -135,6 +136,6 @@ test_missed_windows_are_the_gaps_before_now (test_keeper.WindowTests.test_missed
 test_since_after_now_is_refused (test_keeper.WindowTests.test_since_after_now_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 130 tests in 2.986s
+Ran 131 tests in 2.974s
 
 OK
