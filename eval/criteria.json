@@ -1815,6 +1815,19 @@
         "run": "./read.sh unit \"# exit: 0\" \"test_the_three_digests_and_what_each_binds\"",
         "timeoutMs": 120000
       }
+    },
+    {
+      "id": "CL13",
+      "group": "claims",
+      "weight": 2,
+      "statement": "One graded line stales every criterion that resolves a collected read, and the README quotes the measured numbers",
+      "observe": "two grades of one clone at the same commit with one line appended between them, compared with the README sentence and the criteria whose checks resolve a read",
+      "threshold": "every read-dependent criterion fails and the score falls below 25; the README quotes the same read-dependent count, criterion total and score after the move",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh stale \"READ-DEPENDENT\" \"STALE\" \"SCORE\" && python3 stale.py --check-readme",
+        "timeoutMs": 60000
+      }
     }
   ]
 }
