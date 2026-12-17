@@ -151,6 +151,9 @@ def main(argv):
                                 "--now", "1797334680", "--since", "1797334500"]))
     # The skills are prose until their examples run: one execution, collected once, read by both
     # the toolkit criterion and the realm-job criterion that names the long-running-jobs skill.
+    # The five libraries answer "what does this refuse" one package at a time; the gate says PASS
+    # for all of them but never names the refusals a reader is being asked to believe.
+    codes.append(run("libs", ["sh", os.path.join(EVAL, "libs.sh")], timeout=1800))
     codes.append(run("skills", ["sh", os.path.join(EVAL, "skills.sh")], timeout=1200))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
     # The runner is the instrument every other verdict comes from, so its own rules are

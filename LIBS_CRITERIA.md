@@ -65,6 +65,15 @@ that makes a specific, named thing impossible, and the criterion reads the refus
 
 ---
 
+## Where each criterion lives
+
+L1–L5 above are the design statements. In `eval/criteria.json` they are **LB1–LB5**, in a `libs` group
+at weight 8 funded from the seven groups that already existed (ledger D30), and each one reads
+`reads/libs.txt` — the verbose `gno test` output for the five packages, collected by `eval/libs.sh` —
+so the criterion carries the test that settles it rather than a package-level PASS.
+
+---
+
 ## The five patterns, rebuilt
 
 Each pattern keeps its own rule; what changes is where the mechanism comes from.

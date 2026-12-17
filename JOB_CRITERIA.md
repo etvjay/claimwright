@@ -112,7 +112,8 @@ fulfiller`, `deadline passed`) by checking the registry's record before asking i
 
 **J19 stands.** The registry is a module (`gno.land/p/realm-ai-lab/jobs`) with its own collected
 read (`reads/jobs.txt`) and its own entry in the realm-test gate, which now reports
-`PACKAGES 8/8` — the eight is the registry plus the seven realms built on it, and the newest of
+`PACKAGES 13/13` — eight of those are the registry and the seven realms built on it; the five
+libraries added for M9 (grants, approvals, schedule, disputes, evidence) are the rest, and the newest of
 them, `compose`, is M5's proof that a realm can ask another realm for work without borrowing the
 signer's authority.
 

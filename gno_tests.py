@@ -17,7 +17,8 @@ TOOLS = setup.TOOLS  # one resolver, in setup.py: the toolchain lives outside th
 GNO = TOOLS / "gno_linux_amd64"
 SOURCE = TOOLS / "gno-src"
 PACKAGES = ("compose", "evidence_gateway", "gateway", "live_gateway", "inference",
-            "phase0_crossing", "finance_ledger", "realm/jobs")
+            "phase0_crossing", "finance_ledger", "libs/approvals", "libs/disputes",
+            "libs/evidence", "libs/grants", "libs/schedule", "realm/jobs")
 
 
 def main():

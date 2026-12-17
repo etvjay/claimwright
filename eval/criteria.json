@@ -7,31 +7,31 @@
   },
   "groups": {
     "state": {
-      "weight": 15,
+      "weight": 13,
       "note": "Does the chain hold what the criteria say, and refuse the writes the criteria say it refuses? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "behaviour": {
-      "weight": 12,
+      "weight": 11,
       "note": "Can the claimed flows be run through the real entry points, and do they produce the claimed effect? Weight reduced from 18 to 16 on 2026-12-16 to fund the finance group (ledger D15)."
     },
     "worker": {
-      "weight": 14,
+      "weight": 13,
       "note": "Does the evidence and citation logic reject what it says it rejects?"
     },
     "rebuild": {
-      "weight": 13,
+      "weight": 12,
       "note": "Can someone else reproduce this artefact from a clean clone, on this host and in a clean container? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "claims": {
-      "weight": 10,
+      "weight": 9,
       "note": "Do the criteria documents, README and reports match the code that shipped? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "toolkit": {
-      "weight": 7,
+      "weight": 6,
       "note": "Can someone who did not build this install the Phase 2 toolkit, scaffold a project with it and get that project's tests to pass, without reading the source? On 2026-12-16 this group gave weight to the new finance group when Track D opened (ledger D15); the total stays out of 100 so every earlier report remains comparable."
     },
     "finance": {
-      "weight": 9,
+      "weight": 8,
       "note": "Track D's first primitive: the append-only ledger and the rules it refuses to break. Weights stay out of 100 across every report; finance took its 10 from the two product groups that already existed."
     },
     "realm-job": {
@@ -41,6 +41,10 @@
     "realm-ai": {
       "weight": 10,
       "note": "The bounded-agent surface, added 2026-12-17 (ledger D26): what a capsule may ask a model to do, what happens to a refusal, and what a model's answer must name before it can bind. Its 10 points came from the five groups that describe the older surfaces, so the total stays 100 and every earlier report keeps its meaning."
+    },
+    "libs": {
+      "weight": 8,
+      "note": "The five application-system libraries, added 2026-12-17 (ledger D30): authority that expires, n-of-m consent that can be revoked, a transition that fires once, a dispute with an undecided outcome, and a claim bound to the digest it read. Each criterion reads the refusal, not the feature. Its 8 points came from the seven groups that already existed, so the total stays 100 and every earlier report keeps its meaning."
     }
   },
   "criteria": [
@@ -1576,6 +1580,71 @@
         "kind": "sh",
         "run": "./read.sh unit \"test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close\"",
         "timeoutMs": 180000
+      }
+    },
+    {
+      "id": "LB1",
+      "group": "libs",
+      "weight": 1,
+      "statement": "A grant expires and can be revoked, and both refusals carry the height that decided them",
+      "observe": "the grants library's tests consume past an expiry and after a revocation, and revoke twice",
+      "threshold": "the read shows 'grant expired at height 10', 'grant was revoked at height 4' and 'grant was already revoked at height 4', and revocation wins over expiry",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh libs \"--- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided\" \"--- PASS: TestG5RevocationWinsOverExpiry\" \"--- PASS: TestG6RevokingTwiceIsRefused\"",
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "LB2",
+      "group": "libs",
+      "weight": 1,
+      "statement": "Approvals are n-of-m, refusable, revocable, and a copy that approves does not approve the original",
+      "observe": "the approvals library refuses an outsider, a self-approving proposer, a second approval by the same caller, and execution below the threshold",
+      "threshold": "the read shows 'caller is not an approver', 'proposer may not self-approve', 'need 2 approvals, have 1' and the copy test passing",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh libs \"--- PASS: TestA2AnOutsiderIsRefused\" \"--- PASS: TestA3AProposerNotNamedCannotSelfApprove\" \"--- PASS: TestA4OneApprovalIsNotEnough\" \"--- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal\"",
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "LB3",
+      "group": "libs",
+      "weight": 1,
+      "statement": "A scheduled transition fires once, refuses early and twice, and reports missed windows as a number rather than a boolean",
+      "observe": "the schedule library fires a transition and counts missed windows at several heights",
+      "threshold": "the read shows 'not due until height 10', 'already fired at height 10', a missed count of 7 at height 40 with window 5, and 'nothing missed' before it is due",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh libs \"--- PASS: TestS3FireRefusesEarlyAndTwice\" \"--- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue\" \"--- PASS: TestS5TheMessageCarriesTheNumber\"",
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "LB4",
+      "group": "libs",
+      "weight": 1,
+      "statement": "A dispute has one adjudicator, a deadline, and an undecided outcome for a timeout that nobody decided",
+      "observe": "the disputes library refuses an outsider as adjudicator, refuses a decision past the deadline, and closes a timeout as undecided",
+      "threshold": "the read shows 'caller is not the adjudicator', 'deadline passed at height 100', and a closed dispute whose outcome is undecided and never dismissed",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh libs \"--- PASS: TestD2OnlyTheAdjudicatorResolves\" \"--- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor\" \"--- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding\"",
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "id": "LB5",
+      "group": "libs",
+      "weight": 1,
+      "statement": "A claim binds to the digest it read; a decision claim needs a citation, and a check names both digests when they differ",
+      "observe": "the evidence library refuses a malformed digest, a decision claim with no citation, and a check against another digest",
+      "threshold": "the read shows 'a digest is sha256: followed by 64 hex characters', 'a decision claim needs at least one citation', and the mismatch sentence naming both digests",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh libs \"--- PASS: TestE1ADigestHasOneShape\" \"--- PASS: TestE2ADecisionClaimCannotBeSilent\" \"--- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth\"",
+        "timeoutMs": 240000
       }
     }
   ]
