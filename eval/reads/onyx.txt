@@ -1,6 +1,6 @@
 # command: /usr/bin/python3 $REPO/eval/onyx.py
-# artefact: b5ceb0687cbe89a1beefd45759648c2f386cecf620753335e16913abe67d5644
-# commit: 7fb72b255fe88102515b57d069a17b9280814dc2
+# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
+# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
 # exit: 0
 # seconds: 0.0
 CHECK record PASS: onyx-1 gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement in 3 transactions: 1931594, 1931607, 1931615

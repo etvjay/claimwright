@@ -1,6 +1,6 @@
 # command: /usr/bin/python3 setup.py --check
-# artefact: b5ceb0687cbe89a1beefd45759648c2f386cecf620753335e16913abe67d5644
-# commit: 7fb72b255fe88102515b57d069a17b9280814dc2
+# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
+# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
 # exit: 0
 # seconds: 0.2
 ok       gno_linux_amd64

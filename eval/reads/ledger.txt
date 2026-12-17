@@ -1,11 +1,11 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: b5ceb0687cbe89a1beefd45759648c2f386cecf620753335e16913abe67d5644
-# commit: 7fb72b255fe88102515b57d069a17b9280814dc2
+# artefact: 9e7550fa1bf865c51a3d8ce0e543b36c958b162da6b006be3f4531bc1bd06915
+# commit: 9a5f5cd8362d897ae403de9e243c8a54e0444e05
 # exit: 0
 # seconds: 1.7
 === RUN   TestFinanceBattery
 FINANCE 6/6
---- PASS: TestFinanceBattery (0.02s)
+--- PASS: TestFinanceBattery (0.01s)
 --- GAS:  4691069
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
@@ -14,7 +14,7 @@ FINANCE 6/6
 --- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.00s)
 --- GAS:  1957280
 === RUN   TestE3ReleaseOnFulfilledEvidencePaysOnce
---- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.02s)
+--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.00s)
 --- GAS:  4747176
 === RUN   TestE4StrangerCannotDispute
 --- PASS: TestE4StrangerCannotDispute (0.00s)
@@ -23,7 +23,7 @@ FINANCE 6/6
 --- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute (0.00s)
 --- GAS:  1144833
 === RUN   TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer
---- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.01s)
+--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.00s)
 --- GAS:  878690
 === RUN   TestE7CommitRefusesWhatItCannotHold
 --- PASS: TestE7CommitRefusesWhatItCannotHold (0.00s)
@@ -41,10 +41,10 @@ FINANCE 6/6
 --- PASS: TestWithdrawCannotGoNegative (0.00s)
 --- GAS:  896941
 === RUN   TestOnlyTheControllerCanMoveAnAccount
---- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
+--- PASS: TestOnlyTheControllerCanMoveAnAccount (0.01s)
 --- GAS:  1240248
 === RUN   TestRenderShowsTotalsAndOneAccountsJournal
---- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
+--- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.01s)
 --- GAS:  10285762
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
@@ -74,7 +74,7 @@ FINANCE 6/6
 --- PASS: TestP8SettlementPostsOnePairAndPays (0.00s)
 --- GAS:  1160012
 === RUN   TestP9DoubleSubmissionSettlesOnce
---- PASS: TestP9DoubleSubmissionSettlesOnce (0.00s)
+--- PASS: TestP9DoubleSubmissionSettlesOnce (0.01s)
 --- GAS:  1249618
 === RUN   TestP10LatePaymentIsExpiredNotPaid
 --- PASS: TestP10LatePaymentIsExpiredNotPaid (0.00s)
@@ -87,7 +87,7 @@ FINANCE 6/6
 --- GAS:  881534
 === RUN   TestP13ReconciliationCountsEachSettlementOnce
 reconcile payments=12 paid=4 legs=8 unpaired=0
---- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.00s)
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
 --- GAS:  9188705
 === RUN   TestP14LegsCarryThePaymentKeyAndBalance
 --- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.00s)
