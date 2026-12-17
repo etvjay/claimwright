@@ -60,12 +60,14 @@ the repository, and a change to a graded file breaks it.
 
 ## Weighting
 
-Seven groups sum to 100: `state` 20, `behaviour` 16, `worker` 18, `rebuild` 16, `claims` 12,
-`toolkit` 8, `finance` 10. The finance group arrived on 2026-12-16 when Track D opened, and
-every other group gave it weight (ledger D15): the total stays out of 100 so the earlier
-reports keep their meaning. Inside a group a criterion's weight is relative to the rest of that group; the
-runner prints the arithmetic as a formula. `blocked` and `fail` both cost their weight, and there
-is no scoring of partial credit inside a criterion.
+Ten groups sum to 100: `state` 13, `behaviour` 11, `worker` 13, `rebuild` 12, `claims` 9,
+`toolkit` 6, `finance` 8, `realm-job` 10, `realm-ai` 10, `libs` 8. Groups arrived one at a time
+as the build opened new tracks, and each arrival took its points from the groups that already
+existed (ledger D15 for `finance`), so the total stays out of 100 and every earlier report keeps
+its meaning. `criteria.json` is the only place the weights live: this paragraph and the page both
+read them from there rather than carrying a second copy. Inside a group a criterion's weight is
+relative to the rest of that group; the runner prints the arithmetic as a formula. `blocked` and
+`fail` both cost their weight, and there is no scoring of partial credit inside a criterion.
 
 The `toolkit` group is the newest, added 2026-12-16, and the other five were reduced
 proportionally to make room. Before that date the Phase 2 toolkit was graded only by a manual

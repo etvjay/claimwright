@@ -136,7 +136,7 @@ def check_readme():
               "READ-DEPENDENT n of m, and SCORE before -> after")
         return 2
     want = [f"{deps.group(1)} of the {deps.group(2)} criteria",
-            f"{score.group(1)} to {score.group(2)}"]
+            f"falls to **{score.group(2)}**"]
     print(f"read: {deps.group(0)}; {score.group(0)}")
     readme = open(os.path.join(REPO, "README.md")).read()
     for phrase in want:

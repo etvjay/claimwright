@@ -140,6 +140,24 @@ def job_html(job):
     return "".join(lines)
 
 
+def guard():
+    """The measured effect of one graded line, taken from the read rather than remembered.
+
+    The tiles used to carry a number from the run that first measured it (52 of 89, at a rubric
+    of 89 criteria). A page printing last month's measurement is the defect this file exists to
+    avoid, so the numbers come from reads/stale.txt and a page without that read does not build.
+    """
+    path = EVAL / "reads" / "stale.txt"
+    if not path.exists():
+        fail("reads/stale.txt is missing - the page cannot quote a guard it did not measure")
+    text = path.read_text(errors="replace")
+    deps = re.search(r"^READ-DEPENDENT (\d+) of (\d+)", text, re.M)
+    score = re.search(r"^SCORE ([\d.]+) -> ([\d.]+)$", text, re.M)
+    if not deps or not score:
+        fail("reads/stale.txt does not carry READ-DEPENDENT and SCORE lines")
+    return {"big": f"{deps.group(1)}/{deps.group(2)}", "after": score.group(2)}
+
+
 def main():
     report = json.loads((EVAL / "report.json").read_text())
     counts = report["counts"]
@@ -177,6 +195,7 @@ def main():
         fail(f"the report says {digest[:12]} but the collected reads say {str(stamped)[:12]}")
     total = report["overall"]["score"]
     deployed, deployed_html = deployment()
+    guard_read = guard()
 
     page = TEMPLATE
     for key, value in {
@@ -184,6 +203,8 @@ def main():
         "__CRITERIA__": str(sum(1 for c in report["results"])),
         "__PASSED__": str(sum(1 for c in report["results"] if c["verdict"] == "pass")),
         "__GROUPS__": groups,
+        "__STALE_BIG__": guard_read["big"],
+        "__STALE_AFTER__": guard_read["after"],
         "__DIGEST__": digest,
         "__COMMIT__": commit[:7],
         "__GENERATED__": report["generatedAt"],
@@ -251,22 +272,22 @@ TEMPLATE = """<!doctype html>
 <div class="banner">Unaudited &middot; disposable local chain only &middot; no users yet</div>
 <div class="wrap">
 <header>
-  <div class="kicker">Realm Protocol &middot; v0.1.0</div>
+  <div class="kicker">Realm Protocol &middot; v1.2.1</div>
   <h1>CI for claims.</h1>
   <p class="lede">A criterion passes only with a <b>read</b>, and the read is pinned to a digest
   recomputed from the artefact at read time. A verdict cannot outlive the thing it graded &mdash; and
   &ldquo;could not obtain evidence&rdquo; is <b>blocked</b>, never <b>failed</b>.</p>
   <div class="proof">
-    <div><div class="big">52/89</div><div class="cap">reads that went stale when one graded line moved. With no graded change: 0.</div></div>
+    <div><div class="big">__STALE_BIG__</div><div class="cap">criteria that went stale when one graded line moved, and the grade fell to __STALE_AFTER__. With no graded change: 0.</div></div>
     <div><div class="big">__SCORE__</div><div class="cap">graded here, with the lab record in place: __PASSED__ of __CRITERIA__ criteria, each carrying its read.</div></div>
-    <div><div class="big">99.52</div><div class="cap">a clone of the same tree on a hosted runner that never saw this machine: 88 pass, 1 blocked, 252&nbsp;s.</div></div>
+    <div><div class="big">0</div><div class="cap">failures in that grade. The one criterion that does not pass is <b>blocked</b> by design: it reads this lab's own record, which a clone does not ship.</div></div>
   </div>
   <p class="acts"><a class="cta" href="#run">Run it in four minutes</a>
      <a class="quiet" href="__REPO__">Read the criteria and the code</a></p>
 </header>
 
 <h2>What the arithmetic is</h2>
-<p>Eight groups, weighted to 100. Each point came from a criterion that could only pass by producing a
+<p>Ten groups, weighted to 100. Each point came from a criterion that could only pass by producing a
 read; the digest above each read is the tree it was collected from.</p>
 <table>
   <thead><tr><th>Group</th><th class="n">Weight</th><th class="n">Earned</th></tr></thead>

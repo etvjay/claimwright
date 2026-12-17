@@ -10,11 +10,14 @@ panic exits 2, exit 2 is a rejection, and that hash is retired for good. Both fa
 evidence", is the third.
 
 This repository is that instrument, plus the realm toolkit it grades. One appended line in a graded
-file turns **52 of 89 reads stale** and the score falls from 100.00 to 27.76; with no graded change
-it stales none. On a hosted runner that had never seen this machine, a clone provisions, gates and
-grades itself at **99.52/100** in 252 seconds.
+file stales **109 of the 137 criteria** — every criterion whose check resolves a collected read — and
+a clone's grade falls to **18.09**; with no graded change it stales none. That number is itself a
+read: [`eval/stale.py`](eval/stale.py) grades a clone twice, with one line appended between, and
+criterion CL13 fails when this sentence stops quoting the measurement. On a hosted runner that had
+never seen this machine, a clone provisions, gates and grades itself at **99.69/100** — one criterion
+blocked, because it reads the lab record this repository does not ship.
 
-Working name, v0.1.0. The pattern is published on the Gno testnet and nothing here is on mainnet,
+Working name, v1.2.1. The pattern is published on the Gno testnet and nothing here is on mainnet,
 audited, or running in a TEE, and there are no users yet. The limits are stated where each capability
 appears, and in [TRUST.md](TRUST.md).
 
@@ -137,15 +140,15 @@ reads `0.00` until it earns more, and a criterion with no check scores nothing h
 confidently anyone asserts it. That is deliberate: an evaluation that can be satisfied without
 doing the work is decoration.
 
-This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 136
+This repository is graded the same way. [`eval/criteria.json`](eval/criteria.json) holds 137
 criteria in 10 weighted groups, every one written before the code and every one settled by a
 literal line from a collected read: [eval/README.md](eval/README.md) explains the rule and
 [`eval/report.md`](eval/report.md) is the current report. The runner is
 [`eval/run.py`](eval/run.py), this project's own, standard library only; its own rules are tested
 by [`eval/runner_contract.py`](eval/runner_contract.py) rather than assumed. One criterion, CL5,
 grades the lab's process rather than the product and reads reports that are not shipped here; a
-clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 135 of the 136
-criteria — the 100.00 the report records in the lab and the 135-pass/1-blocked a hosted runner
+clone of this repository alone reads it as `blocked`, so a fresh clone reproduces 136 of the 137
+criteria — the 100.00 the report records in the lab and the 136-pass/1-blocked a hosted runner
 reads differ by exactly that one criterion, not by a rounding. CI runs the same sequence on a
 hosted runner for every push. To reproduce a grade, from the repository root:
 
