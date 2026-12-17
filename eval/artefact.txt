@@ -1,9 +1,9 @@
 # What was graded. artefact_sha256 is sha256 of `git ls-tree -r HEAD` over the
 # product paths (eval/ excluded): every graded blob, and nothing the instrument adds.
-commit: bc953ad63218ca35219710743d84c81eb01d23a9
-artefact: git tree listing at bc953ad63218ca35219710743d84c81eb01d23a9
-artefact_sha256: b91306d0610f8f7b4931734273af6099f99c29e654d9de4e9e2b4aa968990351
-timestamp: 2026-12-17T16:14:13Z
+commit: d8ec216aab54c16502e6b8a133ef6e839175f887
+artefact: git tree listing at d8ec216aab54c16502e6b8a133ef6e839175f887
+artefact_sha256: d90c8f2473f31cc4377276790b1d0ee316114c152499056f508580ab624a40f0
+timestamp: 2026-12-17T16:17:55Z
 environment.os: Linux vultr 7.3.0-10-generic #10-Ubuntu SMP PREEMPT_DYNAMIC Thu Oct 22 07:35:54 UTC 2026 x86_64
 environment.python: 3.14.8
 environment.gno: gno version: v1.8.1
