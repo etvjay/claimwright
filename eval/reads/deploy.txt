@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 $REPO/eval/deploy.py
-# artefact: 626dd873fec4bf454e148aaff20eb77bc1c2dc34f7d9b913b2b9c889ca275ce2
-# commit: 19e9ee95071fc0bc1feaef4bebdd4ab74de1e165
+# artefact: f31c3ce511e06976cbbd98a9d9b0fbf055e84233f999e6b86e983feae87819ce
+# commit: dbf11c0a085473036c934f298d6428841ac42686
 # exit: 0
-# seconds: 5.4
+# seconds: 5.9
 CASE plan PASS: order evidence -> schedule -> agreement, estimate 1200100ugnot
 CASE dry-run PASS: no transactions, 3 commands printed, stage kept
 CASE no-key PASS: a mainnet broadcast needs REALM_MAINNET_OK=1 in the environment; the deploy path is exercised on the testnet f

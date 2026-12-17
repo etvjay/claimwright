@@ -1,11 +1,11 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: 626dd873fec4bf454e148aaff20eb77bc1c2dc34f7d9b913b2b9c889ca275ce2
-# commit: 19e9ee95071fc0bc1feaef4bebdd4ab74de1e165
+# artefact: f31c3ce511e06976cbbd98a9d9b0fbf055e84233f999e6b86e983feae87819ce
+# commit: dbf11c0a085473036c934f298d6428841ac42686
 # exit: 0
-# seconds: 1.6
+# seconds: 2.0
 === RUN   TestFinanceBattery
 FINANCE 6/6
---- PASS: TestFinanceBattery (0.02s)
+--- PASS: TestFinanceBattery (0.05s)
 --- GAS:  4686429
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
@@ -23,16 +23,16 @@ FINANCE 6/6
 --- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute (0.00s)
 --- GAS:  1144833
 === RUN   TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer
---- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.01s)
+--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.00s)
 --- GAS:  878690
 === RUN   TestE7CommitRefusesWhatItCannotHold
 --- PASS: TestE7CommitRefusesWhatItCannotHold (0.00s)
 --- GAS:  874420
 === RUN   TestBalancesEqualTheJournalAfterEveryPosting
---- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.01s)
+--- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
 --- GAS:  1826232
 === RUN   TestDuplicateKeyIsRefused
---- PASS: TestDuplicateKeyIsRefused (0.01s)
+--- PASS: TestDuplicateKeyIsRefused (0.00s)
 --- GAS:  878490
 === RUN   TestTransferRefusesInsufficientBalance
 --- PASS: TestTransferRefusesInsufficientBalance (0.00s)
@@ -87,7 +87,7 @@ FINANCE 6/6
 --- GAS:  881534
 === RUN   TestP13ReconciliationCountsEachSettlementOnce
 reconcile payments=12 paid=4 legs=8 unpaired=0
---- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.00s)
+--- PASS: TestP13ReconciliationCountsEachSettlementOnce (0.01s)
 --- GAS:  9188705
 === RUN   TestP14LegsCarryThePaymentKeyAndBalance
 --- PASS: TestP14LegsCarryThePaymentKeyAndBalance (0.00s)
@@ -119,4 +119,4 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.59s
+ok      . 	1.95s
