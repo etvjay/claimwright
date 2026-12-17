@@ -1,8 +1,8 @@
 # command: sh $REPO/demo/run.sh
-# artefact: 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9
-# commit: a748797ff8fc856d717fa58247cd1c7d6087233d
+# artefact: 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92
+# commit: 24499bb4ccd799f110b312b475519ed6c6c41e1a
 # exit: 0
-# seconds: 33.9
+# seconds: 30.0
 
 ===== 1. the environment this runs in
 realm 0.1.0
@@ -30,13 +30,13 @@ worker.py
 
 ===== 3. request, worker, accepted result, one rejected case: the project's own four gates
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.77s)
-GATE unit    PASS (exit 0, 2.45s)
-GATE chain   PASS (exit 0, 5.18s)
+GATE lint    PASS (exit 0, 1.6s)
+GATE unit    PASS (exit 0, 1.3s)
+GATE chain   PASS (exit 0, 4.67s)
 GATES 4/4
 
 ===== 4. the same primitives on the evidence battery, one case at a time
-CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1ce9jluxuvx7sn7jdjpkavq5m9eqdxx0za0u746", "deadline_height": "35"}
+CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1lrpwgw54chvehsxeehf7p27jakdhxsaxaqzcnm", "deadline_height": "35"}
 CASE authorized-fulfillment-accepted PASS: {"id": "1", "state": "fulfilled", "mode": "fixture", "independent": "review", "model_decision": "review", "accepted": "1"}
 CASE duplicate-rejected PASS: duplicate left accepted state unchanged
 CASE late-result-rejected PASS: result submitted after deadline_height was rejected
@@ -45,13 +45,13 @@ CASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapsho
 CASES 26/26
 
 ===== 5. a rejected case leaves a bundle you can replay
-GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.83s)
-GATE unit    PASS (exit 0, 1.64s)
-GATE chain   FAIL (exit 1, 4.52s)
-replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T203647Z-chain.json
+GATE format  PASS (exit 0, 0.04s)
+GATE lint    PASS (exit 0, 1.64s)
+GATE unit    PASS (exit 0, 1.4s)
+GATE chain   FAIL (exit 1, 4.36s)
+replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T204710Z-chain.json
 GATES 3/4
-bundle: 20261217T203647Z-chain.json
+bundle: 20261217T204710Z-chain.json
   command: ['/usr/bin/python3', '/tmp/realm-demo/broken/tests/chain.py']
   exit: 1
   name: chain
@@ -60,6 +60,6 @@ bundle: 20261217T203647Z-chain.json
 CASE acceptance FAIL: {"worker": null, "state": "pending", "observed": "0"}
 CASE rejection PASS: {"refused": true, "reason": "unauthorized fulfiller", "state": "pending"}
 CASES 2/3
-  seconds: 4.52
+  seconds: 4.36
   source: 13 field(s)
   toolchain: 4 field(s)

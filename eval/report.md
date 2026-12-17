@@ -1,14 +1,14 @@
 # realm-ai-lab: source-backed evidence jobs on a disposable Gno chain The realm-job group was added 2026-12-17 when the job registry was extracted out of evidence_gateway: its 10 points came from the seven existing groups, which is why the reports written before that date show different group weights and are not directly comparable. — evaluation report
 
-Generated 2026-12-17T20:39:08.655Z. 
+Generated 2026-12-17T20:49:25.948Z. 
 
 ## Artefact under test
 
 | | |
 | --- | --- |
-| Commit | `a748797ff8fc856d717fa58247cd1c7d6087233d` |
-| Artefact sha256 | `2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9` |
-| Recorded | 2026-12-17T20:35:49Z |
+| Commit | `24499bb4ccd799f110b312b475519ed6c6c41e1a` |
+| Artefact sha256 | `388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92` |
+| Recorded | 2026-12-17T20:46:20Z |
 | os | `Linux vultr 7.3.0-10-generic #10-Ubuntu SMP PREEMPT_DYNAMIC Thu Oct 22 07:35:54 UTC 2026 x86_64` |
 | python | `3.14.8` |
 | gno | `gno version: v1.9.0` |
@@ -22,7 +22,7 @@ Generated 2026-12-17T20:39:08.655Z.
 | behaviour | 11 | 25 / 25 | 100.0% | 11.00 |
 | worker | 13 | 35 / 35 | 100.0% | 13.00 |
 | rebuild | 12 | 18 / 18 | 100.0% | 12.00 |
-| claims | 9 | 25 / 25 | 100.0% | 9.00 |
+| claims | 9 | 26 / 26 | 100.0% | 9.00 |
 | toolkit | 6 | 34 / 34 | 100.0% | 6.00 |
 | finance | 8 | 19 / 19 | 100.0% | 8.00 |
 | realm-job | 10 | 18 / 18 | 100.0% | 10.00 |
@@ -33,7 +33,7 @@ Generated 2026-12-17T20:39:08.655Z.
 Arithmetic:
 
 ```
-state 13 × (39/39) = 13.00  +  behaviour 11 × (25/25) = 11.00  +  worker 13 × (35/35) = 13.00  +  rebuild 12 × (18/18) = 12.00  +  claims 9 × (25/25) = 9.00  +  toolkit 6 × (34/34) = 6.00  +  finance 8 × (19/19) = 8.00  +  realm-job 10 × (18/18) = 10.00  +  realm-ai 10 × (10/10) = 10.00  +  libs 8 × (7/7) = 8.00  =  100.00 / 100
+state 13 × (39/39) = 13.00  +  behaviour 11 × (25/25) = 11.00  +  worker 13 × (35/35) = 13.00  +  rebuild 12 × (18/18) = 12.00  +  claims 9 × (26/26) = 9.00  +  toolkit 6 × (34/34) = 6.00  +  finance 8 × (19/19) = 8.00  +  realm-job 10 × (18/18) = 10.00  +  realm-ai 10 × (10/10) = 10.00  +  libs 8 × (7/7) = 8.00  =  100.00 / 100
 ```
 
 ## state
@@ -45,10 +45,10 @@ state 13 × (39/39) = 13.00  +  behaviour 11 × (25/25) = 11.00  +  worker 13 ×
 *Ran:* `./read.sh gates "# exit: 0" "CASE request-records-authorization PASS" "\"deadline_height\": \"35\""`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
-CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1axym4lwwlefz9ymae2kpmm3768fnxxx565swcm", "deadline_height": "35"}
-CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1axym4lwwlefz9ymae2kpmm3768fnxxx565swcm", "deadline_height": "35"}
+CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1gdfthdwm6yzd2jy8htutdvazp04yyjwamlt8k2", "deadline_height": "35"}
+CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1gdfthdwm6yzd2jy8htutdvazp04yyjwamlt8k2", "deadline_height": "35"}
 ```
 
 ### ST2 — PASS · Only the named fulfiller may fulfill a job
@@ -58,7 +58,7 @@ CASE request-records-authorization PASS: {"id": "1", "state": "pending", "reques
 *Ran:* `./read.sh gates "# exit: 0" "CASE unauthorized-fulfiller-rejected PASS" "unauthorized fulfiller"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller
 CASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller
@@ -71,7 +71,7 @@ CASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized 
 *Ran:* `./read.sh gates "# exit: 0" "CASE duplicate-rejected PASS" "duplicate left accepted state unchanged"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE duplicate-rejected PASS: duplicate left accepted state unchanged
 CASE duplicate-rejected PASS: duplicate left accepted state unchanged
@@ -84,7 +84,7 @@ CASE duplicate-rejected PASS: duplicate left accepted state unchanged
 *Ran:* `./read.sh gates "CASE late-result-rejected PASS" "CASE expire-then-reject PASS" "CASE cancel-then-reject PASS"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 CASE late-result-rejected PASS: result submitted after deadline_height was rejected
 CASE expire-then-reject PASS: expired request cannot be fulfilled
 CASE cancel-then-reject PASS: canceled request cannot be fulfilled
@@ -97,7 +97,7 @@ CASE cancel-then-reject PASS: canceled request cannot be fulfilled
 *Ran:* `./read.sh gates "# exit: 0" "CASE unknown-request-rejected PASS" "unknown request id rejected"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE unknown-request-rejected PASS: unknown request id rejected
 CASE unknown-request-rejected PASS: unknown request id rejected
@@ -110,7 +110,7 @@ CASE unknown-request-rejected PASS: unknown request id rejected
 *Ran:* `./read.sh gates "\"state\": \"disputed\"" "\"accepted\": \"1\"" "CASE worker-fulfills-realm-job PASS" "\"accepted\": \"2\""`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 CASE mismatch-disputed PASS: {"id": "4", "state": "disputed", "independent": "review", "model_decision": "no_review", "accepted": "1"}
 fulfilled state: {"id": "1", "state": "fulfilled", "prompt": "Reply with exactly: realm-ai-ready", "model": "openai/gpt-4.1-nano", "result_hex": "6669787475726520726573706f6e7365", "accepted": "1"}
 CASE worker-fulfills-realm-job PASS: {"id": "5", "state": "fulfilled", "accepted": "2"}
@@ -124,7 +124,7 @@ CASE worker-fulfills-realm-job PASS: {"id": "5", "state": "fulfilled", "accepted
 *Ran:* `./read.sh gates "CASE multi-source-job PASS" "\"source_count\": \"2\"" && ./code.sh ../evidence_gateway/evidence.gno "source_sha256_"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2", "citation_count": "2"}
 CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2", "citation_count": "2"}
 331:			"\nsource_sha256_" + number + "=" + digest
@@ -137,7 +137,7 @@ CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2
 *Ran:* `./read.sh gates "# exit: 0" "CASE source-not-allowed-rejected PASS" "an unlisted source was refused without changing state"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state
 CASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state
@@ -150,10 +150,10 @@ CASE source-not-allowed-rejected PASS: an unlisted source was refused without ch
 *Ran:* `./read.sh gates "# exit: 0" "CASE scheduler-window-replay-rejected PASS" "second tick for window"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
-CASE scheduler-window-replay-rejected PASS: a second tick for window 29958998 was refused
-CASE scheduler-window-replay-rejected PASS: a second tick for window 29958998 was refused
+CASE scheduler-window-replay-rejected PASS: a second tick for window 29959008 was refused
+CASE scheduler-window-replay-rejected PASS: a second tick for window 29959008 was refused
 ```
 
 ### ST10 — PASS · A code realm can create a job as itself and the job records requester_kind=realm
@@ -163,7 +163,7 @@ CASE scheduler-window-replay-rejected PASS: a second tick for window 29958998 wa
 *Ran:* `./read.sh gates "# exit: 0" "CASE realm-creates-job PASS" "\"requester_kind\": \"realm\""`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE realm-creates-job PASS: {"id": "5", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "requester_kind": "realm"} (a run realm carries the signer's address by derivation)
 CASE realm-creates-job PASS: {"id": "5", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "requester_kind": "realm"} (a run realm carries the signer's address by derivation)
@@ -176,7 +176,7 @@ CASE realm-creates-job PASS: {"id": "5", "state": "pending", "requester": "g1jg8
 *Ran:* `./read.sh gates "# exit: 0" "CASE multi-source-job PASS" "\"citation_count\": \"2\"" && ./code.sh ../evidence_gateway/evidence.gno "citation_count="`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2", "citation_count": "2"}
 CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2", "citation_count": "2"}
@@ -190,7 +190,7 @@ CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2
 *Ran:* `./read.sh gates "# exit: 0" "CASE snapshot-hash-matches-chain PASS" "independent sha256sum matches both chain digests"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests
 CASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests
@@ -203,7 +203,7 @@ CASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain 
 *Ran:* `./read.sh gates "# exit: 0" "CASE chain-identity-stable PASS" "realm-ai-local"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE chain-identity-stable PASS: realm-ai-local
 chain: realm-ai-local
@@ -218,11 +218,11 @@ chain: realm-ai-local
 ```
 gno test in gateway:
 --- PASS: TestFulfillerIsNamedAndRequired (0.00s)
-ok      . 	1.40s
+ok      . 	1.26s
 --- PASS: TestFulfillerIsNamedAndRequired
 gno test in live_gateway:
---- PASS: TestFulfillerIsNamedAndRequired (0.01s)
-ok      . 	1.29s
+--- PASS: TestFulfillerIsNamedAndRequired (0.00s)
+ok      . 	1.25s
 --- PASS: TestFulfillerIsNamedAndRequired
 ```
 
@@ -233,7 +233,7 @@ ok      . 	1.29s
 *Ran:* `./read.sh gates "# exit: 0" "CASE realm-reads-result PASS" "source digest" && ./code.sh ../evidence_gateway/evidence.gno "SourceDigest  string" "SourceDigest:  firstDigest("`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing
 CASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing
@@ -248,14 +248,14 @@ CASE realm-reads-result PASS: a second run realm read state=fulfilled, the citat
 *Ran:* `./read.sh gates "# exit: 0" "CASE source-newline-rejected PASS" "forging a render line" && ./pkgtest.sh evidence_gateway TestSourceCannotForgeAFieldLine`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line
 CASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line
 gno test in evidence_gateway:
 --- PASS: TestSourceCannotForgeAFieldLine (0.00s)
 --- PASS: TestAuthorizationAndLifecycle (0.02s)
-ok      . 	1.44s
+ok      . 	1.43s
 --- PASS: TestSourceCannotForgeAFieldLine
 ```
 
@@ -266,9 +266,9 @@ ok      . 	1.44s
 *Ran:* `./read.sh gates "# exit: 0" "CASE two-windows-two-jobs PASS" "second"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
-CASE two-windows-two-jobs PASS: {"first": "29958998", "second": "29958999", "ids": ["7", "8"]}
+CASE two-windows-two-jobs PASS: {"first": "29959008", "second": "29959009", "ids": ["7", "8"]}
 # seconds: 45.0
 ```
 
@@ -281,7 +281,7 @@ CASE two-windows-two-jobs PASS: {"first": "29958998", "second": "29958999", "ids
 *Ran:* `./read.sh gates "# exit: 0" "CASE source-adapter-m25 PASS" "2.5_day.geojson" "\"state\": \"fulfilled\""`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE source-adapter-m25 PASS: {"id": "6", "state": "fulfilled", "source_1": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson", "citation_count": "1", "independent": "review"}
 CASE source-adapter-m25 PASS: {"id": "6", "state": "fulfilled", "source_1": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson", "citation_count": "1", "independent": "review"}
@@ -295,7 +295,7 @@ fulfilled state: {"id": "1", "state": "fulfilled", "prompt": "Reply with exactly
 *Ran:* `./read.sh gates "CASE worker-fulfills-realm-job PASS" "CASE realm-reads-result PASS"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 CASE worker-fulfills-realm-job PASS: {"id": "5", "state": "fulfilled", "accepted": "2"}
 CASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing
 ```
@@ -307,7 +307,7 @@ CASE realm-reads-result PASS: a second run realm read state=fulfilled, the citat
 *Ran:* `./read.sh gates "# exit: 0" "CASE citation-quote-rejected-on-chain PASS" "nothing was submitted"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted
 CASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted
@@ -320,9 +320,9 @@ CASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapsho
 *Ran:* `./read.sh scheduler "window=29955575 action=request" && ./read.sh scheduler-skip "window=29955575 action=skip"`
 
 ```
-read reads/scheduler.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/scheduler.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 window=29955575 action=request
-read reads/scheduler-skip.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/scheduler-skip.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 window=29955575 action=skip
 ```
 
@@ -333,10 +333,10 @@ window=29955575 action=skip
 *Ran:* `./read.sh gates "# exit: 0" "CASE relayed-call-rejected PASS" "caller must be the transaction signer"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
-CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2241022 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.9.0 TX HASH: 9eXRkxWhkfAu/o47QgtO3+62+RBz7aWXeaz5LcFNVP4= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:"caller must be the transaction signer", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer 
-CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2241022 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.9.0 TX HASH: 9eXRkxWhkfAu/o47QgtO3+62+RBz7aWXeaz5LcFNVP4= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:"caller must be the transaction signer", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer
+CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2241115 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.9.0 TX HASH: qMKdUzSLv80lWYqbaGqaPeH7cUzxmU22wu4pEyOhYsk= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:"caller must be the transaction signer", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer 
+CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2241115 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.9.0 TX HASH: qMKdUzSLv80lWYqbaGqaPeH7cUzxmU22wu4pEyOhYsk= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:"caller must be the transaction signer", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer
 ```
 
 ### BE6 — PASS · A non-crossing call into a crossing function cannot reach the realm
@@ -346,7 +346,7 @@ CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 224102
 *Ran:* `./read.sh gates "# exit: 0" "CASE non-crossing-relay-rejected-by-vm PASS" "no fifth request was created"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 CASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created
 CASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created
@@ -359,7 +359,7 @@ CASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth requ
 *Ran:* `./read.sh gates "zero score=-262144" "positive score=786432" "threshold score=0 class=true" "--- PASS: TestRejectOutOfRange"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 zero score=-262144 class=false
 positive score=786432 class=true
 threshold score=0 class=true
@@ -373,7 +373,7 @@ threshold score=0 class=true
 *Ran:* `./read.sh gates "GATE python-unit PASS" "GATE realm-test PASS" "GATE realm-lint PASS" "GATE offline-fixture PASS" "GATE live-chain-fixture PASS" "GATE evidence-battery PASS" "GATES 6/6"`
 
 ```
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 GATE python-unit PASS
 GATE realm-test PASS
 GATE realm-lint PASS
@@ -400,7 +400,7 @@ worker --prepare accepts the feed it is asked for
 *Ran:* `./read.sh unit "# exit: 0" "test_a_pasted_key_list_is_trimmed" && ./code.sh ../scheduler.py "key.strip()"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_a_pasted_key_list_is_trimmed (test_scheduler.CommandLineTests.test_a_pasted_key_list_is_trimmed) ... ok
 30:    existing = [key.strip() for key in args.existing.split(",") if key.strip()]
@@ -415,7 +415,7 @@ test_a_pasted_key_list_is_trimmed (test_scheduler.CommandLineTests.test_a_pasted
 *Ran:* `./read.sh unit "# exit: 0" "test_both_sides_equality_and_empty"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 ```
@@ -427,7 +427,7 @@ test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both
 *Ran:* `./read.sh unit "# exit: 0" "test_malformed_missing_and_count_mismatch" && ./code.sh ../test_evidence_worker.py "b\"not json\"" "\"count\": 2" "https://example.com"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.test_malformed_missing_and_count_mismatch) ... ok
 57:        for raw in (b"not json", fixture([None]),
@@ -442,7 +442,7 @@ test_malformed_missing_and_count_mismatch (test_evidence_worker.EvidenceTests.te
 *Ran:* `./read.sh unit "# exit: 0" "test_stale_future_and_outside_window" && ./code.sh ../test_evidence_worker.py "MAX_AGE_MS" "+ 60001" "86_400_001"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_stale_future_and_outside_window (test_evidence_worker.EvidenceTests.test_stale_future_and_outside_window) ... ok
 64:        bad = [fixture([5.5], NOW - worker.MAX_AGE_MS - 1),
@@ -457,7 +457,7 @@ test_stale_future_and_outside_window (test_evidence_worker.EvidenceTests.test_st
 *Ran:* `./read.sh unit "# exit: 0" "test_source_allowlist" && ./code.sh ../test_evidence_worker.py "example.com/feed.json" "worker.SOURCE] * 4" "parse_sources(worker.SOURCE + \",\" + worker.SOURCE_M25)"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_source_allowlist (test_evidence_worker.EvidenceTests.test_source_allowlist) ... ok
 75:            worker.validate_source(fixture([5.5]), "https://example.com/feed.json", NOW)
@@ -472,7 +472,7 @@ test_source_allowlist (test_evidence_worker.EvidenceTests.test_source_allowlist)
 *Ran:* `./read.sh unit "# exit: 0" "test_prompt_and_snapshot_bindings" && ./code.sh ../evidence_worker.py "prompt hash mismatch"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_prompt_and_snapshot_bindings (test_evidence_worker.EvidenceTests.test_prompt_and_snapshot_bindings) ... ok
 306:        raise EvidenceError("prompt hash mismatch")
@@ -485,7 +485,7 @@ test_prompt_and_snapshot_bindings (test_evidence_worker.EvidenceTests.test_promp
 *Ran:* `./read.sh unit "# exit: 0" "test_failures_never_submit" && ./code.sh ../test_evidence_worker.py "\"outcome\": \"timeout\"" "provider_error" "\"outcome\": \"refusal\"" "invalid JSON" "citations=[]" "\"S9\"" "mag 9.9" "\"abc\"" "assertEqual(calls, [])"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
 101:            {"outcome": "timeout"}, {"outcome": "provider_error"}, {"outcome": "refusal"},
@@ -506,7 +506,7 @@ test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_nev
 *Ran:* `./read.sh unit "# exit: 0" "test_mismatch_is_recorded_not_rewritten"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_mismatch_is_recorded_not_rewritten (test_evidence_worker.EvidenceTests.test_mismatch_is_recorded_not_rewritten) ... ok
 ```
@@ -518,7 +518,7 @@ test_mismatch_is_recorded_not_rewritten (test_evidence_worker.EvidenceTests.test
 *Ran:* `./read.sh unit "# exit: 0" "test_multi_source_decision_and_citations" && ./code.sh ../test_evidence_worker.py "[\"S1\", \"S2\"]"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_multi_source_decision_and_citations (test_evidence_worker.EvidenceTests.test_multi_source_decision_and_citations) ... ok
 144:        self.assertEqual([item["id"] for item in items], ["S1", "S2"])
@@ -567,7 +567,7 @@ quote anchoring: 4/4 as the criteria require
 *Ran:* `./read.sh unit "# exit: 0" "test_a_quote_belongs_to_the_source_it_cites" && ./code.sh ../test_evidence_worker.py "assertEqual(crossed[\"outcome\"], \"invalid_model_answer\")"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 201:        self.assertEqual(crossed["outcome"], "invalid_model_answer")
@@ -580,7 +580,7 @@ test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests
 *Ran:* `./read.sh unit "# exit: 0" "test_one_threshold_reaches_the_clause_the_prompt_and_the_decision" && ./code.sh ../evidence_worker.py 'THRESHOLD = Decimal("5.5")' 'of magnitude " + str(THRESHOLD) + " or greater.'`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_one_threshold_reaches_the_clause_the_prompt_and_the_decision (test_evidence_worker.ThresholdAndModelTests.test_one_threshold_reaches_the_clause_the_prompt_and_the_decision) ... ok
 26:THRESHOLD = Decimal("5.5")
@@ -594,7 +594,7 @@ test_one_threshold_reaches_the_clause_the_prompt_and_the_decision (test_evidence
 *Ran:* `./read.sh unit "# exit: 0" "test_a_realm_that_renders_another_model_is_refused" && ./code.sh ../evidence_worker.py "unexpected model"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_a_realm_that_renders_another_model_is_refused (test_evidence_worker.ThresholdAndModelTests.test_a_realm_that_renders_another_model_is_refused) ... ok
 264:        raise EvidenceError("unexpected model")
@@ -607,7 +607,7 @@ test_a_realm_that_renders_another_model_is_refused (test_evidence_worker.Thresho
 *Ran:* `./read.sh unit "# exit: 0" "test_the_worker_can_be_pointed_at_a_named_job" && ./code.sh ../evidence_worker.py "--id needs a value"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_the_worker_can_be_pointed_at_a_named_job (test_evidence_worker.JobTargetTests.test_the_worker_can_be_pointed_at_a_named_job) ... ok
 336:        raise EvidenceError("--id needs a value")
@@ -622,7 +622,7 @@ test_the_worker_can_be_pointed_at_a_named_job (test_evidence_worker.JobTargetTes
 *Ran:* `./read.sh setup-check "# exit: 0" "gno-src at fc88fda087bf" "gno version: v1.9.0" && ./code.sh ../setup.py "checksum mismatch"`
 
 ```
-read reads/setup-check.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/setup-check.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 ok       gno-src at fc88fda087bf
 ok       gno version: v1.9.0
@@ -637,7 +637,7 @@ ok       gno version: v1.9.0
 
 ```
 17:GATES = [
-read reads/gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 GATES 6/6
 ```
 
@@ -648,10 +648,10 @@ GATES 6/6
 *Ran:* `./read.sh rebuild-gates "# exit: 0" "GATES 6/6" && ./read.sh container-check "# exit: 0" "container gate current"`
 
 ```
-read reads/rebuild-gates.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/rebuild-gates.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 GATES 6/6
-read reads/container-check.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/container-check.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 container gate current at a748797ff8fc856d717fa58247cd1c7d6087233d: two projects at GATES 4/4, one acceptance and one named rejection, toolkit unchanged since
 ```
@@ -663,7 +663,7 @@ container gate current at a748797ff8fc856d717fa58247cd1c7d6087233d: two projects
 *Ran:* `./read.sh rebuild-setup "# exit: 0" && ./code.sh ../setup.py "sha256(partial)" "checksum mismatch"`
 
 ```
-read reads/rebuild-setup.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/rebuild-setup.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 74:    actual = sha256(partial)
 77:        raise SetupError(f"checksum mismatch for {destination.name}: got {actual}")
@@ -688,9 +688,9 @@ tracked files matching a credential shape (scanner excluded): 0
 *Ran:* `./artefact.sh`
 
 ```
-recomputed sha256(product tree, eval/ excluded) = 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9
-recorded artefact_sha256                       = 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9
-the graded tree is this tree; it was collected at commit a748797ff8fc856d717fa58247cd1c7d6087233d, HEAD is a748797ff8fc856d717fa58247cd1c7d6087233d
+recomputed sha256(product tree, eval/ excluded) = 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92
+recorded artefact_sha256                       = 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92
+the graded tree is this tree; it was collected at commit 24499bb4ccd799f110b312b475519ed6c6c41e1a, HEAD is 24499bb4ccd799f110b312b475519ed6c6c41e1a
 ```
 
 ### RB7 — PASS · A toolchain checkout interrupted before its first commit is recoverable, not fatal
@@ -700,7 +700,7 @@ the graded tree is this tree; it was collected at commit a748797ff8fc856d717fa58
 *Ran:* `./read.sh unit "# exit: 0" "test_no_repository_is_none" "test_a_repository_without_head_is_none_not_an_exception" && ./code.sh ../setup.py "return None"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_no_repository_is_none (test_setup.SourceHeadTests.test_no_repository_is_none) ... ok
 test_a_repository_without_head_is_none_not_an_exception (test_setup.SourceHeadTests.test_a_repository_without_head_is_none_not_an_exception) ... ok
@@ -751,7 +751,7 @@ func Fulfill(cur realm, requestID int, digests string, generatedMillis string, p
 *Ran:* `./code.sh ../README.md "Request(cur, key, sources, fulfiller, deadlineBlocks)"`
 
 ```
-207:- `Request(cur, key, sources, fulfiller, deadlineBlocks)` records the signer as requester and
+210:- `Request(cur, key, sources, fulfiller, deadlineBlocks)` records the signer as requester and
 ```
 
 ### CL4 — PASS · The README states the limits rather than only the capability
@@ -761,8 +761,8 @@ func Fulfill(cur realm, requestID int, digests string, generatedMillis string, p
 *Ran:* `./code.sh ../README.md "does not prove" "unauthenticated"`
 
 ```
-156:A present signature, digest or quote does not prove the thing a reader might want: a quote shows
-158:is true, current or complete; and the worker that checks it is unauthenticated. Each capability
+159:A present signature, digest or quote does not prove the thing a reader might want: a quote shows
+161:is true, current or complete; and the worker that checks it is unauthenticated. Each capability
 ```
 
 ### CL5 — PASS · Each round left a report and a handoff, and the handoff closes with state, next action and open decisions
@@ -803,6 +803,7 @@ ok: 2026-12-16-publication.md 5816 bytes
 ok: 2026-12-16-review-findings-closed.md 6151 bytes
 ok: 2026-12-16-tee-attestation-spike.md 4994 bytes
 ok: 2026-12-16-wider-rubric.md 7457 bytes
+ok: 2026-12-17-deferred-media-evidence.md 2523 bytes
 ok: 2026-12-17-m10-release.md 4381 bytes
 ok: 2026-12-17-m11-deploy-to-onyx.md 4769 bytes
 ok: 2026-12-17-m2-job-registry.md 5174 bytes
@@ -928,7 +929,7 @@ amendments 10, underspecified 0
 *Ran:* `./claims.sh relay-label`
 
 ```
-README: 152:**authorized relay**, not an attested one: its signature proves which key submitted a result, not
+README: 155:**authorized relay**, not an attested one: its signature proves which key submitted a result, not
 TRUST:  91:**authorized relay**: its signature says which key submitted a result, not which
 no tracked file claims TEE execution
 ```
@@ -940,11 +941,11 @@ no tracked file claims TEE execution
 *Ran:* `./read.sh demo "===== 5. a rejected case leaves a bundle you can replay" "GATES 4/4" "CASES 26/26" "bundle: "`
 
 ```
-read reads/demo.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/demo.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 ===== 5. a rejected case leaves a bundle you can replay
 GATES 4/4
 CASES 26/26
-replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T203647Z-chain.json
+replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T204710Z-chain.json
 ```
 
 ### CL11 — PASS · The deployment the page claims is the deployment that exists: the chain, the package paths, the heights, the transaction hashes and the jobs run on it come from the broadcast and are committed as a record anyone can look up
@@ -954,7 +955,7 @@ replay bundle: /tmp/realm-demo/broken/.realm/bundles/20261217T203647Z-chain.json
 *Ran:* `./read.sh onyx "CHECK record PASS" "CHECK page PASS" "CHECK caveat PASS" "CHECK readme PASS" "CHECK job PASS" "CHECK refusal PASS" "ONYX 6/6"`
 
 ```
-read reads/onyx.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/onyx.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 CHECK record PASS: onyx-1 gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement in 3 transactions: 1931594, 1931607, 1931615
 CHECK page PASS: the page names the package paths and every transaction hash
 CHECK caveat PASS: the page no longer says it is undeployed
@@ -962,6 +963,21 @@ CHECK readme PASS: the README names the deployed package path
 CHECK job PASS: job 2 was opened by g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff, accepted at observed 42 and closed at height 1932173
 CHECK refusal PASS: an address that was not the named fulfiller was refused on chain with "unauthorized fulfiller"
 ONYX 6/6
+```
+
+### DM2 — PASS · The demo is recorded, and the recording is the run's own output rather than an animation drawn from the transcript
+
+*Observed by:* eval/record_demo.py drives demo/run.sh in a terminal at a fixed size and captures the pane as it prints; eval/recording.py checks the file the README links and says plainly that no check here can watch it
+*Threshold:* the read shows RECORDING 4/4: an mp4 of at least twenty seconds and fifty kilobytes with more than a hundred encoded frames, a poster still taken from it, and a README that links both
+*Ran:* `./read.sh recording "CHECK video PASS" "CHECK frames PASS" "CHECK poster PASS" "CHECK linked PASS" "RECORDING 4/4"`
+
+```
+read reads/recording.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
+CHECK video PASS: demo/demo.mp4 is 225 KB and 33.1s long
+CHECK frames PASS: 331 encoded frames
+CHECK poster PASS: demo/demo.poster.png is 96 KB
+CHECK linked PASS: the README links demo/demo.mp4 and eval/record_demo.py can reproduce it
+RECORDING 4/4
 ```
 
 ## toolkit
@@ -973,7 +989,7 @@ ONYX 6/6
 *Ran:* `./read.sh unit "# exit: 0" "test_the_shipped_manifest_is_valid" "test_transaction_authority_is_refused" "test_drifted_sources_exit_three"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_the_shipped_manifest_is_valid (test_toolkit.CapsuleTests.test_the_shipped_manifest_is_valid) ... ok
 test_transaction_authority_is_refused (test_toolkit.CapsuleTests.test_transaction_authority_is_refused) ... ok
@@ -988,14 +1004,14 @@ test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_e
 
 ```
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.66s)
-GATE unit    PASS (exit 0, 1.64s)
-GATE chain   PASS (exit 0, 5.03s)
+GATE lint    PASS (exit 0, 1.56s)
+GATE unit    PASS (exit 0, 1.32s)
+GATE chain   PASS (exit 0, 4.64s)
 GATES 4/4
-GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.63s)
-GATE unit    PASS (exit 0, 1.42s)
-GATE chain   PASS (exit 0, 5.04s)
+GATE format  PASS (exit 0, 0.04s)
+GATE lint    PASS (exit 0, 1.6s)
+GATE unit    PASS (exit 0, 1.36s)
+GATE chain   PASS (exit 0, 4.68s)
 GATES 4/4
 two scaffolded projects, the second named service-agreement, each reached GATES 4/4
 ```
@@ -1009,7 +1025,7 @@ two scaffolded projects, the second named service-agreement, each reached GATES 
 ```
 ok   gno version     gno version: v1.9.0
 ok   port free       127.0.0.1:36658
-FAIL toolchain       not provisioned at /tmp/realm-toolkit-JAUL3b/empty-home/toolchain/gno-v1.9.0
+FAIL toolchain       not provisioned at /tmp/realm-toolkit-MMZmqm/empty-home/toolchain/gno-v1.9.0
 doctor: exit 0 with the toolchain, exit 3 without it
 ```
 
@@ -1024,7 +1040,7 @@ doctor: exit 0 with the toolchain, exit 3 without it
   "note": "a valid manifest is not an authorization: nothing was installed or run"
 {
   "ok": false,
-  "manifest": "/tmp/realm-toolkit-4UVRXZ/tampered.json",
+  "manifest": "/tmp/realm-toolkit-CExWgH/tampered.json",
   "problems": [
     "a capsule may not hold transaction authority (capabilities.chain.transaction_authority=True)"
   ]
@@ -1101,7 +1117,7 @@ EVAL 4/4
 *Ran:* `./read.sh unit "# exit: 0" "test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak" "test_an_empty_project_scores_zero" "test_strict_makes_an_unanswered_criterion_fail_the_run"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak (test_toolkit.EvalHarnessTests.test_a_silent_check_cannot_pass_and_stale_reads_do_not_leak) ... ok
 test_an_empty_project_scores_zero (test_toolkit.EvalHarnessTests.test_an_empty_project_scores_zero) ... ok
@@ -1146,7 +1162,7 @@ POD 4/4
 *Ran:* `./read.sh skills "SKILLS 12/12" "long-running-jobs: examples and quotes agree" "financial-invariants: examples and quotes agree"`
 
 ```
-read reads/skills.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/skills.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 SKILLS 12/12
 long-running-jobs: examples and quotes agree
 financial-invariants: examples and quotes agree
@@ -1176,11 +1192,11 @@ PROJECTION 6/6
 *Ran:* `./read.sh runner-contract "# exit: 0" "RUNNER 7/7" "case silent-pass    PASS" "child still holding port" "a fail cannot be adjudicated" "exit 3, void True"`
 
 ```
-read reads/runner-contract.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/runner-contract.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 RUNNER 7/7
 case silent-pass    PASS  exit 1, [('C1', 'fail')], reason: pass refused: the check produced no read, an
-case timeout        PASS  verdict blocked, child still holding port 36047: False
+case timeout        PASS  verdict blocked, child still holding port 41523: False
 case adjudication   PASS  blocked -> pass applied ['C1']; fail refused: a fail cannot be adjudicated; only needs-human
 case health-gate    PASS  exit 3, void True, reason: health gate failed: the check exited 1 — python 3.11
 ```
@@ -1192,7 +1208,7 @@ case health-gate    PASS  exit 3, void True, reason: health gate failed: the che
 *Ran:* `./read.sh deploy "CASE plan PASS" "CASE dry-run PASS" "CASE no-key PASS" "CASE broadcast PASS" "CASE render PASS" "DEPLOY 5/5" "REALM_MAINNET_OK"`
 
 ```
-read reads/deploy.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/deploy.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 CASE plan PASS: order evidence -> schedule -> agreement, estimate 1200100ugnot
 CASE dry-run PASS: no transactions, 3 commands printed, stage kept
 CASE no-key PASS: a mainnet broadcast needs REALM_MAINNET_OK=1 in the environment; the deploy path is exercised on the testnet f
@@ -1211,7 +1227,7 @@ CASE no-key PASS: a mainnet broadcast needs REALM_MAINNET_OK=1 in the environmen
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestBalancesEqualTheJournalAfterEveryPosting"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
 ```
@@ -1223,7 +1239,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestDuplicateKeyIsRefused"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestDuplicateKeyIsRefused (0.00s)
 ```
@@ -1235,7 +1251,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestTransferRefusesInsufficientBalance"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestTransferRefusesInsufficientBalance (0.00s)
 ```
@@ -1247,7 +1263,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestWithdrawCannotGoNegative"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestWithdrawCannotGoNegative (0.00s)
 ```
@@ -1259,7 +1275,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestOnlyTheControllerCanMoveAnAccount"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestOnlyTheControllerCanMoveAnAccount (0.00s)
 ```
@@ -1271,7 +1287,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestRenderShowsTotalsAndOneAccountsJournal"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestRenderShowsTotalsAndOneAccountsJournal (0.00s)
 ```
@@ -1283,7 +1299,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "# exit: 0" "--- PASS: TestMemoCannotForgeARow"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestMemoCannotForgeARow (0.00s)
 ```
@@ -1295,7 +1311,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestP3RequestRecordsWhatWasPromised" "--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne" "--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestP3RequestRecordsWhatWasPromised (0.00s)
 --- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne (0.00s)
 --- PASS: TestP5ReusedKeyForADifferentAmountIsRefused (0.00s)
@@ -1308,7 +1324,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestP8SettlementPostsOnePairAndPays" "--- PASS: TestP9DoubleSubmissionSettlesOnce"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestP8SettlementPostsOnePairAndPays (0.00s)
 --- PASS: TestP9DoubleSubmissionSettlesOnce (0.00s)
 ```
@@ -1320,7 +1336,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestP10LatePaymentIsExpiredNotPaid"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestP10LatePaymentIsExpiredNotPaid (0.00s)
 ```
 
@@ -1331,7 +1347,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestP1PayerIsAuthorizedOnce" "--- PASS: TestP2StrangerCannotRequestAPayout" "--- PASS: TestP7OnlyThePayeeSettles"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestP1PayerIsAuthorizedOnce (0.00s)
 --- PASS: TestP2StrangerCannotRequestAPayout (0.00s)
 --- PASS: TestP7OnlyThePayeeSettles (0.00s)
@@ -1344,7 +1360,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "reconcile payments=" "unpaired=0"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 reconcile payments=12 paid=4 legs=8 unpaired=0
 reconcile payments=12 paid=4 legs=8 unpaired=0
 ```
@@ -1356,7 +1372,7 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 *Ran:* `./read.sh ledger "--- PASS: TestE1CommitMovesMoneyIntoTheEscrow" "--- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending" "--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
 --- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.00s)
 --- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.00s)
@@ -1369,7 +1385,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestE4StrangerCannotDispute" "--- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestE4StrangerCannotDispute (0.00s)
 --- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute (0.00s)
 ```
@@ -1381,7 +1397,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.00s)
 ```
 
@@ -1392,7 +1408,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh ledger "--- PASS: TestT1BudgetRefusesBeforeApprovalIsSought" "--- PASS: TestT2OnlyAnApproverApproves" "--- PASS: TestT3ApprovedProposalSettlesOnce" "--- PASS: TestT4RevokedApprovalCannotSettle"`
 
 ```
-read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/ledger.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestT1BudgetRefusesBeforeApprovalIsSought (0.00s)
 --- PASS: TestT2OnlyAnApproverApproves (0.00s)
 --- PASS: TestT3ApprovedProposalSettlesOnce (0.00s)
@@ -1406,7 +1422,7 @@ read reads/ledger.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a86
 *Ran:* `./read.sh finance-battery "FINANCE 6/6"`
 
 ```
-read reads/finance-battery.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/finance-battery.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 FINANCE 6/6
 ```
 
@@ -1419,7 +1435,7 @@ FINANCE 6/6
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID" "--- PASS: TestJ2UnknownDeadlineIsRefused" "--- PASS: TestJ3RequesterKindIsRecordedNotInferred"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ1RequestRecordsRequesterAndReturnsNewID (0.00s)
 --- PASS: TestJ2UnknownDeadlineIsRefused (0.00s)
@@ -1433,7 +1449,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ4IdempotencyKeyIsScopedToTheRequester (0.00s)
 ```
@@ -1445,7 +1461,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil" "--- PASS: TestJ16AuthorityIsCheckedBeforeState"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ6OnlyTheNamedFulfillerMayFulfil (0.00s)
 --- PASS: TestJ16AuthorityIsCheckedBeforeState (0.00s)
@@ -1458,7 +1474,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ7AJobIsFulfilledOnce" "--- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned" "--- PASS: TestJ14OneJobReadsBackWhole"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ7AJobIsFulfilledOnce (0.00s)
 --- PASS: TestJ10ThePayloadDigestIsOpaqueAndReturned (0.00s)
@@ -1472,7 +1488,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused" "--- PASS: TestJ9AFulfilOfATerminalJobNamesItsState" "--- PASS: TestJ13TerminalStatesDoNotTransition"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ8AFulfilAfterTheDeadlineIsRefused (0.00s)
 --- PASS: TestJ9AFulfilOfATerminalJobNamesItsState (0.00s)
@@ -1486,7 +1502,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending" "--- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ11CancelIsTheRequestersAndOnlyOnPending (0.00s)
 --- PASS: TestJ12ExpiryNeedsTheDeadlineToHavePassed (0.00s)
@@ -1499,7 +1515,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh jobs "# exit: 0" "--- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob"`
 
 ```
-read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/jobs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestJ15AnUnknownJobIsARefusalNotAnEmptyJob (0.00s)
 ```
@@ -1512,7 +1528,7 @@ read reads/jobs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 
 ```
 9:	jobrepo "gno.land/p/realm-ai-lab/jobs"
-read reads/realm.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/realm.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
 --- PASS: TestAuthorizationAndLifecycle (0.02s)
 --- PASS: TestSourceCannotForgeAFieldLine (0.00s)
@@ -1535,7 +1551,7 @@ read reads/realm.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866
 *Ran:* `./read.sh unit "test_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests.test_killed_worker_restarts_to_exactly_one_completion) ... ok"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests.test_killed_worker_restarts_to_exactly_one_completion) ... ok
 ```
 
@@ -1546,7 +1562,7 @@ test_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests
 *Ran:* `./read.sh unit "test_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_result_is_refused_by_the_worker) ... ok"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_result_is_refused_by_the_worker) ... ok
 ```
 
@@ -1557,7 +1573,7 @@ test_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_r
 *Ran:* `./read.sh unit "test_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runners_leave_one_completion) ... ok"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runners_leave_one_completion) ... ok
 ```
 
@@ -1568,7 +1584,7 @@ test_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runner
 *Ran:* `./read.sh keeper "due=29955578 action=request missed=3" "missed_window=29955577 nothing was submitted for it"`
 
 ```
-read reads/keeper.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/keeper.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 due=29955578 action=request missed=3
 missed_window=29955577 nothing was submitted for it
 ```
@@ -1580,7 +1596,7 @@ missed_window=29955577 nothing was submitted for it
 *Ran:* `./read.sh skills "long-running-jobs: examples and quotes agree"`
 
 ```
-read reads/skills.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/skills.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 long-running-jobs: examples and quotes agree
 ```
 
@@ -1591,9 +1607,9 @@ long-running-jobs: examples and quotes agree
 *Ran:* `./read.sh compose "# exit: 0" "--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority"`
 
 ```
-read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/compose.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 # exit: 0
---- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority (0.00s)
+--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority (0.01s)
 ```
 
 ### RJ16 — PASS · Job to job: the second request can be refused without reverting the first, because the refusal is returned as a value rather than raised
@@ -1603,7 +1619,7 @@ read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a8
 *Ran:* `./read.sh compose "--- PASS: TestC2RefusedChildLeavesTheParentStanding"`
 
 ```
-read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/compose.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestC2RefusedChildLeavesTheParentStanding (0.00s)
 ```
 
@@ -1614,7 +1630,7 @@ read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a8
 *Ran:* `./read.sh compose "--- PASS: TestC4SignerAuthorityCannotCross"`
 
 ```
-read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/compose.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestC4SignerAuthorityCannotCross (0.00s)
 ```
 
@@ -1625,7 +1641,7 @@ read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a8
 *Ran:* `./read.sh compose "--- PASS: TestC3OnlyAUserMayStartAComposition" "--- PASS: TestC5KeyAvailabilityIsReadableButInert"`
 
 ```
-read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/compose.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestC3OnlyAUserMayStartAComposition (0.00s)
 --- PASS: TestC5KeyAvailabilityIsReadableButInert (0.00s)
 ```
@@ -1639,7 +1655,7 @@ read reads/compose.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a8
 *Ran:* `./read.sh unit "test_a_complete_model_policy_validates" "test_model_policy_values_outside_the_limits_are_refused" "test_a_bare_model_capability_is_refused"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_a_complete_model_policy_validates (test_toolkit.CapsuleTests.test_a_complete_model_policy_validates) ... ok
 test_model_policy_values_outside_the_limits_are_refused (test_toolkit.CapsuleTests.test_model_policy_values_outside_the_limits_are_refused) ... ok
 test_a_bare_model_capability_is_refused (test_toolkit.CapsuleTests.test_a_bare_model_capability_is_refused) ... ok
@@ -1652,7 +1668,7 @@ test_a_bare_model_capability_is_refused (test_toolkit.CapsuleTests.test_a_bare_m
 *Ran:* `./read.sh unit "test_a_refusal_is_terminal_for_the_envelope"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_a_refusal_is_terminal_for_the_envelope (test_toolkit.EnvelopePodTests.test_a_refusal_is_terminal_for_the_envelope) ... ok
 ```
 
@@ -1663,7 +1679,7 @@ test_a_refusal_is_terminal_for_the_envelope (test_toolkit.EnvelopePodTests.test_
 *Ran:* `./read.sh unit "test_a_binding_names_the_input_and_the_policy" "test_a_binding_from_the_wrong_capsule_is_refused"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_a_binding_names_the_input_and_the_policy (test_toolkit.EnvelopePodTests.test_a_binding_names_the_input_and_the_policy) ... ok
 test_a_binding_from_the_wrong_capsule_is_refused (test_toolkit.EnvelopePodTests.test_a_binding_from_the_wrong_capsule_is_refused) ... ok
 ```
@@ -1675,7 +1691,7 @@ test_a_binding_from_the_wrong_capsule_is_refused (test_toolkit.EnvelopePodTests.
 *Ran:* `./read.sh unit "test_an_ai_result_without_citations_cannot_bind" "test_a_binding_whose_citations_were_edited_is_refused"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_an_ai_result_without_citations_cannot_bind (test_toolkit.EnvelopePodTests.test_an_ai_result_without_citations_cannot_bind) ... ok
 test_a_binding_whose_citations_were_edited_is_refused (test_toolkit.EnvelopePodTests.test_a_binding_whose_citations_were_edited_is_refused) ... ok
 ```
@@ -1687,7 +1703,7 @@ test_a_binding_whose_citations_were_edited_is_refused (test_toolkit.EnvelopePodT
 *Ran:* `./read.sh unit "test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok
 ```
 
@@ -1698,7 +1714,7 @@ test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.Env
 *Ran:* `./read.sh unit "test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.EnvelopePodTests.test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call) ... ok
 ```
 
@@ -1709,7 +1725,7 @@ test_the_scoped_mcp_demo_shows_one_allowed_and_one_denied_call (test_toolkit.Env
 *Ran:* `./read.sh unit "test_container_mode_enforces_what_it_says_and_claims_nothing_more"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_container_mode_enforces_what_it_says_and_claims_nothing_more (test_toolkit.EnvelopePodTests.test_container_mode_enforces_what_it_says_and_claims_nothing_more) ... ok
 ```
 
@@ -1720,7 +1736,7 @@ test_container_mode_enforces_what_it_says_and_claims_nothing_more (test_toolkit.
 *Ran:* `./read.sh unit "test_container_mode_stops_a_write_and_a_connection" "test_an_unknown_mode_is_refused"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_container_mode_stops_a_write_and_a_connection (test_toolkit.EnvelopePodTests.test_container_mode_stops_a_write_and_a_connection) ... ok
 test_an_unknown_mode_is_refused (test_toolkit.EnvelopePodTests.test_an_unknown_mode_is_refused) ... ok
 ```
@@ -1732,7 +1748,7 @@ test_an_unknown_mode_is_refused (test_toolkit.EnvelopePodTests.test_an_unknown_m
 *Ran:* `./read.sh unit "test_broker_only_mode_removes_the_network_and_process_doors"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_broker_only_mode_removes_the_network_and_process_doors (test_toolkit.EnvelopePodTests.test_broker_only_mode_removes_the_network_and_process_doors) ... ok
 ```
 
@@ -1743,7 +1759,7 @@ test_broker_only_mode_removes_the_network_and_process_doors (test_toolkit.Envelo
 *Ran:* `./read.sh unit "test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close (test_toolkit.EnvelopePodTests.test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close) ... ok
 ```
 
@@ -1756,7 +1772,7 @@ test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close (test_t
 *Ran:* `./read.sh libs "--- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided" "--- PASS: TestG5RevocationWinsOverExpiry" "--- PASS: TestG6RevokingTwiceIsRefused"`
 
 ```
-read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/libs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided (0.00s)
 --- PASS: TestG5RevocationWinsOverExpiry (0.00s)
 --- PASS: TestG6RevokingTwiceIsRefused (0.00s)
@@ -1769,7 +1785,7 @@ read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh libs "--- PASS: TestA2AnOutsiderIsRefused" "--- PASS: TestA3AProposerNotNamedCannotSelfApprove" "--- PASS: TestA4OneApprovalIsNotEnough" "--- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal"`
 
 ```
-read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/libs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestA2AnOutsiderIsRefused (0.00s)
 --- PASS: TestA3AProposerNotNamedCannotSelfApprove (0.00s)
 --- PASS: TestA4OneApprovalIsNotEnough (0.00s)
@@ -1783,7 +1799,7 @@ read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh libs "--- PASS: TestS3FireRefusesEarlyAndTwice" "--- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue" "--- PASS: TestS5TheMessageCarriesTheNumber"`
 
 ```
-read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/libs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestS3FireRefusesEarlyAndTwice (0.00s)
 --- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue (0.00s)
 --- PASS: TestS5TheMessageCarriesTheNumber (0.00s)
@@ -1796,7 +1812,7 @@ read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh libs "--- PASS: TestD2OnlyTheAdjudicatorResolves" "--- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor" "--- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding"`
 
 ```
-read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/libs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestD2OnlyTheAdjudicatorResolves (0.00s)
 --- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor (0.00s)
 --- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding (0.00s)
@@ -1809,7 +1825,7 @@ read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh libs "--- PASS: TestE1ADigestHasOneShape" "--- PASS: TestE2ADecisionClaimCannotBeSilent" "--- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth"`
 
 ```
-read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/libs.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 --- PASS: TestE1ADigestHasOneShape (0.00s)
 --- PASS: TestE2ADecisionClaimCannotBeSilent (0.00s)
 --- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth (0.00s)
@@ -1822,7 +1838,7 @@ read reads/libs.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866c
 *Ran:* `./read.sh tracked "TRACKED 13/13" "TEMPLATES 14/14"`
 
 ```
-read reads/tracked.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/tracked.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 TRACKED 13/13
 TEMPLATES 14/14
 ```
@@ -1834,11 +1850,11 @@ TEMPLATES 14/14
 *Ran:* `./read.sh unit "test_the_scaffold_ships_the_libraries_the_pattern_uses"`
 
 ```
-read reads/unit.txt from artefact 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9 (collected at a748797ff8fc856d717fa58247cd1c7d6087233d)
+read reads/unit.txt from artefact 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92 (collected at 24499bb4ccd799f110b312b475519ed6c6c41e1a)
 test_the_scaffold_ships_the_libraries_the_pattern_uses (test_toolkit.EnvelopePodTests.test_the_scaffold_ships_the_libraries_the_pattern_uses) ... ok
 ```
 
 ## Verdict counts
 
-pass 128 · fail 0 · blocked 0 · needs-human 0
+pass 129 · fail 0 · blocked 0 · needs-human 0
 

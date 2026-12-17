@@ -1,10 +1,10 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9
-# commit: a748797ff8fc856d717fa58247cd1c7d6087233d
+# artefact: 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92
+# commit: 24499bb4ccd799f110b312b475519ed6c6c41e1a
 # exit: 0
-# seconds: 1.4
+# seconds: 1.6
 === RUN   TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority
---- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority (0.00s)
+--- PASS: TestC1ComposedPairIsCreatedOnTheRealmsOwnAuthority (0.01s)
 --- GAS:  3110946
 === RUN   TestC2RefusedChildLeavesTheParentStanding
 --- PASS: TestC2RefusedChildLeavesTheParentStanding (0.00s)
@@ -18,4 +18,4 @@
 === RUN   TestC5KeyAvailabilityIsReadableButInert
 --- PASS: TestC5KeyAvailabilityIsReadableButInert (0.00s)
 --- GAS:  2566792
-ok      . 	1.31s
+ok      . 	1.54s

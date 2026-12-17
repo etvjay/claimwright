@@ -1,8 +1,8 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: 2f5c7fba7dadf248a8a0de02b28d89532fc5f60c5a866cb3715d4104445a9da9
-# commit: a748797ff8fc856d717fa58247cd1c7d6087233d
+# artefact: 388c2afc171a450d75c50290b41d8ffa9c3d78467dc87ec4ea5d12dde25aca92
+# commit: 24499bb4ccd799f110b312b475519ed6c6c41e1a
 # exit: 0
-# seconds: 1.8
+# seconds: 1.6
 === RUN   TestFinanceBattery
 FINANCE 6/6
 --- PASS: TestFinanceBattery (0.01s)
@@ -119,4 +119,4 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.71s
+ok      . 	1.55s
