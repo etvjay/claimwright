@@ -153,6 +153,8 @@ def main(argv):
     # the toolkit criterion and the realm-job criterion that names the long-running-jobs skill.
     # The five libraries answer "what does this refuse" one package at a time; the gate says PASS
     # for all of them but never names the refusals a reader is being asked to believe.
+    # A package can pass here and be absent from a clone: git, not the filesystem, is the authority.
+    codes.append(run("tracked", [sys.executable, os.path.join(EVAL, "tracked.py")]))
     codes.append(run("libs", ["sh", os.path.join(EVAL, "libs.sh")], timeout=1800))
     codes.append(run("skills", ["sh", os.path.join(EVAL, "skills.sh")], timeout=1200))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
