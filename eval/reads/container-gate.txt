@@ -1,8 +1,8 @@
 # command: sh eval/container/reproduce.sh
-# commit: 6bfeff1623a434ae8b883e29c63730a8efe28b6d
+# commit: 239c4a919243141bf7e06073765e8f2b51ee37c0
 # exit: 0
-# seconds: 25
-# image: sha256:04868b9686cc2c526cf9985b2c6efe4bce2f679bf8f09b75e3774f0056340fd7
+# seconds: 24
+# image: sha256:11b9916d58b2b4e525ac7614a2df8c5034a97a020615bada2e7ef66b7ac85412
 
 == environment
 container: yes
@@ -12,7 +12,7 @@ git: git version 2.39.5
 user: root uid=0
 
 == clone
-head: 6bfeff1623a434ae8b883e29c63730a8efe28b6d
+head: 239c4a919243141bf7e06073765e8f2b51ee37c0
 tracked changes in clone: 0
 toolchain in clone: absent
 realm home before provision: absent
@@ -56,9 +56,9 @@ service-agreement init exit: 0
 == test
 agreement test exit: 0
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.67s)
-GATE unit    PASS (exit 0, 1.94s)
-GATE chain   PASS (exit 0, 4.61s)
+GATE lint    PASS (exit 0, 1.72s)
+GATE unit    PASS (exit 0, 1.33s)
+GATE chain   PASS (exit 0, 4.63s)
 GATES 4/4
 agreement doctor exit: 0
 ok   gno_linux_amd64 8fd0cb38dee165891aceeb225c65d97d5ffdb4424109854472f07e45e4175d92
@@ -68,8 +68,8 @@ ok   project         /work/agreement (gno.land/r/agreement/agreement)
 ok   keybase mode    /work/agreement/.realm/keybase 0o700
 service-agreement test exit: 0
 GATE format  PASS (exit 0, 0.05s)
-GATE lint    PASS (exit 0, 1.64s)
-GATE unit    PASS (exit 0, 1.34s)
+GATE lint    PASS (exit 0, 1.63s)
+GATE unit    PASS (exit 0, 1.26s)
 GATE chain   PASS (exit 0, 4.57s)
 GATES 4/4
 service-agreement doctor exit: 0
