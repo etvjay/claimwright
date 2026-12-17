@@ -70,13 +70,29 @@ that writes to `/etc` and reads `Read-only file system` off stderr is evidence.
 - **Refusal.** The criterion fails if any `not_enforced` list drops attestation, because that is how
   a claim would be made without anyone deciding to make it.
 
+## D7 — A third mode removes the doors inside the container
+
+- **Statement.** `--mode broker-only` runs the entry point through `broker_runner.py` in an image
+  whose base is pinned by digest. `import socket` and `import subprocess` raise ImportError naming the
+  runner; `os.system` raises OSError naming it; `from realm import tools` still works, because the
+  broker is the one door that stays open.
+- **Read.** `test_broker_only_mode_removes_the_network_and_process_doors` reads
+  `socket is blocked by the broker-only runner` and `os.system is blocked by the broker-only runner`
+  off the worker's stderr; `test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close`
+  reads `tools 2` off its stdout and the mode's own lists from the result.
+- **Refusal.** The image is built on demand if missing, and a failed build is a refusal naming the
+  tail of the build error rather than a run that silently falls back to container mode.
+- **Honest bound.** The guard is Python-level: a C extension that ignores `sys.meta_path`, or a
+  syscall from an already-imported module, gets past it. `not_enforced` says exactly that, along with
+  attestation, the shared kernel and the writable output mount.
+
 ---
 
-## What is still open after these six
+## What is still open after these seven
 
-- The broker is a library the worker chooses to use. A worker can import a socket and skip it
-  entirely; that is why the local mode's `not_enforced` says so in those words. Making the broker the
-  only door needs a container with no interpreter outside it — which is M9's surface, not this
-  milestone's.
-- Container mode pins the image by **tag**, not digest. `not_enforced` says that too. A digest pin is
-  part of what a reproducibility claim would need, and no such claim is made here.
+- The broker-only mode closes the ordinary path (`import socket`, `os.system`), not every path. A
+  worker that ships a C extension, or that calls a syscall from a module already imported, is bounded
+  by the container rather than by the runner. Both facts are in `not_enforced` in those words.
+- The container mode still pins its stock image by **tag** and says so. The broker-only mode pins its
+  base by digest; its own derived image is a local tag, so a rebuild is a deliberate act on this host
+  and nothing in the tree claims the derived image is reproducible elsewhere.

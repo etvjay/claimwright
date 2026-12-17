@@ -1551,6 +1551,32 @@
         "run": "./read.sh unit \"test_container_mode_stops_a_write_and_a_connection\" \"test_an_unknown_mode_is_refused\"",
         "timeoutMs": 180000
       }
+    },
+    {
+      "id": "RA9",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "A third pod mode, broker-only, runs the worker through a runner that refuses the network and process modules by name",
+      "observe": "two workers import socket and call os.system under --mode broker-only",
+      "threshold": "both runs fail and each worker's stderr names the runner and the refused import or call",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_broker_only_mode_removes_the_network_and_process_doors\"",
+        "timeoutMs": 180000
+      }
+    },
+    {
+      "id": "RA10",
+      "group": "realm-ai",
+      "weight": 1,
+      "statement": "The broker-only mode keeps the broker reachable and states its own bound: image base pinned by digest, a Python-level guard, no attestation",
+      "observe": "a worker imports realm.tools and prints its registry size under --mode broker-only",
+      "threshold": "the run passes with 'tools 2' on stdout, the result carries the broker-only lists, and digest and attestation appear where they should",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close\"",
+        "timeoutMs": 180000
+      }
     }
   ]
 }

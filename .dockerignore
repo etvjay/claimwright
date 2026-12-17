@@ -1,0 +1,10 @@
+.tools
+__pycache__
+*.pyc
+*.pyo
+.git
+eval/runs
+eval/reads
+site
+evidence
+skills

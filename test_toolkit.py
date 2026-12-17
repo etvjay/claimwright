@@ -595,6 +595,39 @@ class EnvelopePodTests(unittest.TestCase):
                 expected = "Read-only file system" if name == "write" else "Network is unreachable"
                 self.assertIn(expected, errors, errors[-400:])
 
+    @unittest.skipUnless(shutil.which("docker"), "docker is not installed on this host")
+    def test_broker_only_mode_removes_the_network_and_process_doors(self):
+        cases = {
+            "net": ("import socket\nprint('connected')\n",
+                    "socket is blocked by the broker-only runner"),
+            "shell": ("import os\nos.system('echo hi')\n",
+                      "os.system is blocked by the broker-only runner"),
+        }
+        for name, (body, expected) in cases.items():
+            with self.subTest(case=name):
+                worker = self.worker(f"broker-{name}.py", body)
+                result = pod.run(self.envelope_path, self.CAPSULE,
+                                 out_dir=self.root / f"broker-{name}", worker=worker,
+                                 mode=pod.BROKER_ONLY_MODE)
+                self.assertEqual(result["verdict"], "fail", (name, result["reason"]))
+                errors = (self.root / f"broker-{name}" / "stderr.bin").read_text()
+                self.assertIn(expected, errors, errors[-400:])
+
+    @unittest.skipUnless(shutil.which("docker"), "docker is not installed on this host")
+    def test_broker_only_mode_reaches_the_broker_and_says_what_it_does_not_close(self):
+        worker = self.worker("broker-ok.py", "from realm import tools\n"
+                                            "print('tools', len(tools.REGISTRY))\n")
+        result = pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "broker-ok",
+                         worker=worker, mode=pod.BROKER_ONLY_MODE)
+        self.assertEqual(result["verdict"], "pass", (result["reason"],
+                                                     (self.root / "broker-ok" /
+                                                      "stderr.bin").read_text()[-400:]))
+        self.assertIn("tools 2", (self.root / "broker-ok" / "stdout.bin").read_text())
+        self.assertEqual(result["isolation"]["enforced"], pod.ENFORCED_BROKER_ONLY)
+        self.assertEqual(result["isolation"]["not_enforced"], pod.NOT_ENFORCED_BROKER_ONLY)
+        self.assertIn("digest", " ".join(result["isolation"]["enforced"]))
+        self.assertIn("attestation", " ".join(result["isolation"]["not_enforced"]))
+
     def test_an_unknown_mode_is_refused(self):
         with self.assertRaises(pod.PodError) as caught:
             pod.run(self.envelope_path, self.CAPSULE, out_dir=self.root / "nope",

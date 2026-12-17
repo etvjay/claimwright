@@ -24,7 +24,9 @@ from . import tools as broker
 
 MODE = "local-process"
 CONTAINER_MODE = "container"
-MODES = (MODE, CONTAINER_MODE)
+BROKER_ONLY_MODE = "broker-only"
+MODES = (MODE, CONTAINER_MODE, BROKER_ONLY_MODE)
+BROKER_IMAGE = "realm-broker:v1"
 # A tag, not a digest: pinning the image by digest is what a claim of reproducibility would need,
 # and this mode does not make that claim. The `not_enforced` list says so in the result.
 CONTAINER_IMAGE = "python:3.12-slim"
@@ -58,6 +60,22 @@ NOT_ENFORCED_CONTAINER = [
     "attestation of any kind: nothing measures the image or the host",
     "protection from a kernel-level exploit escaping the container",
     "an in-process tool call that bypasses the broker: the worker can import anything",
+]
+# The broker-only mode is the container with its doors removed: the same container controls, plus a
+# runner that refuses the network and process modules by name. It still claims no attestation.
+ENFORCED_BROKER_ONLY = ENFORCED_CONTAINER + [
+    "the entry point runs inside the broker-only runner, so `import socket`, `ssl`, `subprocess`, "
+    "`ctypes` and `urllib.request` raise ImportError naming the runner",
+    "`os.system`, `os.popen`, `os.fork` and the exec/spawn family raise OSError naming the runner",
+    "the image contains the standard library, this repository's broker and nothing installed since",
+    "the image's base is pinned by digest, not tag",
+]
+NOT_ENFORCED_BROKER_ONLY = [
+    "a C extension that ignores sys.meta_path, or a syscall from a module already imported",
+    "attestation of any kind: nothing measures the image or the host",
+    "kernel isolation beyond namespaces: the container shares this host's kernel",
+    "the output mount is writable by the worker, by design: it is where the result goes",
+    "a hardened seccomp or AppArmor profile: the container runs the default one",
 ]
 ENV_KEEP = ("PATH", "LANG", "LC_ALL", "TZ")
 # A worker that exits with this code refused. A failure may be retried; a refusal may not, because
@@ -187,8 +205,8 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
         "checks": {"preflight": "passed", "limits": {"max_seconds": limit_seconds,
                                                      "max_output_bytes": limit_bytes}},
         "isolation": {"mode": mode,
-                      "enforced": ENFORCED if mode == MODE else ENFORCED_CONTAINER,
-                      "not_enforced": NOT_ENFORCED if mode == MODE else NOT_ENFORCED_CONTAINER},
+                      "enforced": _lists(mode)[0],
+                      "not_enforced": _lists(mode)[1]},
         # Named so a reader can tell two runs under different ceilings apart without the manifest.
         "policy": _policy_block(manifest),
         # The broker's log, summarised: what was called, what was refused, and the policy that
@@ -200,6 +218,32 @@ def run(envelope_path, capsule_path, out_dir=None, worker=None, producer=None,
     _log(log_path, "finished", verdict=verdict, exit=code, duration_seconds=round(duration, 4),
          peak_rss_kb=peak_rss, truncated=truncated, evidence_digest=result["evidence_digest"])
     return result
+
+
+def _lists(mode):
+    return {MODE: (ENFORCED, NOT_ENFORCED),
+            CONTAINER_MODE: (ENFORCED_CONTAINER, NOT_ENFORCED_CONTAINER),
+            BROKER_ONLY_MODE: (ENFORCED_BROKER_ONLY, NOT_ENFORCED_BROKER_ONLY)}[mode]
+
+
+def ensure_broker_image():
+    """Build the broker-only image if this host does not have it yet.
+
+    The build is the one place this mode touches the network, and it happens once per host. The
+    Dockerfile pins its base by digest, so a rebuild cannot quietly pick up a different interpreter.
+    """
+    probe = subprocess.run(["docker", "image", "inspect", BROKER_IMAGE],
+                           capture_output=True, text=True)
+    if probe.returncode == 0:
+        return BROKER_IMAGE
+    root = Path(__file__).resolve().parents[1]
+    built = subprocess.run(["docker", "build", "-q", "-f", str(root / "docker" / "broker.Dockerfile"),
+                            "-t", BROKER_IMAGE, str(root)],
+                           capture_output=True, text=True)
+    if built.returncode != 0:
+        raise PodError(f"the broker-only image {BROKER_IMAGE} is missing and would not build:\n"
+                       f"  {built.stderr.strip()[-800:]}")
+    return BROKER_IMAGE
 
 
 def _invocation(mode, entry, out, capsule_dir, child_env):
@@ -219,7 +263,14 @@ def _invocation(mode, entry, out, capsule_dir, child_env):
     for name in ("REALM_PROJECT", "REALM_TOOL_POLICY", "REALM_TOOL_LOG"):
         if name in child_env:
             argv += ["-e", f"{name}={_in_container(name, child_env[name], out, capsule_dir)}"]
-    argv += [CONTAINER_IMAGE, "python", "/entry.py"]
+    if mode == BROKER_ONLY_MODE:
+        ensure_broker_image()
+        # The worker runs as `nobody`; the output mount is the one place it may write, so it is the
+        # one place this mode opens up.
+        Path(out).chmod(0o777)
+        argv += [BROKER_IMAGE, "/entry.py"]
+    else:
+        argv += [CONTAINER_IMAGE, "python", "/entry.py"]
     return argv, out, {"PATH": child_env.get("PATH", "/usr/local/bin:/usr/bin:/bin")}
 
 
