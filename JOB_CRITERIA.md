@@ -80,6 +80,10 @@ the registry returns.
 
 ## How this will be graded
 
+*(The weights below are the rubric as it stood on the day this was written. The current weights live
+in `eval/criteria.json`, and the runner prints them as arithmetic; a reader comparing the two should
+trust the file.)*
+
 Graded, as of 2026-12-17, by a `realm-job` group of nine criteria (RJ1–RJ9) worth 10, whose points
 came from the seven groups that already existed so the total stays out of 100: state 18, behaviour
 14, worker 16, rebuild 15, claims 11, toolkit 7, finance 9. A cloner's score therefore moves from
