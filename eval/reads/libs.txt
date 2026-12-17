@@ -1,0 +1,103 @@
+# command: sh $REPO/eval/libs.sh
+# artefact: 939bdabc7fd81713473cb9d78dc823065e31385c22e472cbeaa141abda00183a
+# commit: 744593b03cc0b641f105ef4ff601ea5334f8bbcd
+# exit: 0
+# seconds: 6.5
+== libs/approvals
+=== RUN   TestA1TheSetAndTheThresholdAreCheckedAtConstruction
+--- PASS: TestA1TheSetAndTheThresholdAreCheckedAtConstruction (0.00s)
+--- GAS:  1373235
+=== RUN   TestA2AnOutsiderIsRefused
+--- PASS: TestA2AnOutsiderIsRefused (0.00s)
+--- GAS:  430941
+=== RUN   TestA3AProposerNotNamedCannotSelfApprove
+--- PASS: TestA3AProposerNotNamedCannotSelfApprove (0.00s)
+--- GAS:  502376
+=== RUN   TestA4OneApprovalIsNotEnough
+--- PASS: TestA4OneApprovalIsNotEnough (0.00s)
+--- GAS:  529248
+=== RUN   TestA5RevocationDropsTheCountAndADoubleRevokeIsRefused
+--- PASS: TestA5RevocationDropsTheCountAndADoubleRevokeIsRefused (0.00s)
+--- GAS:  597264
+=== RUN   TestA6ExecutionIsFinal
+--- PASS: TestA6ExecutionIsFinal (0.00s)
+--- GAS:  557879
+=== RUN   TestA7ApprovingACopyDoesNotApproveTheOriginal
+--- PASS: TestA7ApprovingACopyDoesNotApproveTheOriginal (0.00s)
+--- GAS:  483384
+ok      . 	1.26s
+== libs/disputes
+=== RUN   TestD1ADisputeNeedsTheThreeFacts
+--- PASS: TestD1ADisputeNeedsTheThreeFacts (0.00s)
+--- GAS:  1164531
+=== RUN   TestD2OnlyTheAdjudicatorResolves
+--- PASS: TestD2OnlyTheAdjudicatorResolves (0.00s)
+--- GAS:  422514
+=== RUN   TestD3TheOutcomeIsOneOfTwo
+--- PASS: TestD3TheOutcomeIsOneOfTwo (0.00s)
+--- GAS:  427051
+=== RUN   TestD4TheDeadlineClosesTheAdjudicatorsDoor
+--- PASS: TestD4TheDeadlineClosesTheAdjudicatorsDoor (0.00s)
+--- GAS:  733643
+=== RUN   TestD5ATimeoutIsRecordedAsNobodyDeciding
+--- PASS: TestD5ATimeoutIsRecordedAsNobodyDeciding (0.00s)
+--- GAS:  510590
+ok      . 	1.24s
+== libs/evidence
+=== RUN   TestE1ADigestHasOneShape
+--- PASS: TestE1ADigestHasOneShape (0.00s)
+--- GAS:  973813
+=== RUN   TestE2ADecisionClaimCannotBeSilent
+--- PASS: TestE2ADecisionClaimCannotBeSilent (0.00s)
+--- GAS:  1982795
+=== RUN   TestE3CheckRefusesADifferentDigestAndNamesBoth
+--- PASS: TestE3CheckRefusesADifferentDigestAndNamesBoth (0.00s)
+--- GAS:  911470
+=== RUN   TestE4AnUnboundClaimCannotCheck
+--- PASS: TestE4AnUnboundClaimCannotCheck (0.00s)
+--- GAS:  383153
+=== RUN   TestE5TheClaimKeepsItsCitations
+--- PASS: TestE5TheClaimKeepsItsCitations (0.00s)
+--- GAS:  878922
+ok      . 	1.23s
+== libs/grants
+=== RUN   TestG1AGrantNeedsAScope
+--- PASS: TestG1AGrantNeedsAScope (0.00s)
+--- GAS:  383112
+=== RUN   TestG2AGrantNeedsAnExpiry
+--- PASS: TestG2AGrantNeedsAnExpiry (0.00s)
+--- GAS:  721814
+=== RUN   TestG3StatusFollowsTheHeight
+--- PASS: TestG3StatusFollowsTheHeight (0.00s)
+--- GAS:  366457
+=== RUN   TestG4ConsumeRefusesWithTheHeightThatDecided
+--- PASS: TestG4ConsumeRefusesWithTheHeightThatDecided (0.00s)
+--- GAS:  405173
+=== RUN   TestG5RevocationWinsOverExpiry
+--- PASS: TestG5RevocationWinsOverExpiry (0.00s)
+--- GAS:  407485
+=== RUN   TestG6RevokingTwiceIsRefused
+--- PASS: TestG6RevokingTwiceIsRefused (0.00s)
+--- GAS:  436138
+=== RUN   TestG7TheSameAuthorityIsRecognised
+--- PASS: TestG7TheSameAuthorityIsRecognised (0.00s)
+--- GAS:  371737
+ok      . 	1.25s
+== libs/schedule
+=== RUN   TestS1ATransitionNeedsAKeyAndAFutureHeight
+--- PASS: TestS1ATransitionNeedsAKeyAndAFutureHeight (0.00s)
+--- GAS:  1359953
+=== RUN   TestS2StatusFollowsTheHeight
+--- PASS: TestS2StatusFollowsTheHeight (0.00s)
+--- GAS:  371355
+=== RUN   TestS3FireRefusesEarlyAndTwice
+--- PASS: TestS3FireRefusesEarlyAndTwice (0.00s)
+--- GAS:  439871
+=== RUN   TestS4MissedCountsWindowsInsteadOfSayingTrue
+--- PASS: TestS4MissedCountsWindowsInsteadOfSayingTrue (0.00s)
+--- GAS:  390243
+=== RUN   TestS5TheMessageCarriesTheNumber
+--- PASS: TestS5TheMessageCarriesTheNumber (0.00s)
+--- GAS:  428151
+ok      . 	1.21s
+LIBS 5/5
