@@ -58,9 +58,9 @@ streamed when you run `realm dev` without `--check`.
 
 ## Failing example
 
-[`examples/busy-port.sh`](examples/busy-port.sh) holds `127.0.0.1:36658` for
-forty seconds and then runs the same check. The node cannot bind, so the command
-reports the node it does not have instead of pretending to have one.
+[`examples/busy-port.sh`](examples/busy-port.sh) holds `127.0.0.1:36658` and then
+runs the same check. The port cannot be taken, so the command refuses and names
+what to do, instead of starting a node that is not there.
 
 ```sh
 sh examples/busy-port.sh
@@ -70,13 +70,11 @@ Observed (exit 1):
 
 ```text
 holding 127.0.0.1:36658
-the local node exited before it was ready:
-… two lines of the node's own log, including the workspace root it detected and the
-… account it imported with the mnemonic redacted
-unable to setup proxy: failed to listen on tcp://127.0.0.1:36658
+127.0.0.1:36658 is held by another process; stop it, or pass --rpc to grade on a different port
 ```
 
-The workspace root in that log is the temporary project the script ran in.
+The wait is twelve seconds, so a port released by a node that just stopped is
+waited out rather than reported. A port still held after that is named.
 
 ## What this does not prove
 

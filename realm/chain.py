@@ -104,24 +104,17 @@ def redact(text):
 # --- node ---------------------------------------------------------------------------------
 
 def _occupied(addr):
-    """True when the port cannot be taken: a live listener, or a bind already held.
+    """True when gnodev could not take the port: something is bound to it.
 
-    Accepting connections is not the only way a port is taken. A process that has bound but
-    not yet called listen refuses connections, so a connect test calls it free and gnodev then
-    dies on the bind. Trying the bind ourselves is the stricter question, and it is the one
-    gnodev will ask.
+    The question has to be asked the way Go asks it. A connect test is wrong in both
+    directions - a bound-but-not-listening port refuses connections, and the connection the
+    test opens leaves a TIME_WAIT that a later bind without SO_REUSEADDR blames on the peer.
+    Go's net.Listen sets SO_REUSEADDR, so TIME_WAIT is not a blocker for gnodev and must not
+    be one here; a live listener or another bind is.
     """
     host, _, port = addr.rpartition(":")
     with socket.socket() as sock:
-        # A backlog that is already full neither accepts nor refuses, so a blocking connect sits
-        # in SYN retransmission for minutes. The wait itself must never become the hang.
-        sock.settimeout(0.2)
-        try:
-            if sock.connect_ex((host, int(port))) == 0:
-                return True
-        except OSError:
-            return True
-    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((host, int(port)))
         except OSError:
