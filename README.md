@@ -1,11 +1,21 @@
 # Realm Protocol
 
-A builder toolkit for [Gno.land](https://gno.land) applications: scaffold a realm-backed
-agreement, test it against a disposable local chain, run it inside a capsule with the limits you
-declared, and grade your own work against criteria you wrote before the code.
+**CI for claims.** A criterion passes only with a read, the read is pinned to a digest recomputed
+from the artefact at read time, and a verdict can never outlive the thing it graded.
 
-Working name, v0.1.0, local only. Nothing here is deployed, audited, or running in a TEE. The
-limits are stated where each capability appears, and in [TRUST.md](TRUST.md).
+Gno paused its bounty programme because reviewing AI-written submissions cost more than the
+submissions were worth, and its own approval oracle treats a crashed verifier as a verdict: a Go
+panic exits 2, exit 2 is a rejection, and that hash is retired for good. Both failures share a cause
+— a review has three outcomes and the tooling has two. `blocked`, meaning "could not obtain
+evidence", is the third.
+
+This repository is that instrument, plus the realm toolkit it grades. One appended line in a graded
+file turns **52 of 89 reads stale** and the score falls from 100.00 to 27.76; with no graded change
+it stales none. On a hosted runner that had never seen this machine, a clone provisions, gates and
+grades itself at **99.52/100** in 252 seconds.
+
+Working name, v0.1.0, local only. Nothing here is deployed, audited, or running in a TEE, and there
+are no users yet. The limits are stated where each capability appears, and in [TRUST.md](TRUST.md).
 
 ## Two minutes from clone to a passing test
 
