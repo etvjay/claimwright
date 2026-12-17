@@ -63,7 +63,19 @@ def main():
 
     artefact = report["artefact"]
     commit = artefact["commit"]
-    digest = artefact.get("digest") or re.sub(r"[^0-9a-f]", "", artefact.get("artefact", ""))[:64]
+    # The digest is artefact_sha256 in the report's artefact block, not the prose line beside
+    # it; that prose names the commit. A regex over the prose spelled a plausible digest that
+    # appeared on the page and matched no read.
+    digest = artefact.get("sha256", "")
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        fail(f"the report carries no artefact_sha256: {artefact!r}")
+    # An independent witness: the collector stamps the digest into every read header, so the
+    # page and the reads cannot disagree without this build failing.
+    header = (EVAL / "reads" / "gates.txt").read_text(errors="replace").splitlines()[:3]
+    stamped = next((re.search(r"[0-9a-f]{64}", line).group(0)
+                    for line in header if line.startswith("# artefact:") and re.search(r"[0-9a-f]{64}", line)), None)
+    if stamped != digest:
+        fail(f"the report says {digest[:12]} but the collected reads say {str(stamped)[:12]}")
     total = report["overall"]["score"]
 
     page = TEMPLATE
