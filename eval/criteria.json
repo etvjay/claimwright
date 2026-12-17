@@ -1196,6 +1196,71 @@
         "run": "./code.sh ../realm/jobs/jobs.gno \"func (r *Registry) Fulfill\" && ! grep -v \"^[[:space:]]*//\" ../realm/jobs/jobs.gno | grep -qi \"usgs\\|earthquake\\|citation\\|amount\\|gpt-\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "FA1",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A payout request is a job with a named payee, an amount, an idempotency key and a deadline, and a repeat makes one payment rather than two",
+      "observe": "the payout tests in the ledger package: the record carries the promise, the repeat returns the first id, and the same key carrying a different amount is refused",
+      "threshold": "TestP3, TestP4 and TestP5 pass, and P4 asserts the payment count rose by one across two identical requests",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestP3RequestRecordsWhatWasPromised\" \"--- PASS: TestP4RepeatReturnsTheSameJobAndCreatesOne\" \"--- PASS: TestP5ReusedKeyForADifferentAmountIsRefused\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FA2",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A double submission settles once: one pair of journal legs, and the second attempt is a named refusal",
+      "observe": "the settlement test and the double-submission test print their verdicts from the collected ledger read",
+      "threshold": "TestP8 and TestP9 pass; P9 asserts the payee moved by the amount once and the journal holds two legs",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestP8SettlementPostsOnePairAndPays\" \"--- PASS: TestP9DoubleSubmissionSettlesOnce\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FA3",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A payment after its deadline is refused, and its state reads expired rather than paid",
+      "observe": "the late-payment test: a settlement past the deadline aborts with 'deadline passed', the expiry is recorded, and a second attempt is refused because the payment is no longer pending",
+      "threshold": "TestP10 passes, leaves no journal legs, and the payee balance is unchanged",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestP10LatePaymentIsExpiredNotPaid\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FA4",
+      "group": "finance",
+      "weight": 1,
+      "statement": "A payout by an address that is not the authorized payer is refused, and the refusal names the missing authority",
+      "observe": "the authorization test, the stranger's request, and a settle attempted by someone who is not the payee, each with its own message",
+      "threshold": "TestP1, TestP2 and TestP7 pass; the messages are 'payer is already authorized', 'caller is not the authorized payer' and 'caller is not the payee'",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"--- PASS: TestP1PayerIsAuthorizedOnce\" \"--- PASS: TestP2StrangerCannotRequestAPayout\" \"--- PASS: TestP7OnlyThePayeeSettles\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "FA5",
+      "group": "finance",
+      "weight": 1,
+      "statement": "Reconciliation answers which journal entries settled a payment, and whether every settled payment appears exactly once",
+      "observe": "the reconciliation test prints the ledger-wide line from the collected read: payments, paid, legs and unpaired",
+      "threshold": "the printed line carries 'reconcile payments=' and 'unpaired=0', and the test asserts three new payments, two settled, four legs",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh ledger \"reconcile payments=\" \"unpaired=0\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }
