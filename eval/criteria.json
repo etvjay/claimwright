@@ -955,12 +955,12 @@
       "group": "toolkit",
       "weight": 3,
       "statement": "Every skill's examples run to their declared exit code, and the lines a skill quotes are lines its examples printed",
-      "observe": "each skills/*/examples/*.sh with its '# expect: N', then every fenced quote in that skill read against the captured output",
+      "observe": "the collected skills run: each skills/*/examples/*.sh with its '# expect: N', then every fenced quote in that skill's SKILL.md read against the captured output",
       "threshold": "each script exits the code it declares, prints something, and no quoted line is absent from the run; the gate prints SKILLS n/n with zero disagreements",
       "check": {
         "kind": "sh",
-        "run": "./skills.sh",
-        "timeoutMs": 1200000
+        "run": "./read.sh skills \"SKILLS 11/11\" \"long-running-jobs: examples and quotes agree\"",
+        "timeoutMs": 60000
       }
     },
     {
@@ -1323,7 +1323,7 @@
       "threshold": "the gate reports 'long-running-jobs: examples and quotes agree' with three examples, and the run finishes SKILLS 11/11",
       "check": {
         "kind": "sh",
-        "run": "./read.sh toolkit \"long-running-jobs: examples and quotes agree\"",
+        "run": "./read.sh skills \"long-running-jobs: examples and quotes agree\"",
         "timeoutMs": 60000
       }
     }

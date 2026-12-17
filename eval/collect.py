@@ -140,6 +140,9 @@ def main(argv):
     # only appears in a log is a gap nobody can price, so it is collected as its own read.
     codes.append(run("keeper", [sys.executable, "keeper.py", "--interval", "60",
                                 "--now", "1797334680", "--since", "1797334500"]))
+    # The skills are prose until their examples run: one execution, collected once, read by both
+    # the toolkit criterion and the realm-job criterion that names the long-running-jobs skill.
+    codes.append(run("skills", ["sh", os.path.join(EVAL, "skills.sh")], timeout=1200))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
     # The runner is the instrument every other verdict comes from, so its own rules are
     # collected like any other read rather than taken on the runner's word.
