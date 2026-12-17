@@ -10,6 +10,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import signal
 import subprocess
 import threading
@@ -102,6 +103,28 @@ def redact(text):
 
 # --- node ---------------------------------------------------------------------------------
 
+def _listening(addr):
+    host, _, port = addr.rpartition(":")
+    with socket.socket() as sock:
+        return sock.connect_ex((host, int(port))) == 0
+
+
+def await_free(addr, timeout=12.0):
+    """Wait for the address to be released, and say whose port it is if it never is.
+
+    A node stopped a moment ago keeps the listener for a few hundred milliseconds, and
+    gnodev reports that as "unable to setup proxy: failed to listen", which reads like a
+    configuration fault rather than the race it is. Two projects grading back to back hit
+    it regularly, so the wait lives here rather than in every caller.
+    """
+    deadline = time.monotonic() + timeout
+    while _listening(addr):
+        if time.monotonic() >= deadline:
+            raise ChainError(f"{addr} is held by another process; stop it, or pass --rpc "
+                             f"to grade on a different port")
+        time.sleep(0.1)
+
+
 class Node:
     """A `gnodev` process on the project directory. Start, wait for /status, stop.
 
@@ -124,6 +147,7 @@ class Node:
         self._reader = None
 
     def start(self):
+        await_free(self.rpc)
         # No -root: gnodev takes the toolchain from $GNOROOT and the workspace from
         # the working directory; passing -root sends stdlib lookup to the wrong tree
         # and the node refuses to start with 'failed loading stdlib "errors"'.
