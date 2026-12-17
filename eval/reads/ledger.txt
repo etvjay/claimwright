@@ -1,20 +1,20 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e
-# commit: 6fd28c53b459a4d980dec034077c117874c3a423
+# artefact: abbbec766feaf76a7eb02119f654a23ea79bf5b9a81d410abdb7afb30616d45a
+# commit: 36b755b88d6196523a960b36581057b7858e0abf
 # exit: 0
 # seconds: 1.6
 === RUN   TestFinanceBattery
 FINANCE 6/6
---- PASS: TestFinanceBattery (0.01s)
+--- PASS: TestFinanceBattery (0.02s)
 --- GAS:  4686429
 === RUN   TestE1CommitMovesMoneyIntoTheEscrow
 --- PASS: TestE1CommitMovesMoneyIntoTheEscrow (0.00s)
 --- GAS:  948257
 === RUN   TestE2ReleaseRefusesWhileTheEvidenceIsPending
---- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.00s)
+--- PASS: TestE2ReleaseRefusesWhileTheEvidenceIsPending (0.01s)
 --- GAS:  1957280
 === RUN   TestE3ReleaseOnFulfilledEvidencePaysOnce
---- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.00s)
+--- PASS: TestE3ReleaseOnFulfilledEvidencePaysOnce (0.01s)
 --- GAS:  4747176
 === RUN   TestE4StrangerCannotDispute
 --- PASS: TestE4StrangerCannotDispute (0.00s)
@@ -23,7 +23,7 @@ FINANCE 6/6
 --- PASS: TestE5OnlyTheRecordedReviewerSettlesADispute (0.00s)
 --- GAS:  1144833
 === RUN   TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer
---- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.00s)
+--- PASS: TestE6ReclaimNeedsTheDeadlineAndReturnsToThePayer (0.01s)
 --- GAS:  878690
 === RUN   TestE7CommitRefusesWhatItCannotHold
 --- PASS: TestE7CommitRefusesWhatItCannotHold (0.00s)
@@ -119,4 +119,4 @@ reconcile payments=12 paid=4 legs=8 unpaired=0
 === RUN   TestT8TreasuryControlsBelongToThePayer
 --- PASS: TestT8TreasuryControlsBelongToThePayer (0.00s)
 --- GAS:  600164
-ok      . 	1.59s
+ok      . 	1.57s

@@ -1,12 +1,12 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v .
-# artefact: 6a5783c26a4012b89e0b3a44357f51f0cec311053fbdbf4bbb78d13d7efaee6e
-# commit: 6fd28c53b459a4d980dec034077c117874c3a423
+# artefact: abbbec766feaf76a7eb02119f654a23ea79bf5b9a81d410abdb7afb30616d45a
+# commit: 36b755b88d6196523a960b36581057b7858e0abf
 # exit: 0
-# seconds: 1.5
+# seconds: 1.4
 === RUN   TestSourceCannotForgeAFieldLine
 --- PASS: TestSourceCannotForgeAFieldLine (0.00s)
 --- GAS:  5388987
 === RUN   TestAuthorizationAndLifecycle
 --- PASS: TestAuthorizationAndLifecycle (0.02s)
 --- GAS:  68194184
-ok      . 	1.49s
+ok      . 	1.32s
