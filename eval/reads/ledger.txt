@@ -1,8 +1,8 @@
 # command: /root/.realm/toolchain/gno-v1.8.1/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.8.1/gno-src -v .
-# artefact: 1886a9e4c934e69d879ffcbb4eebae158eccbfe8027747cbb84842c688ec28d9
-# commit: 5b93470930235a27238c4a68283b8f3a72901048
+# artefact: 9d15e7387f550a0bcefdf074241e8fe113d3e4dca8c0316a9b848161249d413a
+# commit: b0c1553f5d5c1d43e6d641ee396cdecea2d593dd
 # exit: 0
-# seconds: 1.8
+# seconds: 1.7
 === RUN   TestBalancesEqualTheJournalAfterEveryPosting
 --- PASS: TestBalancesEqualTheJournalAfterEveryPosting (0.00s)
 --- GAS:  1223679
@@ -24,4 +24,4 @@
 === RUN   TestMemoCannotForgeARow
 --- PASS: TestMemoCannotForgeARow (0.00s)
 --- GAS:  740307
-ok      . 	1.78s
+ok      . 	1.59s
