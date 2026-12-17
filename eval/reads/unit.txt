@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 -m unittest -v test_evidence_worker test_live_worker test_openrouter_probe test_scheduler test_setup test_toolkit
-# artefact: b172fbd5d008fbc12477eac0d1754be49b26d3516eb15e0fdac26621b6d972f6
-# commit: 2ed95ebd978ede008cfadef1c5a80ebbaacae653
+# artefact: dc6b5a6016715feacb0d6ab504b35b57ee3572c9bad693ec64f8d1636b90f761
+# commit: 2bd3ef2819e0079b517f792c86cd6fbf85758136
 # exit: 0
-# seconds: 1.1
+# seconds: 1.2
 test_a_quote_belongs_to_the_source_it_cites (test_evidence_worker.AnchoringTests.test_a_quote_belongs_to_the_source_it_cites) ... ok
 test_both_sides_equality_and_empty (test_evidence_worker.EvidenceTests.test_both_sides_equality_and_empty) ... ok
 test_failures_never_submit (test_evidence_worker.EvidenceTests.test_failures_never_submit) ... ok
@@ -99,6 +99,6 @@ test_an_outcome_that_differs_exits_one (test_toolkit.ReplayTests.test_an_outcome
 test_drifted_sources_exit_three (test_toolkit.ReplayTests.test_drifted_sources_exit_three) ... ok
 
 ----------------------------------------------------------------------
-Ran 94 tests in 1.010s
+Ran 94 tests in 1.143s
 
 OK
