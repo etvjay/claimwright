@@ -119,7 +119,7 @@ def main(argv):
     codes.append(run("unit", [sys.executable, "-m", "unittest", "-v",
                               "test_evidence_worker", "test_live_worker",
                               "test_openrouter_probe", "test_scheduler", "test_setup",
-                              "test_toolkit"]))
+                              "test_toolkit", "test_longjob", "test_keeper"]))
     codes.append(run("realm", [GNO, "test", "-root-dir", SOURCE, "-v", "."],
                      cwd=os.path.join(ROOT, "evidence_gateway")))
     # The ledger is a second module, so its tests are named in their own read: the realm-test gate
@@ -136,6 +136,10 @@ def main(argv):
                                    "--now", "1797334500"]))
     codes.append(run("scheduler-skip", [sys.executable, "scheduler.py", "--interval", "60",
                                         "--now", "1797334500", "--existing", "29955575"]))
+    # The keeper answers a question the scheduler does not: which windows went by empty. A gap that
+    # only appears in a log is a gap nobody can price, so it is collected as its own read.
+    codes.append(run("keeper", [sys.executable, "keeper.py", "--interval", "60",
+                                "--now", "1797334680", "--since", "1797334500"]))
     codes.append(run("gates", [sys.executable, "verify.py"], timeout=1800))
     # The runner is the instrument every other verdict comes from, so its own rules are
     # collected like any other read rather than taken on the runner's word.

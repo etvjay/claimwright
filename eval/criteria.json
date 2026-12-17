@@ -1261,6 +1261,71 @@
         "run": "./read.sh ledger \"reconcile payments=\" \"unpaired=0\"",
         "timeoutMs": 60000
       }
+    },
+    {
+      "id": "RJ10",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A worker killed mid-job is restarted and the journal holds exactly one completion, with every step recorded once",
+      "observe": "the long-job tests kill a real child process at exit 137, restart it, and read the journal back",
+      "threshold": "test_killed_worker_restarts_to_exactly_one_completion passes: resuming after step 2, four steps, one completion, and a third run recorded as already-complete",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_killed_worker_restarts_to_exactly_one_completion (test_longjob.RestartTests.test_killed_worker_restarts_to_exactly_one_completion) ... ok\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ11",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A result that arrives after its deadline is refused and recorded as a refusal, never as a completion",
+      "observe": "the worker's late-result test runs a job whose deadline has passed and reads the journal back",
+      "threshold": "test_late_result_is_refused_by_the_worker passes with reason 'deadline passed' and zero completions",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_late_result_is_refused_by_the_worker (test_longjob.RestartTests.test_late_result_is_refused_by_the_worker) ... ok\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ12",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "Two runners racing the same job leave exactly one completion between them",
+      "observe": "two processes run the same job id against one journal and the journal is read back",
+      "threshold": "test_two_runners_leave_one_completion passes: completions == 1, and the loser's attempt is visible as an ignored entry",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh unit \"test_two_runners_leave_one_completion (test_longjob.RestartTests.test_two_runners_leave_one_completion) ... ok\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ13",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "A restarted keeper submits the due window and names every window it missed",
+      "observe": "the collected keeper read reports the due window, the action, the count of missed windows and one line per gap",
+      "threshold": "the read carries 'due=29955578 action=request missed=3' and a named missed window, and the module test covers the all-windows-filled case",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh keeper \"due=29955578 action=request missed=3\" \"missed_window=29955577 nothing was submitted for it\"",
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "RJ14",
+      "group": "realm-job",
+      "weight": 1,
+      "statement": "The long-running-jobs skill ships working and failing examples that the skills gate runs, and its quoted output is what the run printed",
+      "observe": "the skills gate executes every example script with its declared expected exit code and checks each quoted line in SKILL.md against that skill's captured output",
+      "threshold": "the gate reports 'long-running-jobs: examples and quotes agree' with three examples, and the run finishes SKILLS 11/11",
+      "check": {
+        "kind": "sh",
+        "run": "./read.sh toolkit \"long-running-jobs: examples and quotes agree\"",
+        "timeoutMs": 60000
+      }
     }
   ]
 }
