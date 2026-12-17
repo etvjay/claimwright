@@ -1,8 +1,8 @@
 # command: /usr/bin/python3 verify.py
-# artefact: 5d3afa3c0adf7a94747538cf93a94b49fd037c24ff745f6af8a9a03fc11258e4
-# commit: bfda4a45d565d64628e30b2973d1f58f1fcafbfd
+# artefact: 8fddf78301624053645801bbb7227f14c27dcbdb4a8be57a7cae062155cdf1cd
+# commit: 1733d4c28cfb5ff9ee510a3a16cc6e81f20ca1f8
 # exit: 0
-# seconds: 35.4
+# seconds: 35.3
 ok       gno_linux_amd64
 ok       gnokey_linux_amd64
 ok       gnodev_linux_amd64
@@ -39,7 +39,7 @@ negative weight score=-786432 class=false
 --- PASS: TestRejectOutOfRange (0.00s)
 --- GAS:  364947
 ---       runtime: cycle=364.9k, allocs=84.0k(0.00%), storage: gno.land/p/realm-ai-lab/inference:+4649b
-ok      . 	1.20s
+ok      . 	1.26s
 chain: realm-ai-local
 state: id=0 state= result= accepted=0
 (1 int)
@@ -104,10 +104,10 @@ final chain: realm-ai-local
 chain: realm-ai-local
 CASE initial-state PASS: {"id": "0", "state": "", "key": "", "requester": "", "requester_kind": "", "fulfiller": "", "deadline_height": "0", "clause": "Review if any cited USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater.", "source_count": "0", "generated_ms": "", "prompt_sha256": "", "mode": "", "model": "openai/gpt-4.1-nano", "independent": "", "model_decision": "", "citation_count": "0", "answer_hex": "", "accepted": "0", "requests": "0"}
 funded disposable fulfiller from the public development account
-CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1h88eydcupw57ly8durw77jx9eapwkye868a8r0", "deadline_height": "35"}
+CASE request-records-authorization PASS: {"id": "1", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "fulfiller": "g1qled4kvunn4el6rm4zkzhy9y9fh6de8rdque38", "deadline_height": "35"}
 CASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller
 CASE unknown-request-rejected PASS: unknown request id rejected
-worker result: {"outcome": "response", "content": "{\"decision\": \"review\", \"reason\": \"USGS fixture evidence.\", \"citations\": [{\"id\": \"S1\", \"quote\": \"\\\"mag\\\": 5.4\"}]}", "model": "openai/gpt-4.1-nano", "source": "fixture", "decision": "review", "citations": 1, "source_sha256": ["b333c39941a21d88b83bf62390f7071bc5cb9e827b17927b95776d92b7c8134f"], "prompt_sha256": "924bea060c2721599014811dbda77a993c61141a7ca7e3854edd5fb1d14f642c", "facts": [{"generated_ms": 1797523160381, "event_count": 2, "qualifying_count": 1, "maximum_magnitude": "5.5", "decision": "review"}], "match": true, "transaction": {"height": 11, "tx_hash": "9wqr4r9pZMD3EBjm4p+TdQ6c3UPX4r0d8gCw1tc1E6o="}}
+worker result: {"outcome": "response", "content": "{\"decision\": \"review\", \"reason\": \"USGS fixture evidence.\", \"citations\": [{\"id\": \"S1\", \"quote\": \"\\\"mag\\\": 5.4\"}]}", "model": "openai/gpt-4.1-nano", "source": "fixture", "decision": "review", "citations": 1, "source_sha256": ["e7455c134fc8f28e922227fe5218e7c79b26a7fb0cc567b90fda5e0d107b2a98"], "prompt_sha256": "86b8dc8d531a8409a580ff17c56f916adbdfa76914b4e06b70b1082bee6f3cf5", "facts": [{"generated_ms": 1797523360492, "event_count": 2, "qualifying_count": 1, "maximum_magnitude": "5.5", "decision": "review"}], "match": true, "transaction": {"height": 11, "tx_hash": "1j5+ve1w7TwikSgFB0oi9OcTplPKImAkHL4hYmKCq2o="}}
 CASE authorized-fulfillment-accepted PASS: {"id": "1", "state": "fulfilled", "mode": "fixture", "independent": "review", "model_decision": "review", "accepted": "1"}
 CASE duplicate-rejected PASS: duplicate left accepted state unchanged
 CASE late-result-rejected PASS: result submitted after deadline_height was rejected
@@ -116,17 +116,17 @@ CASE cancel-then-reject PASS: canceled request cannot be fulfilled
 CASE non-requester-cancel-rejected PASS: fulfiller key cannot cancel the requester's job
 CASE mismatch-disputed PASS: {"id": "4", "state": "disputed", "independent": "review", "model_decision": "no_review", "accepted": "1"}
 CASE render-not-found PASS: not found
-CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2220675 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.8.1 TX HASH: Sx9XkIprOgYo/f2yeWJpvdhl6Iefx2/F4OkyNSsdoXE= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:"caller must be the transaction signer", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer 
+CASE relayed-call-rejected PASS: observed: GAS WANTED: 20000000 GAS USED: 2220768 HEIGHT: 37 EVENTS: [] INFO: vm.version=v1.8.1 TX HASH: 7a331YWSbJgvuCuyWRmrUEKKu3hdXy6Kri3xZzsDsnA= Enter password. --= Error =-- Data: caller must be the transaction signer Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =-- Data: errors.FmtError{format:"caller must be the transaction signer", args:[]interface {}(nil)} Msg Traces: 0 /__w/gno/gno/tm2/pkg/errors/errors.go:103 - VM panic: caller must be the transaction signer Stacktrace: panic: caller must be the transaction signer 
 CASE non-crossing-relay-rejected-by-vm PASS: VM rejected the call; no fifth request was created
-PROBE realm state: {"id": "4", "state": "disputed", "key": "", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "requester_kind": "user", "fulfiller": "g1h88eydcupw57ly8durw77jx9eapwkye868a8r0", "deadline_height": "61", "clause": "Review if any cited USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater.", "source_count": "1", "generated_ms": "1797523160381", "prompt_sha256": "924bea060c2721599014811dbda77a993c61141a7ca7e3854edd5fb1d14f642c", "mode": "fixture", "model": "openai/gpt-4.1-nano", "independent": "review", "model_decision": "no_review", "citation_count": "1", "answer_hex": "7b226465636973696f6e223a20226e6f5f726576696577222c2022726561736f6e223a20225553475320666978747572652064697361677265656d656e742e227d", "accepted": "1", "source_1": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson", "source_sha256_1": "b333c39941a21d88b83bf62390f7071bc5cb9e827b17927b95776d92b7c8134f", "requests": "4"}
+PROBE realm state: {"id": "4", "state": "disputed", "key": "", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "requester_kind": "user", "fulfiller": "g1qled4kvunn4el6rm4zkzhy9y9fh6de8rdque38", "deadline_height": "61", "clause": "Review if any cited USGS worldwide past-day feed contains an earthquake of magnitude 5.5 or greater.", "source_count": "1", "generated_ms": "1797523360492", "prompt_sha256": "86b8dc8d531a8409a580ff17c56f916adbdfa76914b4e06b70b1082bee6f3cf5", "mode": "fixture", "model": "openai/gpt-4.1-nano", "independent": "review", "model_decision": "no_review", "citation_count": "1", "answer_hex": "7b226465636973696f6e223a20226e6f5f726576696577222c2022726561736f6e223a20225553475320666978747572652064697361677265656d656e742e227d", "accepted": "1", "source_1": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson", "source_sha256_1": "e7455c134fc8f28e922227fe5218e7c79b26a7fb0cc567b90fda5e0d107b2a98", "requests": "4"}
 CASE realm-creates-job PASS: {"id": "5", "state": "pending", "requester": "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5", "requester_kind": "realm"} (a run realm carries the signer's address by derivation)
 CASE worker-fulfills-realm-job PASS: {"id": "5", "state": "fulfilled", "accepted": "2"}
 CASE realm-reads-result PASS: a second run realm read state=fulfilled, the citation count and the source digest, and the read wrote nothing
 CASE source-adapter-m25 PASS: {"id": "6", "state": "fulfilled", "source_1": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson", "citation_count": "1", "independent": "review"}
 CASE source-not-allowed-rejected PASS: an unlisted source was refused without changing state
 CASE source-newline-rejected PASS: a source carrying a newline was refused instead of forging a render line
-CASE scheduler-window-replay-rejected PASS: a second tick for window 29958719 was refused
-CASE two-windows-two-jobs PASS: {"first": "29958719", "second": "29958720", "ids": ["7", "8"]}
+CASE scheduler-window-replay-rejected PASS: a second tick for window 29958722 was refused
+CASE two-windows-two-jobs PASS: {"first": "29958722", "second": "29958723", "ids": ["7", "8"]}
 CASE multi-source-job PASS: {"id": "9", "state": "fulfilled", "source_count": "2", "citation_count": "2"}
 CASE citation-quote-rejected-on-chain PASS: quote absent from the pinned snapshot; nothing was submitted
 CASE snapshot-hash-matches-chain PASS: independent sha256sum matches both chain digests
@@ -142,6 +142,6 @@ GATE evidence-battery PASS
 GATES 6/6
 ..............................................................................................
 ----------------------------------------------------------------------
-Ran 94 tests in 1.030s
+Ran 94 tests in 1.016s
 
 OK

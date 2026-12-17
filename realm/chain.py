@@ -103,10 +103,30 @@ def redact(text):
 
 # --- node ---------------------------------------------------------------------------------
 
-def _listening(addr):
+def _occupied(addr):
+    """True when the port cannot be taken: a live listener, or a bind already held.
+
+    Accepting connections is not the only way a port is taken. A process that has bound but
+    not yet called listen refuses connections, so a connect test calls it free and gnodev then
+    dies on the bind. Trying the bind ourselves is the stricter question, and it is the one
+    gnodev will ask.
+    """
     host, _, port = addr.rpartition(":")
     with socket.socket() as sock:
-        return sock.connect_ex((host, int(port))) == 0
+        # A backlog that is already full neither accepts nor refuses, so a blocking connect sits
+        # in SYN retransmission for minutes. The wait itself must never become the hang.
+        sock.settimeout(0.2)
+        try:
+            if sock.connect_ex((host, int(port))) == 0:
+                return True
+        except OSError:
+            return True
+    with socket.socket() as sock:
+        try:
+            sock.bind((host, int(port)))
+        except OSError:
+            return True
+    return False
 
 
 def await_free(addr, timeout=12.0):
@@ -118,7 +138,7 @@ def await_free(addr, timeout=12.0):
     it regularly, so the wait lives here rather than in every caller.
     """
     deadline = time.monotonic() + timeout
-    while _listening(addr):
+    while _occupied(addr):
         if time.monotonic() >= deadline:
             raise ChainError(f"{addr} is held by another process; stop it, or pass --rpc "
                              f"to grade on a different port")
