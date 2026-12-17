@@ -1,0 +1,8 @@
+{
+  "frames": 321,
+  "rate": 10,
+  "bytes": 230065,
+  "sha256": "49a4e31cd355fef121f157714bd269d0b2e11234c6ca7581ba9f3546a59f22be",
+  "captured": 16,
+  "recorder": "eval/record_demo.py"
+}

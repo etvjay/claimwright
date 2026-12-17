@@ -10,8 +10,9 @@ Usage:
     python3 eval/recording.py       # prints CHECK lines and RECORDING n/4
 """
 
+import hashlib
+import json
 import pathlib
-import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CHECKS = []
@@ -22,10 +23,25 @@ def check(name, ok, detail):
     print(f"CHECK {name} {'PASS' if ok else 'FAIL'}: {detail}")
 
 
-def probe(path, entries):
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", entries, "-of",
-                          "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
-    return out.stdout.split()[0] if out.stdout.split() else ""
+def duration(path):
+    """The movie's own duration, out of the `mvhd` box, so the check needs no ffmpeg.
+
+    The first version of this file shelled out to ffprobe and passed here while failing on the
+    hosted runner, which does not carry it: a check that only runs where its author's tools are
+    installed is not a check.
+    """
+    data = path.read_bytes()
+    at = data.find(b"mvhd")
+    if at < 0:
+        return 0.0, "no mvhd box"
+    version = data[at + 4]
+    if version == 0:
+        timescale = int.from_bytes(data[at + 16:at + 20], "big")
+        duration_units = int.from_bytes(data[at + 20:at + 24], "big")
+    else:
+        timescale = int.from_bytes(data[at + 24:at + 28], "big")
+        duration_units = int.from_bytes(data[at + 28:at + 36], "big")
+    return (duration_units / timescale if timescale else 0.0), "mvhd"
 
 
 def main():
@@ -34,14 +50,21 @@ def main():
     recorder = ROOT / "eval" / "record_demo.py"
     readme = (ROOT / "README.md").read_text()
 
-    seconds = float(probe(movie, "format=duration") or 0)
+    seconds, how = duration(movie) if movie.exists() else (0.0, "missing")
     size = movie.stat().st_size if movie.exists() else 0
     check("video", seconds >= 20 and size > 50_000,
-          f"demo/demo.mp4 is {size // 1024} KB and {seconds:.1f}s long"
+          f"demo/demo.mp4 is {size // 1024} KB and {seconds:.1f}s long ({how})"
           if movie.exists() else "demo/demo.mp4 is missing")
 
-    frames = int(probe(movie, "stream=nb_frames") or 0)
-    check("frames", frames > 100, f"{frames} encoded frames")
+    # The recorder writes what it measured beside the file; the digest is what ties the two
+    # together, so the numbers describe this mp4 and not some earlier one.
+    sidecar = ROOT / "demo" / "demo.json"
+    facts = json.loads(sidecar.read_text()) if sidecar.exists() else {}
+    digest = hashlib.sha256(movie.read_bytes()).hexdigest() if movie.exists() else ""
+    check("frames", bool(facts) and facts.get("sha256") == digest
+          and facts.get("frames", 0) > 100,
+          f"{facts.get('frames', 0)} encoded frames, and the digest matches the file"
+          if facts.get("sha256") == digest else "demo/demo.json does not describe this mp4")
 
     check("poster", poster.exists() and poster.stat().st_size > 10_000,
           f"demo/demo.poster.png is {poster.stat().st_size // 1024} KB" if poster.exists()

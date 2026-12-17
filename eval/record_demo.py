@@ -12,6 +12,7 @@ Usage:
     python3 eval/record_demo.py            # writes demo/demo.mp4 and demo/demo.poster.png
 """
 
+import json
 import os
 import pathlib
 import shutil
@@ -98,6 +99,13 @@ def encode(frames, directory):
                     str(movie)], check=True)
     poster = OUT / "demo.poster.png"
     shutil.copyfile(directory / f"f{len(frames) - 1:05d}.png", poster)
+    # What was measured, beside the file it describes, tied to it by digest so the numbers cannot
+    # outlive the video they came from.
+    import hashlib
+    facts = {"frames": index, "rate": rate, "bytes": movie.stat().st_size,
+             "sha256": hashlib.sha256(movie.read_bytes()).hexdigest(),
+             "captured": len(frames), "recorder": "eval/record_demo.py"}
+    (OUT / "demo.json").write_text(json.dumps(facts, indent=2) + "\n")
     return movie, poster
 
 
