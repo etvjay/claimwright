@@ -8,7 +8,10 @@ const node = (tag, text, classes) => {
   return element;
 };
 
-const defaultQuickstart = byId("quickstart-code").textContent;
+const quickstart = byId("quickstart-code");
+const defaultQuickstart = quickstart.textContent;
+const starterChoice = byId("starter-choice");
+const defaultStarter = starterChoice.value;
 const feedback = byId("feedback");
 let noticeTimer;
 function notice(text) {
@@ -17,18 +20,24 @@ function notice(text) {
   noticeTimer = setTimeout(() => { feedback.textContent = ""; }, 5000);
 }
 
-const starters = listStarters().map(starter => {
+const starters = listStarters();
+function selectStarter(key) {
+  starterChoice.value = key;
+  quickstart.textContent = defaultQuickstart.replace(`--pattern ${defaultStarter}`, `--pattern ${key}`);
+}
+starterChoice.replaceChildren(...starters.map(starter => new Option(starter.key, starter.key)));
+starterChoice.disabled = false;
+selectStarter(defaultStarter);
+starterChoice.addEventListener("change", () => selectStarter(starterChoice.value));
+
+byId("starter-list").replaceChildren(...starters.map(starter => {
   const tile = node("article", undefined, "panel tile");
-  const link = node("a", `Scaffold ${starter.key} ↘`);
+  const link = node("a", `Use ${starter.key} in the quickstart ↘`);
   link.href = "#quickstart";
-  link.addEventListener("click", () => {
-    byId("selected-label").textContent = starter.key;
-    byId("quickstart-code").textContent = defaultQuickstart.replaceAll("agreement", starter.key);
-  });
+  link.addEventListener("click", () => selectStarter(starter.key));
   tile.append(node("p", starter.key, "tag"), node("h3", starter.title), node("p", starter.purpose), link);
   return tile;
-});
-byId("starter-list").replaceChildren(...starters);
+}));
 
 const libraryUse = {
   approvals: "Require decisions from named approvers before a step can proceed.",
