@@ -225,8 +225,8 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claimwright | CI for claims</title>
-<meta name="description" content="A criterion passes only with a read, pinned to a digest recomputed at read time. A verdict cannot outlive what it graded.">
+<title>Claimwright | Developer toolkit for Gno.land</title>
+<meta name="description" content="Reusable smart contract libraries, application starters, and a CLI for building and testing evidence-backed apps on Gno.land.">
 <style>
   :root { --ink:#12151a; --mute:#5b6472; --line:#e3e7ee; --bg:#fbfcfe; --accent:#0b5fff; --warn:#8a5a00; --warnbg:#fff8e6; }
   * { box-sizing:border-box; }
@@ -273,10 +273,10 @@ TEMPLATE = """<!doctype html>
 <div class="wrap">
 <header>
   <div class="kicker">Claimwright &middot; v1.2.1</div>
-  <h1>CI for claims.</h1>
-  <p class="lede">A criterion passes only with a <b>read</b>, and the read is pinned to a digest
-  recomputed from the artefact at read time. A verdict cannot outlive the thing it graded &mdash; and
-  &ldquo;could not obtain evidence&rdquo; is <b>blocked</b>, never <b>failed</b>.</p>
+  <h1>Build evidence-backed apps on Gno.land.</h1>
+  <p class="lede">Start from one of five application patterns, compose reusable smart contract
+  libraries, and use the CLI to scaffold, test, and deploy. The verification harness pins each
+  collected result to the source it checked, so changed code cannot inherit an old passing result.</p>
   <div class="proof">
     <div><div class="big">__STALE_BIG__</div><div class="cap">criteria that went stale when one graded line moved, and the grade fell to __STALE_AFTER__. With no graded change: 0.</div></div>
     <div><div class="big">__SCORE__</div><div class="cap">graded here, with the lab record in place: __PASSED__ of __CRITERIA__ criteria, each carrying its read.</div></div>

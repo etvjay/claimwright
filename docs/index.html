@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Realm Protocol — CI for claims</title>
-<meta name="description" content="A criterion passes only with a read, pinned to a digest recomputed at read time. A verdict cannot outlive what it graded.">
+<title>Claimwright | Developer toolkit for Gno.land</title>
+<meta name="description" content="Reusable smart contract libraries, application starters, and a CLI for building and testing evidence-backed apps on Gno.land.">
 <style>
   :root { --ink:#12151a; --mute:#5b6472; --line:#e3e7ee; --bg:#fbfcfe; --accent:#0b5fff; --warn:#8a5a00; --warnbg:#fff8e6; }
   * { box-sizing:border-box; }
@@ -47,21 +47,21 @@
 </style>
 </head>
 <body>
-<div class="banner">Unaudited &middot; disposable local chain only &middot; no users yet</div>
+<div class="banner">Unaudited &middot; live on Onyx testnet &middot; no users yet</div>
 <div class="wrap">
 <header>
-  <div class="kicker">Realm Protocol &middot; v1.2.1</div>
-  <h1>CI for claims.</h1>
-  <p class="lede">A criterion passes only with a <b>read</b>, and the read is pinned to a digest
-  recomputed from the artefact at read time. A verdict cannot outlive the thing it graded &mdash; and
-  &ldquo;could not obtain evidence&rdquo; is <b>blocked</b>, never <b>failed</b>.</p>
+  <div class="kicker">Claimwright &middot; v1.2.1</div>
+  <h1>Build evidence-backed apps on Gno.land.</h1>
+  <p class="lede">Start from one of five application patterns, compose reusable smart contract
+  libraries, and use the CLI to scaffold, test, and deploy. The verification harness pins each
+  collected result to the source it checked, so changed code cannot inherit an old passing result.</p>
   <div class="proof">
     <div><div class="big">109/137</div><div class="cap">criteria that went stale when one graded line moved, and the grade fell to 18.09. With no graded change: 0.</div></div>
     <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 137 of 137 criteria, each carrying its read.</div></div>
     <div><div class="big">0</div><div class="cap">failures in that grade. The one criterion that does not pass is <b>blocked</b> by design: it reads this lab's own record, which a clone does not ship.</div></div>
   </div>
   <p class="acts"><a class="cta" href="#run">Run it in four minutes</a>
-     <a class="quiet" href="https://github.com/etvjay/realm-protocol">Read the criteria and the code</a></p>
+     <a class="quiet" href="https://github.com/etvjay/claimwright">Read the criteria and the code</a></p>
 </header>
 
 <h2>What the arithmetic is</h2>
@@ -105,24 +105,24 @@ and the decision stands. Every hash above can be looked up on the chain this pag
 <h2>What this page does not claim</h2>
 <ul>
   <li><b>Not audited.</b> No security review has run against this code.</li>
-  <li><b>Not on mainnet, and not audited.</b> The only public chain is the testnet named above.</li>
+  <li><b>No verified live mainnet deployment.</b> Mainnet packages were submitted; the live example above is on testnet.</li>
   <li><b>No users.</b> No pilot, no LOI, no design partner.</li>
   <li><b>The worker is an authorized relay, not attested.</b> A signature says which key submitted a result, not which code produced it.</li>
   <li><b>No price.</b> None is validated, so none is shown.</li>
 </ul>
 
 <h2 id="run">Run it</h2>
-<pre>git clone https://github.com/etvjay/realm-protocol.git realm-protocol
-cd realm-protocol &amp;&amp; export PATH="$PWD/bin:$PATH"
+<pre>git clone https://github.com/etvjay/claimwright.git
+cd claimwright &amp;&amp; export PATH="$PWD/bin:$PATH"
 realm doctor --provision   # pinned toolchain, digests verified
 realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
 # expect: one GATE line per step, then GATES 4/4</pre>
-<p class="acts"><a class="cta" href="https://github.com/etvjay/realm-protocol">Read the code and the criteria</a>
-   <a class="quiet" href="https://github.com/etvjay/realm-protocol/blob/master/demo/demo.mp4">or watch the demo run</a></p>
+<p class="acts"><a class="cta" href="https://github.com/etvjay/claimwright">Read the code and the criteria</a>
+   <a class="quiet" href="https://github.com/etvjay/claimwright/blob/master/demo/demo.mp4">or watch the demo run</a></p>
 
 <footer>
-  Generated from <code>eval/report.json</code> at commit <code>42e6711</code>,
-  tree <code>080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb</code>, report written 2026-12-17T23:30:04.876Z.
+  Generated from <code>eval/report.json</code> at commit <code>6e62901</code>,
+  tree <code>d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed</code>, report written 2026-12-18T00:28:24.258Z.
   No number here is typed by hand; rebuild with <code>python3 eval/site.py</code> after collecting.
 </footer>
 </div>

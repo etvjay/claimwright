@@ -1,8 +1,8 @@
 # command: sh $REPO/eval/skills.sh
-# artefact: 080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb
-# commit: 42e6711aa08bf33241a27d352bf133caf1b5edd3
+# artefact: d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed
+# commit: 6e629011c1cea424fdf4297280befe7df841339e
 # exit: 0
-# seconds: 38.6
+# seconds: 39.6
 agent-capsules/drifted-runtime.sh: exit 1 as expected
 agent-capsules/validate.sh: exit 0 as expected
 agent-capsules: examples and quotes agree

@@ -1,6 +1,6 @@
 # command: /usr/bin/python3 $REPO/eval/recording.py
-# artefact: 080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb
-# commit: 42e6711aa08bf33241a27d352bf133caf1b5edd3
+# artefact: d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed
+# commit: 6e629011c1cea424fdf4297280befe7df841339e
 # exit: 0
 # seconds: 0.0
 CHECK video PASS: demo/demo.mp4 is 224 KB and 32.1s long (mvhd)

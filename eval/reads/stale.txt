@@ -1,14 +1,14 @@
 # command: /usr/bin/python3 $REPO/eval/stale.py
-# artefact: 080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb
-# commit: 42e6711aa08bf33241a27d352bf133caf1b5edd3
+# artefact: d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed
+# commit: 6e629011c1cea424fdf4297280befe7df841339e
 # exit: 0
-# seconds: 170.1
-clone: /tmp/realm-stale-v76y6r7m/clone
-commit under test: 42e6711aa08bf33241a27d352bf133caf1b5edd3
+# seconds: 181.9
+clone: /tmp/realm-stale-2c0ctken/clone
+commit under test: 6e629011c1cea424fdf4297280befe7df841339e
 before: total = 99.07 / 100  (pass 135 · fail 1 · blocked 1)
-appended: one line in realm/cli.py, committed as a164889
+appended: one line in realm/cli.py, committed as 922f466
 after: total = 18.09 / 100  (pass 26 · fail 110 · blocked 1)
-digest: 080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb -> 12ed1e8fa91f58f9e8ec522375d65b321b08ce7f08c3ce90c1fe4c0e1c81faf2
+digest: d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed -> fb4dd077c70de67b8529a2d03fdac889d86e92042b80c835d5846b0a04b1390a
 READ-DEPENDENT 109 of 137 criteria resolve a collected read
 STALE 109 of 109 read-dependent criteria failed after the move
 SCORE 99.07 -> 18.09

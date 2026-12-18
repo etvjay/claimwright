@@ -1,8 +1,8 @@
 # command: /root/.realm/toolchain/gno-v1.9.0/gno_linux_amd64 test -root-dir /root/.realm/toolchain/gno-v1.9.0/gno-src -v -run TestFinanceBattery .
-# artefact: 080a1221a17d2d8f885585201bc790cdcd2f32b55456805b1240d5c8cbbddfeb
-# commit: 42e6711aa08bf33241a27d352bf133caf1b5edd3
+# artefact: d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed
+# commit: 6e629011c1cea424fdf4297280befe7df841339e
 # exit: 0
-# seconds: 1.5
+# seconds: 1.6
 === RUN   TestFinanceBattery
 FINANCE 6/6
 --- PASS: TestFinanceBattery (0.01s)
@@ -46,4 +46,4 @@ FINANCE 6/6
 --- GAS:  537322
 --- GAS:  545974
 --- GAS:  571930
-ok      . 	1.46s
+ok      . 	1.53s
