@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claimwright | Developer toolkit for Gno.land</title>
+<meta name="description" content="Reusable smart contract libraries, application starters, and a CLI for building and testing evidence-backed apps on Gno.land.">
+<style>
+  :root { --ink:#12151a; --mute:#5b6472; --line:#e3e7ee; --bg:#fbfcfe; --accent:#0b5fff; --warn:#8a5a00; --warnbg:#fff8e6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 20px 64px; }
+  .banner { background:var(--warnbg); color:var(--warn); border-bottom:1px solid #f0e0b8;
+            font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.06em;
+            text-transform:uppercase; padding:10px 20px; text-align:center; }
+  header { padding:56px 0 8px; }
+  .kicker { font:600 12px/1 ui-monospace,Menlo,monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+  h1 { font-size:clamp(30px,6vw,50px); line-height:1.05; letter-spacing:-.02em; margin:14px 0 10px; }
+  .lede { font-size:clamp(17px,2.4vw,20px); color:#2b323d; max-width:38em; }
+  .lede b { font-weight:650; }
+  .proof { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:32px 0 8px; }
+  .proof div { border:1px solid var(--line); border-radius:10px; padding:16px 16px 12px; background:#fff; }
+  .proof .big { font:700 30px/1.1 ui-monospace,Menlo,monospace; letter-spacing:-.02em; }
+  .proof .cap { color:var(--mute); font-size:13px; margin-top:6px; }
+  h2 { font-size:19px; margin:44px 0 10px; letter-spacing:-.01em; }
+  p { margin:0 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 4px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--mute); font-weight:600; }
+  td.n, th.n { text-align:right; font-family:ui-monospace,Menlo,monospace; }
+  blockquote { margin:0 0 10px; padding:12px 14px; background:#fff; border:1px solid var(--line);
+               border-left:3px solid var(--accent); border-radius:6px; }
+  blockquote code { display:block; font:13px/1.4 ui-monospace,Menlo,monospace; color:#0b1220; word-break:break-word; }
+  blockquote span { display:block; color:var(--mute); font-size:13px; margin-top:6px; }
+  ul { margin:0 0 12px; padding-left:20px; }
+  li { margin-bottom:6px; }
+  pre { background:#0f1319; color:#e8edf5; padding:14px 16px; border-radius:8px; overflow-x:auto;
+        font:13px/1.6 ui-monospace,Menlo,monospace; }
+  a.cta { display:inline-block; margin:6px 0 0; background:var(--accent); color:#fff; text-decoration:none;
+          padding:12px 18px; border-radius:8px; font-weight:600; }
+  p.acts { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin:18px 0 0; }
+  a.quiet { color:var(--accent); font-weight:600; text-decoration:none; font-size:15px; }
+  a.quiet:hover, a.cta:hover { filter:brightness(1.08); text-decoration:underline; }
+  footer { margin-top:48px; padding-top:16px; border-top:1px solid var(--line); color:var(--mute); font-size:12.5px; }
+  footer code { font-family:ui-monospace,Menlo,monospace; word-break:break-all; }
+</style>
+</head>
+<body>
+<div class="banner">Unaudited &middot; live on Onyx testnet &middot; no users yet</div>
+<div class="wrap">
+<header>
+  <div class="kicker">Claimwright &middot; v1.2.1</div>
+  <h1>Build evidence-backed apps on Gno.land.</h1>
+  <p class="lede">Start from one of five application patterns, compose reusable smart contract
+  libraries, and use the CLI to scaffold, test, and deploy. The verification harness pins each
+  collected result to the source it checked, so changed code cannot inherit an old passing result.</p>
+  <div class="proof">
+    <div><div class="big">109/137</div><div class="cap">criteria that went stale when one graded line moved, and the grade fell to 18.09. With no graded change: 0.</div></div>
+    <div><div class="big">100.00</div><div class="cap">graded here, with the lab record in place: 137 of 137 criteria, each carrying its read.</div></div>
+    <div><div class="big">0</div><div class="cap">failures in that grade. The one criterion that does not pass is <b>blocked</b> by design: it reads this lab's own record, which a clone does not ship.</div></div>
+  </div>
+  <p class="acts"><a class="cta" href="#run">Run it in four minutes</a>
+     <a class="quiet" href="https://github.com/etvjay/claimwright">Read the criteria and the code</a></p>
+</header>
+
+<h2>What the arithmetic is</h2>
+<p>Ten groups, weighted to 100. Each point came from a criterion that could only pass by producing a
+read; the digest above each read is the tree it was collected from.</p>
+<table>
+  <thead><tr><th>Group</th><th class="n">Weight</th><th class="n">Earned</th></tr></thead>
+  <tbody><tr><td>state</td><td class="n">13</td><td class="n">13.00</td></tr><tr><td>behaviour</td><td class="n">11</td><td class="n">11.00</td></tr><tr><td>worker</td><td class="n">13</td><td class="n">13.00</td></tr><tr><td>rebuild</td><td class="n">12</td><td class="n">12.00</td></tr><tr><td>claims</td><td class="n">9</td><td class="n">9.00</td></tr><tr><td>toolkit</td><td class="n">6</td><td class="n">6.00</td></tr><tr><td>finance</td><td class="n">8</td><td class="n">8.00</td></tr><tr><td>realm-job</td><td class="n">10</td><td class="n">10.00</td></tr><tr><td>realm-ai</td><td class="n">10</td><td class="n">10.00</td></tr><tr><td>libs</td><td class="n">8</td><td class="n">8.00</td></tr></tbody>
+</table>
+
+<h2>What the realm says when it refuses</h2>
+<p>Quoted from the collected reads of this tree, not written for this page:</p>
+<blockquote><code>CASE unauthorized-fulfiller-rejected PASS: requester key rejected: unauthorized fulfiller</code><span>an address that was never authorized tries to answer; the job stays pending &middot; <code>reads/gates.txt:114</code></span></blockquote>
+<blockquote><code>CASE late-result-rejected PASS: result submitted after deadline_height was rejected</code><span>a result that arrives after the deadline height is refused, not recorded late &middot; <code>reads/demo.txt:42</code></span></blockquote>
+<blockquote><code>case rejection PASS: {&quot;refused&quot;: true, &quot;reason&quot;: &quot;unauthorized fulfiller&quot;, &quot;state&quot;: &quot;pending&quot;}</code><span>the toolkit's own realm answers the same way, and the record shows the state did not move &middot; <code>reads/container-gate.txt:90</code></span></blockquote>
+
+
+<h2>What is deployed</h2>
+<p>On the testnet <code>onyx-1</code>, in 2 <code>addpkg</code>
+transactions at heights 1934074, 1934084 &mdash; published by <code>realm deploy</code> from a project
+scaffolded from the agreement pattern. It carries the delegation, countersignature and contest
+states. It is a template instance, not a product with users, and nothing here is on mainnet.</p>
+<p>The libraries it imports were published under the same address earlier, and a Gno package cannot
+be replaced, so this instance references them rather than re-adding them:</p>
+<ul><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/approvals</code> &middot; height not captured &mdash; created by the run that stopped at evidence before it could record; the package answers on chain, the height was not captured</li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/disputes</code> &middot; height not captured &mdash; created by the same stopping run; answers on chain, height not captured</li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence</code> &middot; height <code>1931594</code> &mdash; published with the first instance; the bytes are identical</li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/grants</code> &middot; height <code>1934074</code> &mdash; published with this instance</li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule</code> &middot; height <code>1931607</code> &mdash; published with the first instance; the bytes are identical</li></ul>
+<ul><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/grants</code> &middot; height <code>1934074</code> &middot; tx <code>ykpT/HSC/egkvS+IUh17ZaQNAmm7WKfF0AmsZ5koFBY=</code></li><li><code>gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2</code> &middot; height <code>1934084</code> &middot; tx <code>rP0It75buUKqYXX7KUg774uhnEbYr2kl7sCPVXZzAIo=</code></li></ul>
+<p><a class="quiet" href="https://onyx.testnets.gno.land/gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2">Open the realm on the testnet</a> &mdash; the chain's own view,
+rendered by the chain's own gnoweb, not by this page.</p>
+
+<h2>The three authorities, exercised on chain</h2>
+<p>One job was opened by <code>g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr</code> naming <code>g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr</code>, and
+then run through all three authorities by three different keys. It stands at
+<b>accepted</b> with <code>observed=42</code>,
+<code>stands=accepted</code>, <code>report=executed 1/1</code> and
+<code>contest=resolved dismissed</code>, which is what the realm reads back:</p>
+<ul><li><code>Request</code> by <code>requester</code> &middot; height <code>1934110</code> &middot; tx <code>PLTw2PEefbaqH8D66ETcD/iMhL2ga8UKHb8rIFTWrVM=</code></li><li><code>Delegate</code> by <code>worker</code> &middot; height <code>1934111</code> &middot; tx <code>4sw29K7YhKxIFh5DfL7Dgjrn4YiZy1iiq7ObiptBWn8=</code></li><li><code>Fulfill</code> by <code>outsider</code> &middot; height <code>1934112</code> &middot; tx <code>KUQVZUCpwKet0IIpPu+5vdUEDB/V+G6nBslJRe7KnK0=</code></li><li><code>ApproveReport</code> by <code>requester</code> &middot; height <code>1934113</code> &middot; tx <code>rBLASP3Zh9ZtbsgMcEoW72MnepzHQpjN0P7wAOJHlws=</code></li><li><code>Contest</code> by <code>requester</code> &middot; height <code>1934114</code> &middot; tx <code>SNoi125gG2c52DW+X+RwA5HjmvOmZPvmiDNle1Bug08=</code></li><li><code>Resolve</code> by <code>worker</code> &middot; height <code>1934115</code> &middot; tx <code>m6eKmbqMo5PiUb5UfuTx2Apy2ES1e2OpGIMfgUuefEU=</code></li></ul>
+<p>The delegate reported and did not decide; the countersignature decided; the contest was dismissed
+and the decision stands. Every hash above can be looked up on the chain this page names.</p>
+<h2>The first instance</h2><p><code>gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement</code> was published before the pattern gained those states, in 3 transactions:</p><ul><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/evidence</code> &middot; height <code>1931594</code></li><li><code>gno.land/p/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/schedule</code> &middot; height <code>1931607</code></li><li><code>gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement</code> &middot; height <code>1931615</code></li></ul><p>It is still on chain and still answers its own view; a package cannot be upgraded, so it does not have <code>Delegate</code>, <code>ApproveReport</code> or <code>Contest</code>. The jobs below ran on that instance.</p><p><b>Job 1</b> (<code>onyx-first</code>) was opened by <code>g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff</code> &mdash; an address that is not the deployer's &mdash; naming <code>g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr</code> as the fulfiller, at height <code>1932160</code>. It stands at <b>accepted</b> with the observed value <code>42</code>.</p><p><b>Job 2</b> (<code>onyx-second</code>) was opened by <code>g17p6n3slnvlckjxzupcnvku96fud4x7f23s39ff</code> &mdash; an address that is not the deployer's &mdash; naming <code>g1tj5x0lhc00vdd5y8aagt4uaj437rdezal6z8wr</code> as the fulfiller, at height <code>1932172</code>. It stands at <b>accepted</b> with the observed value <code>42</code>.</p><p>An attempt to close it from <code>g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr</code>, which is not the named fulfiller, was refused by the realm with <code>unauthorized fulfiller</code>.</p><p>The named fulfiller closed it at height <code>1932173</code>, tx <code>FrlbPgXqCX+b7nccylL7LqShRU42frIVNXtmm/Ia6wc=</code>.</p>
+
+<h2>What this page does not claim</h2>
+<ul>
+  <li><b>Not audited.</b> No security review has run against this code.</li>
+  <li><b>No verified live mainnet deployment.</b> Mainnet packages were submitted; the live example above is on testnet.</li>
+  <li><b>No users.</b> No pilot, no LOI, no design partner.</li>
+  <li><b>The worker is an authorized relay, not attested.</b> A signature says which key submitted a result, not which code produced it.</li>
+  <li><b>No price.</b> None is validated, so none is shown.</li>
+</ul>
+
+<h2 id="run">Run it</h2>
+<pre>git clone https://github.com/etvjay/claimwright.git
+cd claimwright &amp;&amp; export PATH="$PWD/bin:$PATH"
+realm doctor --provision   # pinned toolchain, digests verified
+realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
+# expect: one GATE line per step, then GATES 4/4</pre>
+<p class="acts"><a class="cta" href="https://github.com/etvjay/claimwright">Read the code and the criteria</a>
+   <a class="quiet" href="https://github.com/etvjay/claimwright/blob/master/demo/demo.mp4">or watch the demo run</a></p>
+
+<footer>
+  Generated from <code>eval/report.json</code> at commit <code>6e62901</code>,
+  tree <code>d7056449833e03396f1bdbf47a0d23358b2211407801929105ec5d0e482ed3ed</code>, report written 2026-12-18T00:28:24.258Z.
+  No number here is typed by hand; rebuild with <code>python3 eval/site.py</code> after collecting.
+</footer>
+</div>
+</body>
+</html>

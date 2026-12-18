@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Build, test, and verify Gno.land applications with Claimwright starters, libraries, and the local CLI.">
+  <meta name="theme-color" content="#e6f8ef">
+  <title>Claimwright | Developer toolkit for Gno.land</title>
+  <link rel="stylesheet" href="./toolkit.css">
+  <script type="module" src="./toolkit.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="hero-wash" aria-hidden="true"></div>
+<header class="wrap header">
+  <a href="./" class="brand"><span aria-hidden="true">C</span> Claimwright</a>
+  <nav aria-label="Toolkit">
+    <a href="#starters">Starters</a><a href="#libraries">Libraries</a><a href="#quickstart">CLI</a>
+    <a href="#verify">Verification</a><a href="#examples">Examples</a>
+  </nav>
+  <a class="repo button" href="https://github.com/etvjay/claimwright">GitHub ↗</a>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <p class="eyebrow"><span class="dot"></span> THE DEVELOPER TOOLKIT FOR GNO.LAND</p>
+      <h1 id="title">Build a realm.<br>Prove it works.</h1>
+      <p class="lede">Scaffold a Gno app, test what it accepts and refuses, and check the evidence before you deploy.</p>
+      <div class="actions"><a class="button primary" href="#quickstart">Start building <span aria-hidden="true">↘</span></a>
+        <a class="button" href="#examples">Inspect live example <span aria-hidden="true">↘</span></a></div>
+    </div>
+    <div class="hero-panel" aria-label="Starter quickstart preview">
+      <div class="preview-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Claimwright / Quickstart</span><span class="preview-local">LOCAL CLI</span></div>
+      <div class="preview-body">
+        <nav aria-label="Preview shortcuts">
+          <a href="#examples">01 <strong>Inspect</strong></a>
+          <a href="#starters">02 <strong>Scaffold</strong></a>
+          <a href="#verify">03 <strong>Verify</strong></a>
+        </nav>
+        <div class="preview-content">
+          <p class="eyebrow">STARTER / AGREEMENT</p>
+          <h2>From starter to passing tests</h2>
+          <p>Scaffold an evidence-backed agreement and run its local gates.</p>
+          <pre><code>npx --no -- claimwright init ./agreement --pattern agreement --provision
+cd agreement
+npx --no -- claimwright test</code></pre>
+          <div class="expected"><span class="dot"></span><span>Expected local result</span><code>GATES 4/4</code></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="starters" class="section" aria-labelledby="starters-title">
+    <p class="eyebrow">01 / APP TEMPLATES</p><h2 id="starters-title">Starters</h2>
+    <p>Start with a working pattern, then change the rules for your app. Selecting a starter updates the local CLI quickstart below.</p>
+    <div id="starter-list" class="grid"><p>Interactive catalogue unavailable. Run <code>realm patterns</code> from a checkout, or <code>npx --no -- claimwright patterns</code> with the local CLI installed.</p></div>
+  </section>
+
+  <section id="libraries" class="section" aria-labelledby="libraries-title">
+    <p class="eyebrow">02 / SHARED MODULES</p><h2 id="libraries-title">Libraries</h2>
+    <p>Reusable modules ship with the scaffold. These are bundled source paths, not public deployment addresses.</p>
+    <div id="library-list" class="grid"><p><a href="https://github.com/etvjay/claimwright/tree/master/realm/templates">Browse the bundled source ↗</a></p></div>
+  </section>
+
+  <section id="quickstart" class="section" aria-labelledby="quickstart-title">
+    <p class="eyebrow">03 / LOCAL TERMINAL</p><h2 id="quickstart-title">CLI quickstart</h2>
+    <p>Run these in your terminal, not in the browser. The npm CLI is not published. Build the tarball with <code>npm pack</code> in the checkout’s <code>packages/cli/</code>, or use a trusted local tarball.</p>
+    <p>Use a fresh workspace on Linux x86-64 with Node 22+, Python 3.10+, and Git. Replace the tarball path below. <code>--provision</code> explicitly downloads the pinned Gno toolchain if needed.</p>
+    <div class="terminal panel">
+      <div class="panel-bar"><strong id="selected-label">agreement</strong><button type="button" data-copy="quickstart-code" hidden>Copy quickstart</button></div>
+      <pre><code id="quickstart-code">npm init -y
+npm install --save-dev /absolute/path/to/claimwright-0.1.0.tgz
+npx --no -- claimwright init ./agreement --pattern agreement --provision
+cd agreement
+npx --no -- claimwright doctor
+npx --no -- claimwright test</code></pre>
+    </div>
+    <p class="note">Look for <code>GATES 4/4</code>. <a href="https://github.com/etvjay/claimwright/blob/master/QUICKSTART.md">Using the CLI from a checkout instead? ↗</a></p>
+  </section>
+
+  <section id="verify" class="section" aria-labelledby="verify-title">
+    <p class="eyebrow">04 / EVIDENCE &amp; DEPLOYMENT PLANNING</p><h2 id="verify-title">Verification</h2>
+    <p>Run these from the scaffold with the local CLI installed. Nothing here executes a command or broadcasts a transaction.</p>
+    <div class="grid">
+      <article class="panel tile"><h3>Inspect capsule evidence</h3><p>Print the manifest digest. A matching digest checks bytes, not the underlying claim.</p>
+        <pre><code id="verify-code">npx --no -- claimwright verify --capsule ./capsule.json</code></pre><button type="button" data-copy="verify-code" hidden>Copy verify command</button></article>
+      <article class="panel tile"><h3>Replay a local failure</h3><p>Use only a bundle from your own run. Replay executes the recorded command and refuses changed sources.</p>
+        <pre><code id="replay-code">npx --no -- claimwright replay last</code></pre><button type="button" data-copy="replay-code" hidden>Copy replay command</button></article>
+      <article class="panel tile"><h3>Prepare an Onyx deploy</h3><p>Review planned packages and fees. The plan signs nothing and has no transactions.</p>
+        <pre><code id="deploy-code">npx --no -- claimwright deploy --network onyx --json</code></pre><button type="button" data-copy="deploy-code" hidden>Copy plan command</button></article>
+    </div>
+    <p class="note"><a href="./proof.html">Open the historical proof report ↗</a> <span aria-hidden="true">·</span> <a href="https://github.com/etvjay/claimwright/blob/master/TRUST.md">Trust and limits ↗</a></p>
+  </section>
+
+  <section id="examples" class="section" aria-labelledby="examples-title">
+    <p class="eyebrow"><span class="dot"></span> 05 / ONYX TESTNET · READ ONLY</p><h2 id="examples-title">Examples</h2>
+    <p>Inspect a deployed agreement starter. This is one example of what you can build. No wallet needed.</p>
+    <article class="panel example">
+      <h3>Agreement job explorer</h3>
+      <p>Read the state, report, and contest directly from the configured Onyx RPC.</p>
+      <form id="job-form" class="job-form" hidden>
+        <label for="job-id">Job ID</label>
+        <input id="job-id" name="job" type="text" inputmode="numeric" value="1" autocomplete="off">
+        <button type="submit" class="primary">Read job</button>
+      </form>
+      <p id="job-status" role="status">The in-page explorer requires JavaScript. You can still open the chain view below.</p>
+      <button id="retry" type="button" hidden>Retry read</button>
+      <dl id="job-result" class="result" hidden></dl>
+      <p><a id="chain-view" href="https://onyx.testnets.gno.land/r/g10u86pxes0h8h5mvxxjykxl0cl0nf3qnvwg5cmr/agreement_v2">Open the chain’s own view ↗</a></p>
+      <p class="note">Live grant status can change with chain height. This read is not a historical receipt or independent chain authentication.</p>
+    </article>
+  </section>
+</main>
+<footer class="wrap footer"><span class="brand"><span aria-hidden="true">C</span> Claimwright</span><span>Open source · MIT · Unaudited</span><a href="./proof.html">Historical proof ↗</a></footer>
+<p id="feedback" class="feedback" role="status"></p>
+</body>
+</html>
