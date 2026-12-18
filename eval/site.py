@@ -14,7 +14,7 @@ import sys
 
 EVAL = pathlib.Path(__file__).resolve().parent
 OUT = EVAL.parent / "site" / "index.html"
-REPO = "https://github.com/etvjay/realm-protocol"
+REPO = "https://github.com/etvjay/claimwright"
 EXPECTED_BLOCKS = {"CL5"}
 
 REFUSALS = [
@@ -225,7 +225,7 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Realm Protocol — CI for claims</title>
+<title>Claimwright | CI for claims</title>
 <meta name="description" content="A criterion passes only with a read, pinned to a digest recomputed at read time. A verdict cannot outlive what it graded.">
 <style>
   :root { --ink:#12151a; --mute:#5b6472; --line:#e3e7ee; --bg:#fbfcfe; --accent:#0b5fff; --warn:#8a5a00; --warnbg:#fff8e6; }
@@ -269,10 +269,10 @@ TEMPLATE = """<!doctype html>
 </style>
 </head>
 <body>
-<div class="banner">Unaudited &middot; disposable local chain only &middot; no users yet</div>
+<div class="banner">Unaudited &middot; live on Onyx testnet &middot; no users yet</div>
 <div class="wrap">
 <header>
-  <div class="kicker">Realm Protocol &middot; v1.2.1</div>
+  <div class="kicker">Claimwright &middot; v1.2.1</div>
   <h1>CI for claims.</h1>
   <p class="lede">A criterion passes only with a <b>read</b>, and the read is pinned to a digest
   recomputed from the artefact at read time. A verdict cannot outlive the thing it graded &mdash; and
@@ -303,15 +303,15 @@ __DEPLOYED__
 <h2>What this page does not claim</h2>
 <ul>
   <li><b>Not audited.</b> No security review has run against this code.</li>
-  <li><b>Not on mainnet, and not audited.</b> The only public chain is the testnet named above.</li>
+  <li><b>No verified live mainnet deployment.</b> Mainnet packages were submitted; the live example above is on testnet.</li>
   <li><b>No users.</b> No pilot, no LOI, no design partner.</li>
   <li><b>The worker is an authorized relay, not attested.</b> A signature says which key submitted a result, not which code produced it.</li>
   <li><b>No price.</b> None is validated, so none is shown.</li>
 </ul>
 
 <h2 id="run">Run it</h2>
-<pre>git clone __REPO__.git realm-protocol
-cd realm-protocol &amp;&amp; export PATH="$PWD/bin:$PATH"
+<pre>git clone __REPO__.git
+cd claimwright &amp;&amp; export PATH="$PWD/bin:$PATH"
 realm doctor --provision   # pinned toolchain, digests verified
 realm init /tmp/demo &amp;&amp; cd /tmp/demo &amp;&amp; realm test
 # expect: one GATE line per step, then GATES 4/4</pre>
