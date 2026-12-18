@@ -1,4 +1,6 @@
-This folder holds the generated proof surface, published by GitHub Pages.
+GitHub Pages serves the Claimwright toolkit homepage from `index.html`.
+`preview/` is the separate review copy.
 
-`docs/index.html` is written by `eval/site.py` from `eval/report.json`; do not edit it by hand.
-Regenerate with `python3 eval/site.py` and commit the result.
+`proof.html` preserves the historical proof surface. To refresh the report after
+collecting new reads, run `python3 eval/site.py` and copy `site/index.html` to
+`docs/proof.html`. Do not overwrite the toolkit homepage with the report.
