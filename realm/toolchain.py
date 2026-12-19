@@ -9,6 +9,7 @@ Nothing here runs a downloaded binary before its digest matches the pin.
 
 import os
 import pathlib
+import platform
 import subprocess
 import sys
 
@@ -26,6 +27,26 @@ NAMES = tuple(BINARIES)
 
 class ToolchainError(Exception):
     pass
+
+
+# Every pinned binary is a linux-amd64 build. The npm manifest deliberately does not
+# refuse other hosts at install time, so the refusal belongs here, before a download.
+SUPPORTED_SYSTEM = "Linux"
+SUPPORTED_MACHINES = ("x86_64", "amd64")
+
+
+def host():
+    """The host this runtime is on, as (system, machine). A seam, so the guard is testable."""
+    return platform.system(), platform.machine()
+
+
+def unsupported_host(system=None, machine=None):
+    """Why the pins cannot run here, or "" when they can. Names the host it found."""
+    if system is None or machine is None:
+        system, machine = host()
+    if system == SUPPORTED_SYSTEM and machine in SUPPORTED_MACHINES:
+        return ""
+    return f"the pinned toolchain is linux/amd64 only, and this host is {system.lower()}/{machine}"
 
 
 def home():
@@ -75,6 +96,9 @@ def ready():
 def provision(stream=None):
     """Download and verify whatever is missing, then check the result."""
     stream = stream or sys.stdout
+    problem = unsupported_host()
+    if problem:
+        raise ToolchainError(problem + "; run the toolkit on linux/amd64, or in a linux/amd64 container")
     for name in NAMES:
         path = root() / name
         if path.exists() and pins.sha256(path) == BINARIES[name]:
@@ -132,6 +156,9 @@ def version(binary="gno"):
         raise ToolchainError(f"{binary} is not provisioned; run: realm doctor --provision")
     completed = subprocess.run([str(path), "version"], capture_output=True, text=True,
                                env={**os.environ, "GNOROOT": str(source())})
+    if completed.returncode != 0 and not completed.stdout.strip():
+        raise ToolchainError(f"{binary} at {path} did not run: "
+                             f"{(completed.stderr or 'no output').strip().splitlines()[0]}")
     return completed.stdout.strip()
 
 

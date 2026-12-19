@@ -15,6 +15,7 @@ import os
 import pathlib
 import tempfile
 import unittest
+import unittest.mock
 
 from realm import capsule, chain, cli, envelope as envelopes, evalharness, pod, project, tools
 from realm import projection, toolchain
@@ -173,6 +174,49 @@ class PatternTests(unittest.TestCase):
                 self.assertIn(pattern.clause, rendered["agreement.gno"])
                 self.assertIn(pattern.clause, rendered["README.md"])
                 self.assertIn("authorized relay", rendered["README.md"])
+
+
+class ToolchainGuardTests(unittest.TestCase):
+    """The pins are linux/amd64 only. An unsupported host must be named, not fail obscurely."""
+
+    def test_this_host_can_run_the_pins(self):
+        self.assertEqual(toolchain.unsupported_host(), "")
+
+    def test_an_unsupported_host_is_named_in_the_message(self):
+        problem = toolchain.unsupported_host(system="Darwin", machine="arm64")
+        self.assertIn("darwin/arm64", problem)
+        self.assertIn("linux/amd64", problem)
+
+    def test_provisioning_refuses_before_it_writes_anything(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(toolchain, "host", return_value=("Darwin", "arm64")), \
+                    unittest.mock.patch.dict(os.environ, {"REALM_HOME": tmp}):
+                with self.assertRaises(toolchain.ToolchainError) as caught:
+                    toolchain.provision(stream=io.StringIO())
+                self.assertIn("darwin/arm64", str(caught.exception))
+                self.assertEqual(list(pathlib.Path(tmp).iterdir()), [])
+
+    def test_doctor_reports_the_unsupported_host(self):
+        out = io.StringIO()
+        with unittest.mock.patch.object(toolchain, "host", return_value=("Darwin", "arm64")):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                code = cli.main(["doctor", "--json"])
+        self.assertEqual(code, 1)
+        self.assertIn("host platform", out.getvalue())
+
+    def test_init_provisioning_on_an_unsupported_host_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = pathlib.Path(tmp) / "app"
+            home = pathlib.Path(tmp) / "home"
+            with unittest.mock.patch.object(toolchain, "host", return_value=("Darwin", "arm64")), \
+                    unittest.mock.patch.dict(os.environ, {"REALM_HOME": str(home)}):
+                err = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                    code = cli.main(["init", str(target), "--pattern", "fact-dashboard", "--provision"])
+            self.assertNotEqual(code, 0)
+            self.assertIn("darwin/arm64", err.getvalue())
+            self.assertFalse(target.exists())
+            self.assertFalse(home.exists())
 
 
 class EvalHarnessTests(unittest.TestCase):

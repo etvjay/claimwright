@@ -1,0 +1,48 @@
+{
+  "name": "@claimwright/sdk",
+  "version": "0.1.0",
+  "description": "Claimwright developer toolkit SDK for Gno.land",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etvjay/claimwright.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/etvjay/claimwright#readme",
+  "bugs": {"url": "https://github.com/etvjay/claimwright/issues"},
+  "keywords": ["gno.land", "gno", "sdk", "smart-contracts", "realm", "evidence"],
+  "publishConfig": {"access": "public"},
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./realms": {
+      "types": "./dist/realms.d.ts",
+      "default": "./dist/realms.js"
+    },
+    "./jobs": {
+      "types": "./dist/jobs.d.ts",
+      "default": "./dist/jobs.js"
+    },
+    "./evidence": {
+      "types": "./dist/evidence.d.ts",
+      "default": "./dist/evidence.js"
+    },
+    "./patterns/agreement": {
+      "types": "./dist/patterns/agreement.d.ts",
+      "default": "./dist/patterns/agreement.js"
+    }
+  },
+  "files": ["dist", "LICENSE"],
+  "scripts": {
+    "build": "tsc",
+    "sync:site": "python3 scripts/catalogue.py --check && npm run build && node scripts/sync-site.mjs",
+    "prepack": "node scripts/stage-license.mjs && npm run build",
+    "generate:catalogue": "python3 scripts/catalogue.py",
+    "test": "python3 scripts/catalogue.py --check && npm run build && node --test"
+  },
+  "engines": {"node": ">=22"},
+  "devDependencies": {"typescript": "5.9.3"}
+}
