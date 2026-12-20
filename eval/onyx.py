@@ -30,7 +30,9 @@ def job_on_page(job, page):
 
 def main():
     record = json.loads((EVAL / "deployments.json").read_text())
-    page = (EVAL.parent / "docs" / "index.html").read_text()
+    # proof.html is the page that carries the deployment claims; the toolkit homepage became a
+    # guide and links to the chain's own view instead, so it names no heights or hashes.
+    page = (EVAL.parent / "docs" / "proof.html").read_text()
     readme = (EVAL.parent / "README.md").read_text()
 
     transactions = record.get("transactions") or []

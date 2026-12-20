@@ -28,6 +28,10 @@ from . import VERSION, capsule, chain, deploy, evalharness, patterns, project, t
 from . import envelope as envelopes
 from . import pod, projection
 
+# The npm launcher sets this so a published `claimwright` command does not present itself as
+# `realm`. Direct use of the checkout keeps the historical name in every message and read.
+PROG = os.environ.get("REALM_PROG", "realm")
+
 TEMPLATES = pathlib.Path(__file__).resolve().parent / "templates"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -87,7 +91,7 @@ def cmd_init(args):
         if args.provision:
             toolchain.provision()
         else:
-            print("toolchain is not provisioned; run: realm doctor --provision", file=sys.stderr)
+            print(f"toolchain is not provisioned; run: {PROG} doctor --provision", file=sys.stderr)
             return 3
     if directory.exists() and any(directory.iterdir()):
         print(f"{directory} is not empty", file=sys.stderr)
@@ -152,9 +156,9 @@ def cmd_init(args):
         "the mnemonics were generated, used, and discarded; nothing printed them",
         "",
         "next:",
-        f"  cd {directory}",
-        "  realm test",
-        "  realm dev",
+        "  cd " + str(directory),
+        f"  {PROG} test",
+        f"  {PROG} dev",
     ]
     emit({"ok": True, "directory": str(directory), "package": package,
           "identities": identities, "lines": lines}, args.json)
@@ -167,7 +171,7 @@ def cmd_deploy(args):
     try:
         root = pathlib.Path(args.dir).resolve() if args.dir else project.find()
         if root is None:
-            print("no project here; run from a `realm init` directory or pass --dir", file=sys.stderr)
+            print(f"no project here; run from a `{PROG} init` directory or pass --dir", file=sys.stderr)
             return 2
         # None when the flag is absent (use the workspace), [] when it is present and empty
         # (publish no libraries, because they are already on chain under this namespace).
@@ -218,7 +222,7 @@ def cmd_patterns(args):
         print(patterns.render_list(), end="")
         return 0
     if len(wanted) > 1:
-        print("usage: realm patterns [show] <key>", file=sys.stderr)
+        print(f"usage: {PROG} patterns [show] <key>", file=sys.stderr)
         return 2
     pattern = patterns.get(wanted[0])
     if pattern is None:
@@ -238,23 +242,26 @@ def cmd_doctor(args):
     version = ".".join(str(part) for part in sys.version_info[:3])
     add("python", sys.version_info >= (3, 10), version, "install Python 3.10 or newer")
 
-    if not toolchain.ready():
+    host_problem = toolchain.unsupported_host()
+    if host_problem:
+        add("host platform", False, host_problem, "run the toolkit on linux/amd64")
+    elif not toolchain.ready():
         if args.provision:
             toolchain.provision()
         else:
             add("toolchain", False, f"not provisioned at {toolchain.root()}",
-                "run: realm doctor --provision")
-    if toolchain.ready():
+                f"run: {PROG} doctor --provision")
+    if not host_problem and toolchain.ready():
         for name, status, actual in toolchain.state():
             add(name, status == "ok", actual or status,
-                "" if status == "ok" else "run: realm doctor --provision")
+                "" if status == "ok" else f"run: {PROG} doctor --provision")
         add("gno version", True, toolchain.version("gno"))
 
     root = None
     try:
         root = project.find(args.dir)
     except project.ProjectError as error:
-        add("project", False, str(error), "run: realm init <dir>")
+        add("project", False, str(error), f"run: {PROG} init <dir>")
     if root:
         manifest = project.load(root)
         add("project", True, f"{root} ({manifest['package']})")
@@ -264,14 +271,14 @@ def cmd_doctor(args):
             add("keybase mode", mode == "0o700", f"{keybase} {mode}",
                 "" if mode == "0o700" else f"chmod 700 {keybase}")
         else:
-            add("keybase", False, f"missing {keybase}", "run: realm init <dir>")
+            add("keybase", False, f"missing {keybase}", f"run: {PROG} init <dir>")
     add("port free", port_free("127.0.0.1", int(chain.RPC.split(":")[1])),
         f"{chain.RPC}", "stop the process using it, or pass a different port")
     add("chain identity", True, chain.CHAIN_ID + " (disposable local node)")
 
     failed = [check for check in checks if not check["ok"]]
     cannot_observe = any(check["check"] == "toolchain" and not check["ok"] for check in checks)
-    lines = [f"realm {VERSION} doctor", ""]
+    lines = [f"{PROG} {VERSION} doctor", ""]
     for check in checks:
         state = "ok  " if check["ok"] else "FAIL"
         lines.append(f"{state} {check['check']:<15} {check['detail']}")
@@ -565,7 +572,7 @@ def cmd_eval(args):
             else:
                 print(f"rubric    {written['criteria']}")
                 print(f"criteria  {written['criteria_md']}")
-                print("next      realm eval    # an empty project scores 0.00, and says so")
+                print(f"next      {PROG} eval    # an empty project scores 0.00, and says so")
             return 0
         record, code = evalharness.run(root, strict=args.strict, timeout=args.timeout,
                                        out=sys.stderr if args.json else sys.stdout)
@@ -703,8 +710,8 @@ def cmd_pod(args):
 # -------------------------------------------------------------------------------------- main
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog="realm", description=__doc__.splitlines()[0])
-    parser.add_argument("--version", action="version", version="realm " + VERSION)
+    parser = argparse.ArgumentParser(prog=PROG, description=__doc__.splitlines()[0])
+    parser.add_argument("--version", action="version", version=f"{PROG} {VERSION}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     init = commands.add_parser("init", help="scaffold a project, its capsule and its test keys")
@@ -713,7 +720,7 @@ def build_parser():
     init.add_argument("--account")
     init.add_argument("--package")
     init.add_argument("--pattern", default="agreement",
-                      help="application pattern to scaffold (realm patterns lists them)")
+                      help=f"application pattern to scaffold ({PROG} patterns lists them)")
     init.add_argument("--provision", action="store_true", help="download the pinned toolchain")
     init.add_argument("--json", action="store_true")
     init.set_defaults(func=cmd_init)

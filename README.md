@@ -38,7 +38,13 @@ Expected last lines: one `GATE <name> PASS (exit 0, <s>s)` per step, then `GATES
 record lands at `.realm/build-record.json` in the project, and a failing step writes a replay
 bundle under `.realm/bundles/`. Step by step, with the expected output of each command:
 [QUICKSTART.md](QUICKSTART.md). What a digest, a signature and a capsule each do and do not
-prove: [TRUST.md](TRUST.md). Skills with runnable examples: [`skills/`](skills/).
+prove: [TRUST.md](TRUST.md).
+
+To use the npm CLI from a local tarball, see the [Claimwright CLI guide](packages/cli/README.md).
+For a compatible agent client, copy the whole [`skills/claimwright/`](skills/claimwright/)
+directory to its skills location. The [Claimwright skill](skills/claimwright/SKILL.md) takes
+the agent from starter selection to local proof and an unsigned deployment plan.
+The [other toolkit skills](skills/) cover individual features.
 
 ## What the toolkit has
 
@@ -294,7 +300,7 @@ key or network: `python3 -m unittest -v test_openrouter_probe`.
 | --- | --- |
 | `bin/realm`, `realm/` | the toolkit: commands, scaffold templates, pinned toolchain provisioner |
 | `realm/templates/<pattern>/` | five application patterns, each a project that passes its own four gates |
-| `skills/` | five skills with working and failing examples, every one of them run by a gate |
+| `skills/` | the Claimwright workflow and feature-specific skills with runnable examples |
 | `evidence_gateway/`, `live_gateway/`, `gateway/` | the realms the lab tested, with their chain assertions |
 | `eval/` | the rubric, the reads, the runner, and the report it writes |
 | `*_CRITERIA.md` | each area's criteria, written before the code |

@@ -1,0 +1,19 @@
+{
+  "name": "claimwright",
+  "version": "0.1.0",
+  "description": "Claimwright developer CLI for Gno.land",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etvjay/claimwright.git",
+    "directory": "packages/cli"
+  },
+  "bin": {"claimwright": "bin/claimwright.mjs"},
+  "homepage": "https://etvjay.github.io/claimwright/",
+  "bugs": {"url": "https://github.com/etvjay/claimwright/issues"},
+  "keywords": ["gno.land", "gno", "smart-contracts", "developer-tools", "cli", "realm"],
+  "files": ["bin/claimwright.mjs", "runtime", "LICENSE"],
+  "scripts": {"prepack": "node scripts/stage.mjs"},
+  "engines": {"node": ">=22"}
+}
